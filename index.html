@@ -1322,11 +1322,11 @@
           <div><h3>오늘의 루트 지도</h3><div id="map-route-subtitle" class="text-[11px] text-gray-500" hidden></div></div>
           <div class="route-map-controls">
             <div id="map-header-actions" class="route-map-actions"></div>
-            <button type="button" id="route-map-toggle" class="ux-button" aria-expanded="false" aria-controls="day-route-map" onclick="toggleGuideRouteMap()">지도 보기 ▾</button>
+            <button type="button" id="route-map-toggle" class="ux-button" aria-expanded="true" aria-controls="day-route-map" onclick="toggleGuideRouteMap()">지도 접기 ▴</button>
           </div>
         </div>
         <div id="map-stops-bar" class="route-map-stops no-scrollbar"></div>
-        <div id="day-route-map" class="w-full h-60 sm:h-72 bg-ivory" hidden></div>
+        <div id="day-route-map" class="w-full h-60 sm:h-72 bg-ivory"></div>
       </div>
 
       <div id="timeline-events-container" class="space-y-4"></div>
@@ -2106,7 +2106,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v58</div>
+    <div class="mt-2" aria-label="앱 버전">v59</div>
   </footer>
 
   <script>
@@ -2416,7 +2416,7 @@
           const hasUserLimit = uLimit > 0;
           const remain = hasUserLimit ? Math.max(0, uLimit - uUsed) : Math.max(0, gLimit - gUsed);
           const total = hasUserLimit ? uLimit : gLimit;
-          txt.textContent = `✨ Google Places 실재 검증 연결됨 · 내 잔여 ${remain}/${total}크레딧 (초기 식당·카페 위주 · 소진 시 무료 기본 자동 전환)` + (auth ? ` · ${auth.name}님` : '');
+          txt.textContent = `✨ Google Places 실재 검증 연결됨 · 내 잔여 ${remain}/${total}크레딧` + (auth ? ` · ${auth.name}님` : '');
         } else {
           bar.hidden = true;
         }
@@ -3580,7 +3580,7 @@
           } else {
             naverMapInstance.fitBounds(bounds, { top: 36, right: 36, bottom: 36, left: 36 });
           }
-          setTimeout(() => { try { naver.maps.Event.trigger(naverMapInstance, 'resize'); } catch (e) {} }, 60);
+          setTimeout(() => { try { naver.maps.Event.trigger(naverMapInstance, 'resize'); if (naverPoints.length === 1) { naverMapInstance.setCenter(naverPoints[0]); naverMapInstance.setZoom(14); } else if (lastMapBounds) { naverMapInstance.fitBounds(lastMapBounds, { top: 36, right: 36, bottom: 36, left: 36 }); } } catch (e) {} }, 80);
           return;
         } catch (err) {
           console.warn('네이버 지도 초기화 예외 — Leaflet으로 전환합니다:', err);
@@ -3603,7 +3603,7 @@
         leafletLayerGroup = L.layerGroup().addTo(leafletMap);
       }
 
-      setTimeout(() => leafletMap.invalidateSize(), 60);
+      setTimeout(() => { try { leafletMap.invalidateSize(); if (lastMapBounds) leafletMap.fitBounds(lastMapBounds, { padding: [36, 36], maxZoom: 14 }); } catch (e) {} }, 80);
       leafletLayerGroup.clearLayers();
 
       if (!stops.length) {
@@ -8257,11 +8257,6 @@ setupTripToolbars();
               <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
             </h1>
             <div id="edit-header-meta" class="guide-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</div>
-            <div class="guide-summary">
-              ${meta.mealRhythm?`<span>${escapeHtml(meta.mealRhythm)}</span>`:''}
-              ${meta.currency?`<span>${escapeHtml(meta.currency)}</span>`:''}
-              <span id="header-wishlist-badge">★ 찜한 곳 ${wishCount}개</span>
-            </div>
           </div>
           <div class="guide-heading-side">
             <div class="guide-sync-row">
@@ -8278,7 +8273,7 @@ setupTripToolbars();
           </div>
         </div>
       `;
-      setRouteMapExpanded(false);
+      setRouteMapExpanded(true);
       paintGuideAccess();
       syncPhrasesTabForTripMode();
       switchGuideTab('timeline');
