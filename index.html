@@ -18,7 +18,7 @@
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="여행딸깍" />
   <meta property="og:title" content="여행딸깍 — AI 맞춤 여행 가이드북" />
-  <meta property="og:description" content="클릭 한 번으로 완성하는 여행 일정 · 루트 지도 · 실시간 공유 · 번역 · 정산" />
+  <meta property="og:description" content="클릭 한 번으로 완성하는 여행 일정 · 맛집 · 실시간 공유 · 번역 · 정산" />
   <meta property="og:image" content="https://syiscool.github.io/og-image.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -26,7 +26,7 @@
   <meta property="og:image:alt" content="여행딸깍 AI 맞춤 여행 가이드북 미리보기" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="여행딸깍 — AI 맞춤 여행 가이드북" />
-  <meta name="twitter:description" content="클릭 한 번으로 완성하는 여행 일정 · 루트 지도 · 실시간 공유 · 번역 · 정산" />
+  <meta name="twitter:description" content="클릭 한 번으로 완성하는 여행 일정 · 맛집 · 실시간 공유 · 번역 · 정산" />
   <meta name="twitter:image" content="https://syiscool.github.io/og-image.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%20fill=%22none%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%23634291%22/%3E%3Cpath%20d=%22M39.5%2017.2%20V46.8%22%20stroke=%22%23F7F8FA%22%20stroke-width=%222.8%22%20stroke-linecap=%22round%22%20opacity=%220.65%22/%3E%3Cpath%20d=%22M39.5%2047.0%20L24.5%2042.2%20L11.7%2046.8%20C10.4%2047.2%209.2%2046.3%209.2%2044.9%20V19.0%20C9.2%2018.1%209.8%2017.3%2010.6%2017.0%20L24.5%2012.2%20L39.5%2017.0%20L51.3%2012.6%20C52.5%2012.2%2053.8%2013.1%2053.8%2014.4%20V36.0%22%20stroke=%22%23F7F8FA%22%20stroke-width=%224.0%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M24.5%2017.2%20C29.2%2017.2%2033.1%2021.1%2033.1%2025.8%20C33.1%2031.6%2027.5%2037.3%2025.5%2039.2%20C24.9%2039.7%2024.1%2039.7%2023.5%2039.2%20C21.5%2037.3%2015.9%2031.6%2015.9%2025.8%20C15.9%2021.1%2019.8%2017.2%2024.5%2017.2%20Z%22%20fill=%22%23F7F8FA%22/%3E%3Ccircle%20cx=%2224.5%22%20cy=%2225.8%22%20r=%223.8%22%20fill=%22%23FF7A63%22/%3E%3Cpath%20d=%22M41.8%2034.4%20L56.2%2041.2%20C57.2%2041.7%2057.1%2043.2%2056.0%2043.6%20L50.8%2045.4%20L54.3%2049.9%20C54.9%2050.6%2054.8%2051.7%2054.0%2052.3%20L51.8%2054.0%20C51.0%2054.6%2050.0%2054.4%2049.4%2053.6%20L45.9%2049.1%20L43.0%2053.2%20C42.3%2054.1%2040.9%2053.7%2040.8%2052.5%20L40.0%2035.9%20C39.9%2034.8%2040.8%2033.9%2041.8%2034.4%20Z%22%20fill=%22%23634291%22%20stroke=%22%23634291%22%20stroke-width=%224.8%22%20stroke-linejoin=%22round%22/%3E%3Cpath%20d=%22M41.8%2034.4%20L56.2%2041.2%20C57.2%2041.7%2057.1%2043.2%2056.0%2043.6%20L50.8%2045.4%20L54.3%2049.9%20C54.9%2050.6%2054.8%2051.7%2054.0%2052.3%20L51.8%2054.0%20C51.0%2054.6%2050.0%2054.4%2049.4%2053.6%20L45.9%2049.1%20L43.0%2053.2%20C42.3%2054.1%2040.9%2053.7%2040.8%2052.5%20L40.0%2035.9%20C39.9%2034.8%2040.8%2033.9%2041.8%2034.4%20Z%22%20fill=%22%23F7F8FA%22/%3E%3C/svg%3E" />
 
@@ -921,10 +921,54 @@
     .ux-danger { color:var(--place-delete-ink)!important; }
     .ux-button:focus-visible,.text-action:focus-visible,.saved-book-main:focus-visible,.day-filter:focus-visible,.route-map-stop button:focus-visible { outline:2px solid var(--ux-focus); outline-offset:3px; }
     #home-view { padding-block:32px 48px; }
-    .home-intro { padding-top:8px; max-width:720px; }
-    .home-intro h1.font-serif { font-size:clamp(28px,4vw,36px); margin-bottom:8px; }
-    .home-intro-copy { color:var(--ux-muted); font-size:15px; line-height:1.65; }
-    .home-create-actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:18px; }
+    .home-intro {
+      background:linear-gradient(135deg, #FFFFFF 0%, rgb(var(--theme-ivory)) 100%);
+      border:1px solid var(--ux-line);
+      border-radius:18px;
+      padding:28px 30px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:24px;
+      flex-wrap:wrap;
+    }
+    .home-intro-body { flex:1 1 420px; min-width:0; }
+    .home-intro-kicker {
+      display:inline-flex;
+      align-items:center;
+      padding:4px 12px;
+      border-radius:9999px;
+      background:rgb(var(--theme-terracottaLight));
+      color:rgb(var(--theme-terracotta));
+      font-size:12.5px;
+      font-weight:750;
+      margin-bottom:10px;
+    }
+    .home-intro h1.font-serif { font-size:clamp(24px,3.2vw,31px); line-height:1.3; margin-bottom:10px; letter-spacing:-.03em; }
+    .home-intro-pills { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+    .home-intro-pill {
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:5px 11px;
+      border-radius:9px;
+      background:white;
+      border:1px solid var(--ux-line);
+      font-size:13px;
+      font-weight:700;
+      color:rgb(var(--theme-navy));
+      white-space:nowrap;
+    }
+    .home-intro-dot { width:7px; height:7px; border-radius:9999px; flex:none; }
+    .home-create-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; flex:none; }
+    @media(max-width:700px) {
+      .home-intro { padding:20px 18px; gap:16px; border-radius:14px; }
+      .home-intro h1.font-serif { font-size:23px; }
+      .home-intro-pills { gap:6px; margin-top:10px; }
+      .home-intro-pill { font-size:12px; padding:4px 9px; }
+      .home-create-actions { width:100%; }
+      .home-create-actions .ux-button { flex:1 1 0; padding-inline:10px; }
+    }
     .home-library { margin-top:32px; }
     .home-library-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:14px; flex-wrap:wrap; }
     #home-saved-heading { font-size:21px; }
@@ -1302,11 +1346,18 @@
   <!-- ==================== 1. 내 여행 가이드북 ==================== -->
   <main id="home-view" class="flex-1 w-full max-w-5xl mx-auto px-4">
     <section class="home-intro">
-      <h1 class="font-serif font-extrabold text-navy">내 가이드북</h1>
-      <p class="home-intro-copy">일정과 취향을 입력하면 AI가 여행 동선에 맞는 맛집과 명소를 추천해 드립니다.</p>
+      <div class="home-intro-body">
+        <div class="home-intro-kicker">AI 맞춤 여행 가이드북</div>
+        <h1 class="font-serif font-extrabold text-navy">클릭 한 번으로 완성하는 여행 일정</h1>
+        <div class="home-intro-pills" aria-label="주요 기능">
+          <span class="home-intro-pill"><span class="home-intro-dot" style="background:#FF7A63;"></span>일정 · 맛집</span>
+          <span class="home-intro-pill"><span class="home-intro-dot" style="background:#2B8AE2;"></span>실시간 공유</span>
+          <span class="home-intro-pill"><span class="home-intro-dot" style="background:#4FD1A5;"></span>번역 · 정산</span>
+        </div>
+      </div>
       <div class="home-create-actions">
         <button type="button" onclick="openWizard('domestic')" class="ux-button">국내 여행 만들기</button>
-        <button type="button" onclick="openWizard('international')" class="ux-button">국외 여행 만들기</button>
+        <button type="button" onclick="openWizard('international')" class="ux-button ux-primary">국외 여행 만들기</button>
       </div>
     </section>
     <section class="home-library">
@@ -2131,7 +2182,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v64</div>
+    <div class="mt-2" aria-label="앱 버전">v65</div>
   </footer>
 
   <script>
