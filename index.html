@@ -2056,6 +2056,7 @@
       <div id="glogin-user-box" hidden class="glogin-user-card">
         <div id="glogin-user-name" class="text-sm font-extrabold text-navy"></div>
         <div id="glogin-user-email" class="text-xs text-gray-500"></div>
+        <div id="glogin-session-line" class="text-[11px] font-semibold text-sage"></div>
         <div id="glogin-quota-line" class="text-xs font-bold text-terracotta mt-1"></div>
       </div>
       <div id="glogin-inapp-warn" hidden class="glogin-inapp-warn">
@@ -2096,7 +2097,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v55</div>
+    <div class="mt-2" aria-label="앱 버전">v56</div>
   </footer>
 
   <script>
@@ -2127,6 +2128,8 @@
       month: '',
       hasPlacesKey: false,
       hasDb: false,
+      hasSessionSecret: false,
+      sessionTtlDays: 7,
       placesUsed: 0,
       placesLimit: 4500,
       placesRemaining: 4500,
@@ -2209,20 +2212,87 @@
       } catch { return null; }
     }
 
-    function setStoredGoogleAuth(idToken) {
-      const payload = decodeJwtPayloadSafe(idToken);
-      if (!payload || !payload.email || !payload.exp) return null;
-      const auth = {
-        token: idToken,
-        email: String(payload.email).toLowerCase(),
-        name: String(payload.name || payload.email.split('@')[0]),
-        exp: Number(payload.exp)
-      };
+    function persistStoredAuthObject(auth) {
+      if (!auth || !auth.token || !auth.email || !auth.exp) return null;
       inMemoryGoogleAuth = auth;
       const serialized = JSON.stringify(auth);
       try { sessionStorage.setItem(PROXY_AUTH_STORAGE_KEY, serialized); } catch {}
       try { localStorage.setItem(PROXY_AUTH_STORAGE_KEY, serialized); } catch {}
       return auth;
+    }
+
+    function setStoredGoogleAuth(idToken) {
+      const payload = decodeJwtPayloadSafe(idToken);
+      if (!payload || !payload.email || !payload.exp) return null;
+      return persistStoredAuthObject({
+        token: idToken,
+        email: String(payload.email).toLowerCase(),
+        name: String(payload.name || payload.email.split('@')[0]),
+        exp: Number(payload.exp),
+        isSession: false
+      });
+    }
+
+    function setStoredSessionAuth({ token, email, name, exp, ttlDays }) {
+      if (!token || !email || !exp) return null;
+      return persistStoredAuthObject({
+        token: String(token),
+        email: String(email).toLowerCase(),
+        name: String(name || String(email).split('@')[0]),
+        exp: Number(exp),
+        isSession: true,
+        ttlDays: Number(ttlDays || 7)
+      });
+    }
+
+    function formatSessionExpiry(expSec) {
+      if (!expSec) return '';
+      const d = new Date(Number(expSec) * 1000);
+      if (Number.isNaN(d.getTime())) return '';
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mi = String(d.getMinutes()).padStart(2, '0');
+      return `${d.getFullYear()}-${mm}-${dd} ${hh}:${mi}`;
+    }
+
+    async function exchangeGoogleIdTokenForSession(idToken) {
+      const base = getProxyWorkerUrl();
+      if (!base || !idToken) return { ok: true, isSession: false };
+      try {
+        const res = await fetch(base + '/api/auth/session', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + idToken
+          },
+          body: '{}',
+          cache: 'no-store'
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok) {
+          return {
+            ok: false,
+            status: res.status,
+            code: data?.error?.code || 'AUTH_ERROR',
+            message: data?.error?.message || '구글 로그인 확인에 실패했습니다.'
+          };
+        }
+        if (data?.ok && data?.enabled && data?.token && data?.user?.email && data?.exp) {
+          const auth = setStoredSessionAuth({
+            token: data.token,
+            email: data.user.email,
+            name: data.user.name,
+            exp: data.exp,
+            ttlDays: data.ttlDays || 7
+          });
+          return { ok: true, isSession: true, ttlDays: data.ttlDays || 7, auth };
+        }
+        return { ok: true, isSession: false };
+      } catch (e) {
+        console.warn('[Yeogi] Session exchange fallback to Google ID token:', e);
+        return { ok: true, isSession: false };
+      }
     }
 
     function clearStoredGoogleAuth() {
@@ -2255,6 +2325,8 @@
       if (typeof meta.month === 'string') proxyStatus.month = meta.month;
       if (typeof meta.hasPlacesKey === 'boolean') proxyStatus.hasPlacesKey = meta.hasPlacesKey;
       if (typeof meta.hasDb === 'boolean') proxyStatus.hasDb = meta.hasDb;
+      if (typeof meta.hasSessionSecret === 'boolean') proxyStatus.hasSessionSecret = meta.hasSessionSecret;
+      if (typeof meta.sessionTtlDays === 'number') proxyStatus.sessionTtlDays = meta.sessionTtlDays;
       if (typeof meta.placesUsed === 'number') proxyStatus.placesUsed = meta.placesUsed;
       if (typeof meta.placesLimit === 'number') proxyStatus.placesLimit = meta.placesLimit;
       if (typeof meta.placesRemaining === 'number') proxyStatus.placesRemaining = meta.placesRemaining;
@@ -2279,7 +2351,7 @@
         if (!res.ok) return null;
         const data = await res.json();
         if (data?.quota) {
-          applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, hasDb: !!data.hasDb, ...data.quota });
+          applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, hasDb: !!data.hasDb, hasSessionSecret: !!data.hasSessionSecret, sessionTtlDays: typeof data.sessionTtlDays === 'number' ? data.sessionTtlDays : 7, ...data.quota });
         }
         return data;
       } catch { return null; }
@@ -2344,18 +2416,36 @@
       if (typeof updateStep1AiStatusBadge === 'function') updateStep1AiStatusBadge();
     }
 
-    function handleGoogleCredentialResponse(response) {
+    async function handleGoogleCredentialResponse(response) {
       const cred = response?.credential;
       if (!cred) {
         showToast('구글 로그인 응답을 받지 못했습니다.', true);
         return;
       }
-      const auth = setStoredGoogleAuth(cred);
+      let auth = setStoredGoogleAuth(cred);
       if (!auth) {
         showToast('구글 로그인 토큰을 해석하지 못했습니다.', true);
         return;
       }
       const statusEl = document.getElementById('glogin-status');
+      if (statusEl) statusEl.textContent = '로그인 세션을 발급하는 중입니다…';
+
+      let sessionNote = '';
+      if (isProxyMode()) {
+        const ex = await exchangeGoogleIdTokenForSession(cred);
+        if (!ex.ok) {
+          clearStoredGoogleAuth();
+          paintProxyUi();
+          if (statusEl) statusEl.textContent = ex.message || '접근이 허용되지 않은 계정입니다.';
+          showToast(ex.message || '로그인에 실패했습니다.', true);
+          return;
+        }
+        if (ex.isSession && ex.auth) {
+          auth = ex.auth;
+          sessionNote = ` (${ex.ttlDays || 7}일간 로그인 유지)`;
+        }
+      }
+
       if (statusEl) statusEl.textContent = '';
       paintProxyUi();
       refreshProxyStatus().then(() => {
@@ -2363,7 +2453,7 @@
         if (proxyStatus.hasDb) void syncTripsWithCloud({ promptUploadLocal: true, silent: false });
       });
       closeGoogleLoginDialog();
-      showToast(`✅ ${auth.name}님으로 로그인되었습니다!`);
+      showToast(`✅ ${auth.name}님으로 로그인되었습니다!${sessionNote}`);
     }
 
     function renderGoogleLoginDialogContent() {
@@ -2379,9 +2469,17 @@
       if (auth) {
         const nameEl = document.getElementById('glogin-user-name');
         const emailEl = document.getElementById('glogin-user-email');
+        const sEl = document.getElementById('glogin-session-line');
         const qEl = document.getElementById('glogin-quota-line');
         if (nameEl) nameEl.textContent = auth.name;
         if (emailEl) emailEl.textContent = auth.email;
+        if (sEl) {
+          const expStr = formatSessionExpiry(auth.exp);
+          const isLong = !!auth.isSession || String(auth.token || '').startsWith('ys1.');
+          sEl.textContent = isLong
+            ? `🔐 ${auth.ttlDays || proxyStatus.sessionTtlDays || 7}일 세션 유지 중 (~${expStr})`
+            : `⏱️ 1시간 기본 로그인 (~${expStr})`;
+        }
         if (qEl) {
           const uLimit = proxyStatus.userPlacesLimit || proxyStatus.userLimit || 0;
           const uUsed = proxyStatus.userPlacesUsed || proxyStatus.userUsed || 0;
@@ -5940,7 +6038,7 @@ async function requestGemini(provider,key,parts,limit,kind,mode='international')
   let body;try{body=await res.json()}catch{}
   if(body?._yeogiMeta)applyProxyMeta(body._yeogiMeta);
   const proxyCode=body?.error?.code||'';
-  if(useProxy&&(res.status===401||['LOGIN_REQUIRED','INVALID_TOKEN','TOKEN_EXPIRED','AUD_MISMATCH'].includes(proxyCode))){
+  if(useProxy&&(res.status===401||['LOGIN_REQUIRED','INVALID_TOKEN','TOKEN_EXPIRED','AUD_MISMATCH','SESSION_EXPIRED','INVALID_SESSION','SESSION_DISABLED'].includes(proxyCode))){
    clearStoredGoogleAuth();
    paintProxyUi();
    openGoogleLoginDialog();
@@ -13020,6 +13118,11 @@ if(!trialSession)await restoreTrial();
       paintProxyUi();
       if(isProxyMode()){
         await refreshProxyStatus();
+        const curAuth = getStoredGoogleAuth();
+        if (curAuth && !curAuth.isSession && !String(curAuth.token || '').startsWith('ys1.') && proxyStatus.hasSessionSecret) {
+          await exchangeGoogleIdTokenForSession(curAuth.token);
+          paintProxyUi();
+        }
         if(canUseCloudSync())void syncTripsWithCloud({promptUploadLocal:false,silent:true});
       }
     });
