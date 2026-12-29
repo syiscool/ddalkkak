@@ -984,6 +984,7 @@
     .saved-book-date span { display:block; color:var(--ux-muted); font-size:12px; line-height:1.6; }
     body button.saved-book-main { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; text-align:left; padding:0; border:0; background:transparent; }
     .saved-book-kind,.saved-book-meta { display:block; color:var(--ux-muted); font-size:13px; font-weight:450; line-height:1.5; }
+    .saved-book-updated { display:block; color:#8B95A1; font-size:12px; font-weight:450; line-height:1.45; margin-top:2px; font-variant-numeric:tabular-nums; }
     .saved-book-title { display:block; font-size:21px; line-height:1.4; font-weight:750; color:rgb(var(--theme-navy)); letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere; }
     .saved-book .saved-guide-actions { flex:none; width:auto; margin:0; gap:6px; }
     .saved-book .saved-guide-actions button { min-height:44px; padding:6px 10px; font-size:13px; font-weight:650; border-radius:7px; }
@@ -1193,6 +1194,7 @@
       .saved-book-date span { font-size:11px; }
       .saved-book-title { font-size:18px; }
       .saved-book-kind,.saved-book-meta { font-size:12px; }
+      .saved-book-updated { font-size:11px; }
       .saved-book .saved-guide-actions { width:100%; justify-content:flex-end; gap:5px; margin-top:-3px; }
       .saved-book .saved-guide-actions button { font-size:12px; padding:5px 9px; }
       .saved-book-chevron { display:none; }
@@ -2227,7 +2229,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v70</div>
+    <div class="mt-2" aria-label="앱 버전">v72</div>
   </footer>
 
   <script>
@@ -3074,6 +3076,284 @@
       return `${d} ${p}`;
     }
 
+
+    // =========================================================================
+    // 0b-2. 음식 취향(Step 4 지정 음식 · Step 5 선호/제외) & 인기도순(Pro SKU) 쿼리 빌더
+    // =========================================================================
+    const CUISINE_DEFS = [
+      { key: 'korean', label: '한식', googleType: 'korean_restaurant', isExactType: true, en: 'Korean restaurant', re: /한식|한정식|한국\s*음식|한국\s*식당|korean/i },
+      { key: 'korean_dish', label: '한식', googleType: 'korean_restaurant', isExactType: false, en: 'Korean restaurant', re: /삼겹살|불고기|갈비|비빔밥|김치찌개|된장찌개|부대찌개|순두부|국밥|설렁탕|곰탕|냉면|떡볶이|분식|김밥|한우|보쌈|족발|닭갈비|삼계탕|감자탕|곱창|막창|막국수|칼국수|수제비|백반|쌈밥|게장/i },
+      { key: 'sushi', label: '스시', googleType: 'sushi_restaurant', isExactType: true, en: 'sushi restaurant', re: /스시|초밥|오마카세|회전초밥|카이센동|해산물덮밥|sushi/i },
+      { key: 'ramen', label: '라멘', googleType: 'ramen_restaurant', isExactType: true, en: 'ramen restaurant', re: /라멘|라면|츠케멘|ramen/i },
+      { key: 'yakiniku', label: '야키니쿠', googleType: 'barbecue_restaurant', isExactType: false, en: 'yakiniku BBQ', re: /야키니쿠|야끼니쿠|와규|규탄|호르몬|yakiniku/i },
+      { key: 'bbq', label: '바베큐', googleType: 'barbecue_restaurant', isExactType: true, en: 'BBQ restaurant', re: /바베큐|바비큐|bbq|고깃집|숯불구이|화로구이/i },
+      { key: 'steak', label: '스테이크', googleType: 'steak_house', isExactType: true, en: 'steakhouse', re: /스테이크|함바그|햄버그|steak|hamburg/i },
+      { key: 'jp_dish', label: '일식', googleType: 'japanese_restaurant', isExactType: false, en: 'Japanese restaurant', re: /모츠나베|우동|소바|돈카츠|돈가스|텐동|규카츠|장어덮밥|우나기|장어|야키토리|오코노미야키|몬자야키|샤브샤브|스키야키|이자카야|카레|가정식|덮밥|돈부리/i },
+      { key: 'japanese', label: '일식', googleType: 'japanese_restaurant', isExactType: true, en: 'Japanese restaurant', re: /일식|일본\s*요리|일본\s*가정식|japanese/i },
+      { key: 'seafood', label: '해산물', googleType: 'seafood_restaurant', isExactType: true, en: 'seafood restaurant', re: /해산물|해물|횟집|물회|대게|킹크랩|랍스터|조개구이|생선구이|굴|회\s*먹|활어회|seafood/i },
+      { key: 'vn_dish', label: '베트남음식', googleType: 'vietnamese_restaurant', isExactType: false, en: 'Vietnamese restaurant', re: /쌀국수|포\b|분짜|반미|반쎄오|월남쌈|pho|bun\s*cha|banh\s*mi/i },
+      { key: 'vietnamese', label: '베트남음식', googleType: 'vietnamese_restaurant', isExactType: true, en: 'Vietnamese restaurant', re: /베트남|로컬\s*국수|vietnamese/i },
+      { key: 'thai', label: '태국음식', googleType: 'thai_restaurant', isExactType: true, en: 'Thai restaurant', re: /태국|타이|팟타이|똠얌|푸팟퐁커리|thai/i },
+      { key: 'chinese_dish', label: '중식', googleType: 'chinese_restaurant', isExactType: false, en: 'Chinese restaurant', re: /딤섬|마라탕|마라샹궈|훠궈|짜장면|짬뽕|탕수육|양꼬치|우육면|샤오롱바오|만두|dim\s*sum/i },
+      { key: 'chinese', label: '중식', googleType: 'chinese_restaurant', isExactType: true, en: 'Chinese restaurant', re: /중식|중국\s*요리|중국집|chinese/i },
+      { key: 'pizza', label: '피자', googleType: 'pizza_restaurant', isExactType: true, en: 'pizza restaurant', re: /피자|화덕피자|pizza/i },
+      { key: 'italian', label: '이탈리안', googleType: 'italian_restaurant', isExactType: true, en: 'Italian restaurant', re: /이탈리아|이탈리안|파스타|리조또|뇨끼|italian|pasta/i },
+      { key: 'french', label: '프렌치', googleType: 'french_restaurant', isExactType: true, en: 'French restaurant', re: /프랑스|프렌치|비스트로|부르기뇽|french/i },
+      { key: 'swiss_fondue', label: '퐁듀', googleType: 'restaurant', isExactType: false, en: 'cheese fondue restaurant', re: /퐁듀|라클렛|뢰스티|슈니첼|학센|fondue|raclette/i },
+      { key: 'spanish', label: '스페인음식', googleType: 'spanish_restaurant', isExactType: true, en: 'Spanish tapas restaurant', re: /스페인|타파스|빠에야|하몽|감바스|tapas|paella/i },
+      { key: 'mexican', label: '멕시코음식', googleType: 'mexican_restaurant', isExactType: true, en: 'Mexican restaurant', re: /멕시코|멕시칸|타코|부리또|퀘사디아|mexican|taco/i },
+      { key: 'indian', label: '인도음식', googleType: 'indian_restaurant', isExactType: true, en: 'Indian restaurant', re: /인도|탄두리|난\b|커리|indian/i },
+      { key: 'burger', label: '버거', googleType: 'hamburger_restaurant', isExactType: true, en: 'burger restaurant', re: /버거|햄버거|수제버거|burger/i },
+      { key: 'brunch', label: '브런치', googleType: 'brunch_restaurant', isExactType: true, en: 'brunch restaurant', re: /브런치|팬케이크|에그베네딕트|오믈렛|brunch/i },
+      { key: 'vegan', label: '채식', googleType: 'vegan_restaurant', isExactType: true, en: 'vegetarian vegan restaurant', re: /비건|채식|샐러드|포케|vegan|vegetarian/i },
+      { key: 'bakery', label: '베이커리', googleType: 'bakery', isExactType: true, en: 'bakery cafe', isCafe: true, re: /베이커리|빵집|크루아상|도넛|소금빵|바게트|bakery|donut/i },
+      { key: 'dessert', label: '디저트', googleType: 'dessert_shop', isExactType: false, en: 'dessert cafe', isCafe: true, re: /말차|녹차|젤라또|아이스크림|푸딩|케이크|롤케이크|빙수|와플|에그타르트|타르트|마카롱|gelato|matcha|pudding/i }
+    ];
+
+    const AVOID_RULES = [
+      { trigger: /갑각류|새우|게\b|대게|크랩|랍스터|가재|조개|어패류/i, googleExcludeTypes: ['seafood_restaurant'], pattern: /새우|게장|대게|킹크랩|랍스터|크랩|꽃게|홍게|조개|굴|해물|해산물|가재|crab|shrimp|prawn|lobster|oyster|shellfish|seafood|갑각류/i },
+      { trigger: /해산물|해물|생선|회\b|날것|날생선|어류|스시|초밥/i, googleExcludeTypes: ['seafood_restaurant', 'sushi_restaurant'], pattern: /횟집|활어|물회|해물|해산물|수산|초밥|스시|오마카세|카이센동|생선|조개|굴|장어|seafood|sushi|sashimi|fish|oyster/i },
+      { trigger: /매운|맵|고추|마라|불닭|얼큰/i, googleExcludeTypes: [], pattern: /마라탕|마라샹궈|마라|불닭|엽기|매운|신전|쭈꾸미|닭발|아구찜|해물찜|짬뽕|spicy|mala|hot\s*pot|chili/i },
+      { trigger: /돼지|돈육|삼겹|돈카츠|돈가스/i, googleExcludeTypes: [], pattern: /삼겹살|돈카츠|돈가스|족발|보쌈|순대|돼지|제육|감자탕|부대찌개|항정살|목살|pork|tonkatsu|ramen/i },
+      { trigger: /소고기|쇠고기|한우|와규|스테이크/i, googleExcludeTypes: ['steak_house'], pattern: /한우|소고기|스테이크|와규|규카츠|규탄|야키니쿠|야끼니쿠|설렁탕|곰탕|갈비|beef|steak|wagyu|yakiniku/i },
+      { trigger: /닭|치킨|가금류/i, googleExcludeTypes: [], pattern: /치킨|통닭|닭갈비|삼계탕|백숙|야키토리|닭발|찜닭|chicken|yakitori/i },
+      { trigger: /육류|고기|비건|채식/i, googleExcludeTypes: ['steak_house', 'barbecue_restaurant'], pattern: /고깃집|삼겹살|갈비|한우|소고기|스테이크|야키니쿠|야끼니쿠|바베큐|돈카츠|치킨|정육|steak|bbq|barbecue|yakiniku|butcher|grill/i },
+      { trigger: /술|주점|이자카야|포차|호프|노키즈/i, googleExcludeTypes: ['bar', 'pub', 'night_club'], pattern: /술집|호프|포차|주점|와인바|칵테일|이자카야|펍|bar\b|pub\b|izakaya|night_club/i },
+      { trigger: /패스트푸드|햄버거|버거/i, googleExcludeTypes: ['fast_food_restaurant', 'hamburger_restaurant'], pattern: /맥도날드|버거킹|롯데리아|kfc|버거|햄버거|패스트푸드|burger|fast_food/i },
+      { trigger: /밀가루|글루텐|면\b|빵/i, googleExcludeTypes: ['bakery', 'pizza_restaurant', 'ramen_restaurant'], pattern: /베이커리|빵집|피자|파스타|라멘|우동|소바|국수|냉면|칼국수|짜장|짬뽕|bakery|pizza|pasta|ramen|udon|noodle/i },
+      { trigger: /유제품|치즈|우유|버터/i, googleExcludeTypes: ['ice_cream_shop'], pattern: /치즈|퐁듀|피자|아이스크림|젤라또|라클렛|cheese|fondue|gelato|ice_cream/i },
+      { trigger: /고수|향신료|마라|커리/i, googleExcludeTypes: [], pattern: /고수|마라|향라|coriander|cilantro/i },
+      { trigger: /견과|땅콩|호두|아몬드/i, googleExcludeTypes: [], pattern: /땅콩|호두|아몬드|견과|peanut|nut/i }
+    ];
+
+    function parseFoodTerms(raw) {
+      return String(raw || '')
+        .split(/[,/·•;\n]+|\s+(?:및|또는|하고)\s+/)
+        .map(s => s.replace(/\s*(?:위주|중심|종류|음식점|맛집|식당|먹기|먹고\s*싶음|선호|제외|주의|알레르기|불가|금지|안\s*됨|빼고)\s*/g, ' ').replace(/\s+/g, ' ').trim())
+        .filter(s => s.length >= 2 && !/^(없음|없어요|무관|상관없음|아무거나|현지\s*대표|일반)$/i.test(s));
+    }
+
+    function resolveCuisineDef(term) {
+      const s = String(term || '').trim();
+      if (!s) return null;
+      for (const def of CUISINE_DEFS) {
+        if (def.re.test(s)) return def;
+      }
+      return null;
+    }
+
+    function extractCuisineFromText(text) {
+      const s = String(text || '').trim();
+      if (!s) return null;
+      for (const def of CUISINE_DEFS) {
+        const m = s.match(def.re);
+        if (m) {
+          const matchedWord = m[0].trim();
+          return { keyword: matchedWord, def, isCafe: !!def.isCafe };
+        }
+      }
+      return null;
+    }
+
+    function extractAnchorFoodRequests(p) {
+      if (!p || p.autoAiAll || !Array.isArray(p.anchors) || !p.anchors.length) return [];
+      const out = [];
+      for (const a of p.anchors) {
+        if (!a || a.place === '[AI 추천]') continue;
+        const found = extractCuisineFromText(a.activity) || extractCuisineFromText(a.place);
+        if (found) {
+          out.push({
+            date: String(a.date || '').trim(),
+            timeSlot: String(a.timeSlot || '').trim(),
+            place: String(a.place || '').trim(),
+            activity: String(a.activity || '').trim(),
+            cuisine: found.keyword,
+            isCafe: found.isCafe
+          });
+        }
+      }
+      return out;
+    }
+
+    function timeSlotMatchesEvent(anchorSlot, evTime, evTitle, evBadge) {
+      if (!anchorSlot || anchorSlot === '시간 무관' || anchorSlot === '종일') return true;
+      const label = [evTitle, evBadge].join(' ');
+      if (anchorSlot === '아침' && /아침|조식|브런치/.test(label)) return true;
+      if (anchorSlot === '점심' && /점심|중식|런치|브런치/.test(label)) return true;
+      if (anchorSlot === '저녁' && /저녁|석식|디너/.test(label)) return true;
+      const hm = String(evTime || '').match(/(\d{1,2})\s*:/);
+      if (!hm) return false;
+      const h = Number(hm[1]);
+      if (anchorSlot === '새벽') return h >= 4 && h < 7;
+      if (anchorSlot === '아침') return h >= 6 && h < 10;
+      if (anchorSlot === '오전') return h >= 9 && h < 12;
+      if (anchorSlot === '점심') return h >= 11 && h <= 14;
+      if (anchorSlot === '오후') return h >= 14 && h < 18;
+      if (anchorSlot === '저녁') return h >= 17 && h <= 21;
+      if (anchorSlot === '심야' || anchorSlot === '야간') return h >= 21 || h < 4;
+      return false;
+    }
+
+    function resolveSlotMustCuisine(data, dayIndex, ev, p) {
+      const explicit = placeText(ev?.mustCuisine || '');
+      if (explicit && explicit.length <= 24 && !/^(없음|미정|현지식|로컬|맛집|식당|카페|일반)$/i.test(explicit)) {
+        return explicit;
+      }
+      const reqs = extractAnchorFoodRequests(p);
+      if (!reqs.length) return '';
+      const startMs = p?.startDate ? Date.parse(p.startDate + 'T00:00:00Z') : NaN;
+      const dayIso = !Number.isNaN(startMs) ? new Date(startMs + dayIndex * 86400000).toISOString().slice(0, 10) : '';
+      const evLocKey = normalizeGroundKey([ev?.basePoint, ev?.areaName, ev?.title].filter(Boolean).join(' '));
+      for (const req of reqs) {
+        if (dayIso && req.date && req.date !== dayIso) continue;
+        const placeKey = normalizeGroundKey(req.place);
+        const placeHit = placeKey && evLocKey && (evLocKey.includes(placeKey) || placeKey.includes(evLocKey));
+        const timeHit = timeSlotMatchesEvent(req.timeSlot, ev?.time, ev?.title, ev?.badge);
+        if (placeHit || timeHit) return req.cuisine;
+      }
+      return '';
+    }
+
+    function getAvoidGoogleTypes(foodAvoid, includeChildSafe = false) {
+      const set = new Set();
+      if (includeChildSafe) { set.add('bar'); set.add('night_club'); }
+      const raw = String(foodAvoid || '').trim();
+      if (raw) {
+        for (const rule of AVOID_RULES) {
+          if (rule.trigger.test(raw)) {
+            for (const t of rule.googleExcludeTypes) set.add(t);
+          }
+        }
+      }
+      return [...set];
+    }
+
+    function matchesFoodAvoid(place, foodAvoid) {
+      const raw = String(foodAvoid || '').trim();
+      if (!raw || !place) return false;
+      const haystack = [place.name, place.localName, place.typeLabel, place.primaryType, place.cuisine, place.desc].filter(Boolean).join(' ');
+      if (!haystack) return false;
+      for (const rule of AVOID_RULES) {
+        if (rule.trigger.test(raw) && rule.pattern.test(haystack)) return true;
+      }
+      const terms = parseFoodTerms(raw);
+      for (const t of terms) {
+        if (t.length >= 2 && !/매운|맵|고수|향신료/.test(t)) {
+          const normT = normalizeGroundKey(t);
+          const normH = normalizeGroundKey(haystack);
+          if (normT.length >= 2 && normH.includes(normT)) return true;
+        }
+      }
+      return false;
+    }
+
+    function findCoordsForLocation(data, rawLoc, dayObj = null) {
+      const targetKey = normalizeGroundKey(rawLoc);
+      const valid = s => s && typeof s.lat === 'number' && typeof s.lng === 'number' && Number.isFinite(s.lat) && Number.isFinite(s.lng) && Math.abs(s.lat) <= 90 && Math.abs(s.lng) <= 180 && !(s.lat === 0 && s.lng === 0);
+      const searchStops = (stops) => {
+        if (!Array.isArray(stops) || !stops.length) return null;
+        if (targetKey) {
+          for (const st of stops) {
+            if (!valid(st)) continue;
+            const sk = normalizeGroundKey(st.name);
+            if (sk && (sk === targetKey || sk.includes(targetKey) || targetKey.includes(sk))) {
+              return { lat: st.lat, lng: st.lng };
+            }
+          }
+        }
+        return null;
+      };
+      if (dayObj) {
+        const hit = searchStops(dayObj.mapStops);
+        if (hit) return hit;
+      }
+      for (const d of data?.timelineDays || []) {
+        const hit = searchStops(d.mapStops);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    function buildOverseasCuisineQuery(key, locText, coords, cuisineKeyword, avoidTypes, isCafeCat = false) {
+      const def = resolveCuisineDef(cuisineKeyword);
+      const safeAvoid = avoidTypes.filter(t => !def || t !== def.googleType);
+      if (def && def.isExactType && coords) {
+        return {
+          key,
+          mode: 'nearby',
+          lat: coords.lat,
+          lng: coords.lng,
+          radius: 4000,
+          includedTypes: [def.googleType],
+          excludedTypes: safeAvoid,
+          rankPreference: 'POPULARITY',
+          pageSize: 16,
+          textQuery: `${locText} ${cuisineKeyword} ${def.en}`,
+          includedType: def.googleType,
+          minRating: 4.0
+        };
+      }
+      return {
+        key,
+        mode: 'text',
+        textQuery: `${locText} ${cuisineKeyword}${def?.en ? ' ' + def.en : (isCafeCat ? ' 카페 디저트' : ' 인기 맛집')}`,
+        includedType: isCafeCat ? 'cafe' : (def?.googleType && def.googleType !== 'dessert_shop' ? def.googleType : 'restaurant'),
+        minRating: 4.0,
+        rankPreference: 'RELEVANCE',
+        lat: coords?.lat,
+        lng: coords?.lng,
+        radius: 3500,
+        pageSize: 16
+      };
+    }
+
+    function buildOverseasGeneralQuery(key, locText, coords, catKey, avoidTypes, pageSize = 15) {
+      const nearbyTypesMap = {
+        food: ['restaurant'],
+        cafe: ['cafe', 'coffee_shop', 'bakery'],
+        bar: ['bar', 'pub'],
+        shopping: ['shopping_mall'],
+        nature: ['tourist_attraction', 'park'],
+        indoor: ['museum', 'art_gallery']
+      };
+      const textTypeMap = {
+        food: 'restaurant',
+        cafe: 'cafe',
+        bar: 'bar',
+        indoor: 'museum'
+      };
+      const incTypes = nearbyTypesMap[catKey];
+      const safeAvoid = catKey === 'bar' ? [] : avoidTypes.filter(t => !(incTypes || []).includes(t));
+      if (coords && incTypes && (catKey === 'food' || catKey === 'cafe' || catKey === 'bar' || catKey === 'nature' || catKey === 'indoor')) {
+        return {
+          key,
+          mode: 'nearby',
+          lat: coords.lat,
+          lng: coords.lng,
+          radius: catKey === 'cafe' ? 1600 : (catKey === 'food' ? 2000 : 3500),
+          includedTypes: incTypes,
+          excludedTypes: safeAvoid,
+          rankPreference: 'POPULARITY',
+          pageSize,
+          textQuery: `${locText} ${PLACES_CAT_SEARCH_HINT[catKey] || '인기 장소'}`,
+          includedType: textTypeMap[catKey] || '',
+          minRating: 4.0
+        };
+      }
+      return {
+        key,
+        mode: 'text',
+        textQuery: `${locText} ${PLACES_CAT_SEARCH_HINT[catKey] || '인기 장소'}`,
+        includedType: textTypeMap[catKey] || '',
+        minRating: 4.0,
+        rankPreference: 'RELEVANCE',
+        lat: coords?.lat,
+        lng: coords?.lng,
+        radius: 3000,
+        pageSize
+      };
+    }
+
     async function fetchPlacesDbBatch(queries) {
       if (!isProxyMode() || !Array.isArray(queries) || !queries.length) {
         return { ok: false, enabled: false, results: {}, cacheHits: 0, apiCalls: 0, quotaExhausted: false };
@@ -3084,15 +3364,40 @@
 
       for (const q of queries) {
         const key = String(q?.key || '').trim();
+        const mode = q?.mode === 'nearby' ? 'nearby' : 'text';
         const textQuery = String(q?.textQuery || '').trim();
         const pageSize = Math.min(20, Math.max(5, Number(q?.pageSize || 15)));
-        if (!key || !textQuery) continue;
-        const memKey = `${textQuery.toLowerCase().replace(/\s+/g, ' ')}|${pageSize}`;
+        const lat = typeof q?.lat === 'number' && Number.isFinite(q.lat) ? q.lat : undefined;
+        const lng = typeof q?.lng === 'number' && Number.isFinite(q.lng) ? q.lng : undefined;
+        const radius = typeof q?.radius === 'number' && Number.isFinite(q.radius) ? q.radius : undefined;
+        const includedType = typeof q?.includedType === 'string' && q.includedType ? q.includedType : undefined;
+        const includedTypes = Array.isArray(q?.includedTypes) && q.includedTypes.length ? q.includedTypes : undefined;
+        const excludedTypes = Array.isArray(q?.excludedTypes) && q.excludedTypes.length ? q.excludedTypes : undefined;
+        const minRating = typeof q?.minRating === 'number' && q.minRating > 0 ? q.minRating : undefined;
+        const rankPreference = typeof q?.rankPreference === 'string' ? q.rankPreference : undefined;
+        if (!key) continue;
+        if (mode === 'text' && !textQuery) continue;
+        if (mode === 'nearby' && (lat === undefined || lng === undefined) && !textQuery) continue;
+        const memKey = [
+          mode, textQuery.toLowerCase().replace(/\s+/g, ' '),
+          lat !== undefined ? lat.toFixed(3) : '', lng !== undefined ? lng.toFixed(3) : '',
+          radius || '', includedType || '', (includedTypes || []).join(','), (excludedTypes || []).join(','),
+          minRating || '', rankPreference || '', pageSize
+        ].join('|');
         if (sessionPlacesDbCache.has(memKey)) {
           results[key] = sessionPlacesDbCache.get(memKey);
           cacheHits++;
         } else {
-          pending.push({ key, textQuery, pageSize, memKey });
+          const payloadObj = { key, mode, textQuery, pageSize };
+          if (lat !== undefined) payloadObj.lat = lat;
+          if (lng !== undefined) payloadObj.lng = lng;
+          if (radius !== undefined) payloadObj.radius = radius;
+          if (includedType) payloadObj.includedType = includedType;
+          if (includedTypes) payloadObj.includedTypes = includedTypes;
+          if (excludedTypes) payloadObj.excludedTypes = excludedTypes;
+          if (minRating) payloadObj.minRating = minRating;
+          if (rankPreference) payloadObj.rankPreference = rankPreference;
+          pending.push({ key, memKey, payloadObj });
         }
       }
 
@@ -3101,9 +3406,9 @@
       let enabled = !!proxyStatus.hasPlacesKey;
       let upstreamError = null;
 
-      for (let i = 0; i < pending.length; i += 6) {
+      for (let i = 0; i < pending.length; i += 10) {
         if (quotaExhausted) break;
-        const slice = pending.slice(i, i + 6);
+        const slice = pending.slice(i, i + 10);
         try {
           const token = getValidGoogleAuthToken();
           const headers = { 'Content-Type': 'application/json' };
@@ -3111,7 +3416,7 @@
           const res = await fetch(getProxyWorkerUrl() + '/api/places/search', {
             method: 'POST',
             headers,
-            body: JSON.stringify({ queries: slice.map(({ key, textQuery, pageSize }) => ({ key, textQuery, pageSize })) })
+            body: JSON.stringify({ queries: slice.map(item => item.payloadObj) })
           });
           const data = await res.json().catch(() => null);
           if (data?._yeogiMeta) applyProxyMeta(data._yeogiMeta);
@@ -3165,13 +3470,20 @@
         const categories = Array.isArray(q?.categories) && q.categories.length
           ? [...new Set(q.categories.map(c => String(c || '').trim()).filter(Boolean))].sort()
           : ['food', 'cafe'];
+        const foodKeywords = Array.isArray(q?.foodKeywords)
+          ? [...new Set(q.foodKeywords.map(k => String(k || '').trim()).filter(Boolean))].slice(0, 3)
+          : [];
+        const cafeKeywords = Array.isArray(q?.cafeKeywords)
+          ? [...new Set(q.cafeKeywords.map(k => String(k || '').trim()).filter(Boolean))].slice(0, 2)
+          : [];
+        const strictFoodOnly = !!q?.strictFoodOnly;
         if (!key || !location) continue;
-        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}`;
+        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${strictFoodOnly ? '1' : '0'}`;
         if (sessionDomesticDbCache.has(memKey)) {
           results[key] = sessionDomesticDbCache.get(memKey);
           cacheHits++;
         } else {
-          pending.push({ key, location, destination, categories, memKey });
+          pending.push({ key, location, destination, categories, foodKeywords, cafeKeywords, strictFoodOnly, memKey });
         }
       }
 
@@ -3189,7 +3501,7 @@
             method: 'POST',
             headers,
             body: JSON.stringify({
-              queries: slice.map(({ key, location, destination, categories }) => ({ key, location, destination, categories }))
+              queries: slice.map(({ key, location, destination, categories, foodKeywords, cafeKeywords, strictFoodOnly }) => ({ key, location, destination, categories, foodKeywords, cafeKeywords, strictFoodOnly }))
             })
           });
           const data = await res.json().catch(() => null);
@@ -3254,6 +3566,9 @@
         };
         if (p.source) entry.src = p.source;
         if (p.catHint) entry.cat = p.catHint;
+        if (typeof p.popRank === 'number' && p.popRank > 0) entry.rank = p.popRank;
+        if (p.slotMatch) entry.must = true;
+        if (p.prefMatch) entry.pref = true;
         catalog.push(entry);
         if (catalog.length >= maxCount) break;
       }
@@ -3318,6 +3633,7 @@
         if (catKey === 'food') {
           if (isCafePlace(x)) return false;
           if (child && isBarPlace(x)) return false;
+          if (p.foodAvoid && matchesFoodAvoid(x, p.foodAvoid)) return false;
           return x.catHint === 'food' || x.primaryType === 'FD6' || x.primaryType === 'tour_39' || !x.catHint;
         }
         return !x.catHint || x.catHint === catKey;
@@ -3523,7 +3839,7 @@
         // 1. 서버에서 삭제된 여행 로컬에서도 정리
         localList = localList.filter(t => {
           const delAt = deletedMap.get(t.id);
-          if (delAt && Number(t.updatedAt || t.createdAt || 0) <= delAt) {
+          if (delAt && (parseTripTimestamp(t.updatedAt) || parseTripTimestamp(t.createdAt)) <= delAt) {
             localChanged = true;
             if (rooms[t.id]) { delete rooms[t.id]; roomsChanged = true; }
             if (grants[t.id]) { delete grants[t.id]; grantsChanged = true; }
@@ -3544,7 +3860,7 @@
             applyRemoteRoomMeta(r.id, r.liveRoom, true);
           } else {
             const loc = nextList[idx];
-            const locTs = Number(loc.updatedAt || loc.createdAt || 0);
+            const locTs = parseTripTimestamp(loc.updatedAt) || parseTripTimestamp(loc.createdAt);
             const remoteIsNewer = remoteRec.updatedAt > locTs;
             applyRemoteRoomMeta(r.id, r.liveRoom, remoteIsNewer);
             if (remoteIsNewer) {
@@ -3557,7 +3873,7 @@
         }
 
         // 최신순 정렬
-        nextList.sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+        nextList.sort((a, b) => (parseTripTimestamp(b.updatedAt) || parseTripTimestamp(b.createdAt)) - (parseTripTimestamp(a.updatedAt) || parseTripTimestamp(a.createdAt)));
 
         if (roomsChanged && typeof liveWrite === 'function') liveWrite(LIVE_ROOMS, rooms);
         if (grantsChanged && typeof liveWrite === 'function') liveWrite(GUIDE_ACCESS_STORE, grants);
@@ -4095,6 +4411,46 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function parseTripTimestamp(val) {
+      if (typeof val === 'number' && Number.isFinite(val) && val > 0) return val;
+      if (typeof val === 'string') {
+        const s = val.trim();
+        if (!s) return 0;
+        if (/^\d+$/.test(s)) {
+          const n = Number(s);
+          return Number.isFinite(n) && n > 0 ? n : 0;
+        }
+        const ms = Date.parse(s);
+        return Number.isFinite(ms) && ms > 0 ? ms : 0;
+      }
+      return 0;
+    }
+    function formatTripUpdatedLabel(record) {
+      const ts = parseTripTimestamp(record?.updatedAt) || parseTripTimestamp(record?.createdAt);
+      if (!ts) return '';
+      const d = new Date(ts);
+      if (Number.isNaN(d.getTime())) return '';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `수정 ${y}.${m}.${day} ${hh}:${mm}`;
+    }
+    function ensureUniqueTripTitle(rawTitle, excludeId = null) {
+      const title = String(rawTitle || '').trim() || '맞춤 여행 가이드북';
+      const existing = new Set(
+        getSavedTrips()
+          .filter(t => !excludeId || t.id !== excludeId)
+          .map(t => String(t.data?.tripMeta?.title || '').trim())
+          .filter(Boolean)
+      );
+      if (!existing.has(title)) return title;
+      const base = title.replace(/\s*\(\d+\)\s*$/, '').trim() || title;
+      let seq = 1;
+      while (existing.has(`${base} (${seq})`) && seq < 999) seq++;
+      return `${base} (${seq})`;
+    }
     function savedTripStartDate(record) {
       const raw=String(record.data?.planInput?.startDate||record.data?.tripMeta?.dateRange||'');
       const m=raw.match(/(\d{4})[-./년]\s*(\d{1,2})[-./월]\s*(\d{1,2})/);
@@ -4114,13 +4470,14 @@
         return;
       }
       grid.innerHTML=trips.map(t=>{
-        const meta=t.data?.tripMeta||{},start=savedTripStartDate(t),id=escapeHtml(t.id),role=guideShareRole(t.id);
+        const meta=t.data?.tripMeta||{},start=savedTripStartDate(t),id=escapeHtml(t.id),role=guideShareRole(t.id),updatedLabel=formatTripUpdatedLabel(t);
         return `<article class="saved-book" data-share-role="${role}" data-trip-id="${id}" onclick="openSavedTrip(this.dataset.tripId)">
           ${start?`<div class="saved-book-date"><strong>${escapeHtml(start.label)}</strong><span>${escapeHtml(start.weekday)} 출발</span></div>`:''}
           <button class="saved-book-main" type="button" data-trip-id="${id}" onclick="event.stopPropagation();openSavedTrip(this.dataset.tripId)">
             <span class="saved-book-kind">${escapeHtml(meta.countryFlag||(t.mode==='domestic'?'🇰🇷':'✈️'))} ${t.mode==='domestic'?'국내 여행':'국외 여행'}${shareRoleLabel(t.id)?' · '+shareRoleLabel(t.id):''}</span>
             <span class="saved-book-title">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</span>
             <span class="saved-book-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</span>
+            ${updatedLabel?`<span class="saved-book-updated">${escapeHtml(updatedLabel)}</span>`:''}
           </button>
           <div class="saved-guide-actions">
             <button type="button" data-trip-id="${id}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
@@ -4135,7 +4492,7 @@
 
 // Portable encrypted snapshots. Only guidebook data is exported; no account, API key, or live room state.
 const BACKUP_LIMIT=16*1024*1024;
-const BACKUP_FIELDS=['id','mode','createdAt','data','wishlist','checkedItems','memoTags','memos','bookings','settlement'];
+const BACKUP_FIELDS=['id','mode','createdAt','updatedAt','data','wishlist','checkedItems','memoTags','memos','bookings','settlement'];
 const BACKUP_DATA_FIELDS=['tripMeta','planInput','timelineDays','hubPlacesData','customPlaceCategories','reservations','phrases','checklistData'];
 function backupClean(value,depth=0){
  if(depth>50)throw Error('가이드북 데이터 형식이 올바르지 않습니다.');
@@ -6820,6 +7177,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   const localArea=typeof x.localArea==='string'?x.localArea.trim():'';
   const branch=typeof x.branch==='string'?x.branch.trim():'';
   if(cat&&Object.hasOwn(placeLimits,x.tag)&&x.tag!==cat)continue;
+  if(cat==='food'&&p?.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid))continue;
   if(x.known!==true||x.closed===true||x.chain===true&&!branch)continue;
   if(!x.placesVerified&&hasConflictingBranch(name,branch))continue;
   if([name,localName,localArea,branch].some(v=>v.length>160||/https?:|[<>]/i.test(v)))continue;
@@ -7161,15 +7519,18 @@ async function replaceSpotUnlocked(button){
    ui.show('다른 장소를 찾고 있습니다','원래 장소는 교체를 확정할 때까지 유지됩니다.');
    const areaLabel=ev?(ev.basePoint||ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].basePoint||visibleHubs(rec.data)[ref.a].hubName;
    const strictDomesticDb=canUseDomesticDb(key,p.mode);
+   const slotMust=ev?resolveSlotMustCuisine(rec.data,Number(ref.a)||0,ev,p):'';
+   const prefTerms=cat==='food'?parseFoodTerms(p.foodLike).slice(0,2):[];
    if(strictDomesticDb){
     const qLoc=buildPlacesLocationQuery(p.destination,areaLabel);
-    const dbRes=await fetchDomesticDbBatch([{key:'rep',location:qLoc,destination:p.destination,categories:[cat]}]);
+    const fKws=cat==='food'?(slotMust?[slotMust]:prefTerms):[];
+    const dbRes=await fetchDomesticDbBatch([{key:'rep',location:qLoc,destination:p.destination,categories:[cat],foodKeywords:fKws,strictFoodOnly:!!(cat==='food'&&slotMust)}]);
     if(dbRes.ok){
      const existingIds=new Set(items.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
-     const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items));
-     const {catalog,byPid}=compactDbCatalog(rawDb,20);
+     const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items)&&!(cat==='food'&&p.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid)));
+     const {catalog,byPid}=compactDbCatalog(rawDb,22);
      if(catalog.length){
-      const curatePrompt='아래 [국내 실재 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}]}만 출력하라. DB에 없는 장소·지점명 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
+      const curatePrompt='아래 [국내 실재 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}]}만 출력하라. '+(slotMust?'반드시 '+slotMust+'에 해당하는 매장만 선택하라. ':'')+'제외 음식은 무조건 제외하고 선호 음식(pref:true)과 상위 rank를 우선하라. DB에 없는 장소·지점명 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,...(slotMust?{mustCuisine:slotMust}:{})})+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
       const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
       const hydrated=(Array.isArray(parsed?.items)?parsed.items:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,cat)).filter(Boolean);
       list=candidatePlaces(hydrated,p,cat,ev,items).slice(0,2);
@@ -7177,13 +7538,21 @@ async function replaceSpotUnlocked(button){
     }
    }else if(canUsePlacesDb(key,p.mode)){
     const qLoc=buildPlacesLocationQuery(p.destination,areaLabel);
-    const dbRes=await fetchPlacesDbBatch([{key:'rep',textQuery:`${qLoc} ${PLACES_CAT_SEARCH_HINT[cat]||'인기 장소'}`,pageSize:14}]);
+    const repCoords=findCoordsForLocation(rec.data,areaLabel,day);
+    const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
+    const avoidTypes=getAvoidGoogleTypes(p.foodAvoid,childSafe);
+    const repQ=(cat==='food'&&slotMust)
+     ?buildOverseasCuisineQuery('rep',qLoc,repCoords,slotMust,avoidTypes,false)
+     :(cat==='food'&&prefTerms.length)
+      ?buildOverseasCuisineQuery('rep',qLoc,repCoords,prefTerms[0],avoidTypes,false)
+      :buildOverseasGeneralQuery('rep',qLoc,repCoords,cat,avoidTypes,16);
+    const dbRes=await fetchPlacesDbBatch([repQ]);
     if(dbRes.ok){
      const existingIds=new Set(items.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
-     const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items));
-     const {catalog,byPid}=compactDbCatalog(rawDb,18);
+     const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items)&&!(cat==='food'&&p.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid)));
+     const {catalog,byPid}=compactDbCatalog(rawDb,20);
      if(catalog.length){
-      const curatePrompt='아래 [실제 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}]}만 출력하라. DB에 없는 장소 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' [실제 장소 DB] '+JSON.stringify(catalog);
+      const curatePrompt='아래 [실제 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}]}만 출력하라. '+(slotMust?'반드시 '+slotMust+'에 해당하는 매장만 선택하라. ':'')+'제외 음식은 무조건 제외하고 선호 음식과 상위 인기도(rank 작은 숫자)를 우선하라. DB에 없는 장소 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,...(slotMust?{mustCuisine:slotMust}:{})})+' [실제 장소 DB] '+JSON.stringify(catalog);
       const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
       const hydrated=(Array.isArray(parsed?.items)?parsed.items:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,cat)).filter(Boolean);
       list=candidatePlaces(hydrated,p,cat,ev,items).slice(0,2);
@@ -7430,7 +7799,9 @@ function mealSlots(data,p){
   if(!info.cafe)continue;
   const area=placeText(e.areaName),point=placeText(e.basePoint);
   const nearby=[day.events[i-1]?.title,day.events[i+1]?.title].filter(Boolean);
-  slots.push({e,info,request:{id:'d'+(d+1)+'e'+(i+1),day:day.dateLabel,time:e.time,title:e.title,point,area,nearby,route:e.transit?.route}});
+  const mustCuisine=resolveSlotMustCuisine(data,d,e,p);
+  const coords=findCoordsForLocation(data,point||area||e.title,day);
+  slots.push({e,info,dayObj:day,coords,request:{id:'d'+(d+1)+'e'+(i+1),day:day.dateLabel,time:e.time,title:e.title,point,area,nearby,route:e.transit?.route,...(mustCuisine?{mustCuisine}:{})}});
  }
  return slots;
 }
@@ -7447,13 +7818,13 @@ const placeExample='{"name":"한국어 통용명","localName":"현지 상호","l
 async function recommendDining(data,p,key,ui,mode,target=null){
  const jobs=[];
  const retry=mode==='shortage';
- for(const {e,info,request} of mealSlots(data,p)){
+ for(const {e,info,dayObj,coords,request} of mealSlots(data,p)){
   if(target&&e!==target)continue;
   if(retry&&(info.meal?info.food>=1:info.coffee>0))continue;
   if(retry&&jobs.length===2)break;
   const food=info.meal?Math.max(info.restaurants,mode==='food'?2:0):0;
   const cafe=retry&&info.meal?0:Math.max(info.cafes,mode==='food'?1:0);
-  if(food||cafe)jobs.push({e,request:{...request,food,cafe}});
+  if(food||cafe)jobs.push({e,dayObj,coords,request:{...request,food,cafe}});
  }
  if(!jobs.length)return {added:0,error:null};
  let added=0,error=null;
@@ -7461,11 +7832,13 @@ async function recommendDining(data,p,key,ui,mode,target=null){
 
  // 1단계: 국내(카카오·TourAPI) 또는 해외(Google Places) 실재 DB 활성 시 -> 실제 영업 매장 먼저 조회 후 무료 Gemini 선별
  if(canUseDomesticDb(key,p.mode)){
+  const prefTerms=parseFoodTerms(p.foodLike).slice(0,2);
   const locMap=new Map();
   for(const job of jobs){
    const rawLoc=job.request.point||job.request.area||p.destination||'';
-   const locKey=normalizeGroundKey(rawLoc)||'main';
-   if(!locMap.has(locKey))locMap.set(locKey,{locText:buildPlacesLocationQuery(p.destination,rawLoc),needFood:false,needCafe:false,jobs:[]});
+   const mustC=String(job.request.mustCuisine||'').trim();
+   const locKey=(normalizeGroundKey(rawLoc)||'main')+(mustC?'__m_'+normalizeGroundKey(mustC):'');
+   if(!locMap.has(locKey))locMap.set(locKey,{locText:buildPlacesLocationQuery(p.destination,rawLoc),mustCuisine:mustC,needFood:false,needCafe:false,jobs:[]});
    const entry=locMap.get(locKey);
    if(job.request.food)entry.needFood=true;
    if(job.request.cafe)entry.needCafe=true;
@@ -7476,7 +7849,11 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    const categories=[];
    if(entry.needFood)categories.push('food');
    if(entry.needCafe)categories.push('cafe');
-   dbQueries.push({key:locKey,location:entry.locText,destination:p.destination,categories});
+   const mustDef=entry.mustCuisine?resolveCuisineDef(entry.mustCuisine):null;
+   const foodKeywords=entry.mustCuisine&&!mustDef?.isCafe?[entry.mustCuisine]:(entry.needFood?prefTerms:[]);
+   const cafeKeywords=entry.mustCuisine&&mustDef?.isCafe?[entry.mustCuisine]:[];
+   const strictFoodOnly=!!entry.mustCuisine;
+   dbQueries.push({key:locKey,location:entry.locText,destination:p.destination,categories,foodKeywords,cafeKeywords,strictFoodOnly});
   }
   ui.show('카카오맵·한국관광공사 DB에서 실제 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
   const dbRes=await fetchDomesticDbBatch(dbQueries);
@@ -7484,13 +7861,13 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    const locEntries=[...locMap.entries()];
    let doneLocs=0,totalCatalogPlaces=0;
    await runWithConcurrency(locEntries,locEntries.length>1?2:1,async([locKey,entry])=>{
-    const rawPlaces=dbRes.results[locKey]||[];
-    const {catalog,byPid}=compactDbCatalog(rawPlaces,32);
+    const rawPlaces=(dbRes.results[locKey]||[]).filter(pl=>!(p.foodAvoid&&(pl.catHint==='food'||pl.primaryType==='FD6'||pl.primaryType==='tour_39')&&matchesFoodAvoid(pl,p.foodAvoid)));
+    const {catalog,byPid}=compactDbCatalog(rawPlaces,34);
     totalCatalogPlaces+=catalog.length;
     if(!catalog.length){doneLocs++;return}
-    ui.show('국내 실재 식당·카페 중 일정에 맞게 고르고 있어요',`${entry.locText} (${doneLocs+1} / ${locEntries.length})`,2);
-    const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe}));
-    const curatePrompt='너는 국내 여행 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. DB에 없는 장소를 절대 지어내지 말고, 상호명(name)은 DB 상호명 그대로 유지하며, 각 id 요청 수 이내로만 고르고 중복 배정을 피하라. 영유아·아동 동반 시 노키즈·주점 위주·흡연 전용 매장은 제외하고, 제외 음식에 해당하는 곳도 피하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
+    ui.show('국내 실재 식당·카페 중 일정에 맞게 고르고 있어요',`${entry.locText}${entry.mustCuisine?' · '+entry.mustCuisine:''} (${doneLocs+1} / ${locEntries.length})`,2);
+    const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe,...(j.request.mustCuisine?{mustCuisine:j.request.mustCuisine}:{})}));
+    const curatePrompt='너는 국내 여행 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. [엄격 우선순위] ① 요청에 mustCuisine이 있으면 반드시 해당 음식 종류(must:true)에 부합하는 매장만 고르고 다른 음식 종류는 절대 섞지 마라 ② 제외 음식(제외)에 해당하는 매장은 인기가 높아도 무조건 제외하라 ③ mustCuisine이 없고 선호 음식(선호)이 있으면 일반 식당보다 pref:true(선호 음식) 매장을 최우선으로 선택하라 ④ 같은 조건이면 rank 숫자가 작은(상위 노출) 매장을 우선하라. DB에 없는 장소를 절대 지어내지 말고, 상호명(name)은 DB 상호명 그대로 유지하며 중복 배정을 피하라. 영유아·아동 동반 시 노키즈·주점 위주·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
     try{
      const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
      const rows=normalizeCurateRows(parsed);
@@ -7550,44 +7927,101 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    fallbackJobs=[];
   }
  }else if(canUsePlacesDb(key,p.mode)){
+  const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
+  const avoidTypes=getAvoidGoogleTypes(p.foodAvoid,childSafe);
+  const prefTerms=parseFoodTerms(p.foodLike).slice(0,2);
   const locMap=new Map();
   for(const job of jobs){
    const rawLoc=job.request.point||job.request.area||p.destination||'';
-   const locKey=normalizeGroundKey(rawLoc)||'main';
-   if(!locMap.has(locKey))locMap.set(locKey,{locText:buildPlacesLocationQuery(p.destination,rawLoc),needFood:false,needCafe:false,jobs:[]});
+   const mustC=String(job.request.mustCuisine||'').trim();
+   const locKey=(normalizeGroundKey(rawLoc)||'main')+(mustC?'__m_'+normalizeGroundKey(mustC):'');
+   if(!locMap.has(locKey))locMap.set(locKey,{locText:buildPlacesLocationQuery(p.destination,rawLoc),coords:job.coords||null,mustCuisine:mustC,needFood:false,needCafe:false,jobs:[],foodKeys:[],cafeKeys:[]});
    const entry=locMap.get(locKey);
+   if(!entry.coords&&job.coords)entry.coords=job.coords;
    if(job.request.food)entry.needFood=true;
    if(job.request.cafe)entry.needCafe=true;
    entry.jobs.push(job);
   }
   const dbQueries=[];
   for(const [locKey,entry] of locMap.entries()){
-   if(entry.needFood&&entry.needCafe){
-    dbQueries.push({key:locKey+'__fc',textQuery:`${entry.locText} 인기 맛집 식당 카페`,pageSize:16});
-   }else if(entry.needFood){
-    dbQueries.push({key:locKey+'__f',textQuery:`${entry.locText} 인기 맛집 식당`,pageSize:14});
-   }else{
-    dbQueries.push({key:locKey+'__c',textQuery:`${entry.locText} 인기 카페 디저트`,pageSize:12});
+   const mustDef=entry.mustCuisine?resolveCuisineDef(entry.mustCuisine):null;
+   if(entry.needFood){
+    if(entry.mustCuisine&&!mustDef?.isCafe){
+     const qk=locKey+'__mustf';
+     entry.foodKeys.push({key:qk,tag:'slot'});
+     dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,entry.mustCuisine,avoidTypes,false));
+    }else if(prefTerms.length){
+     prefTerms.forEach((term,ti)=>{
+      const qk=locKey+'__pref'+ti;
+      entry.foodKeys.push({key:qk,tag:'pref'});
+      dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,term,avoidTypes,false));
+     });
+    }else{
+     const qk=locKey+'__f';
+     entry.foodKeys.push({key:qk,tag:'gen'});
+     dbQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'food',avoidTypes,16));
+    }
+   }
+   if(entry.needCafe){
+    if(entry.mustCuisine&&mustDef?.isCafe){
+     const qk=locKey+'__mustc';
+     entry.cafeKeys.push({key:qk,tag:'slot'});
+     dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,entry.mustCuisine,[],true));
+    }else{
+     const qk=locKey+'__c';
+     entry.cafeKeys.push({key:qk,tag:'gen'});
+     dbQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'cafe',[],12));
+    }
    }
   }
-  ui.show('Google Places에서 실제 영업 중인 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
+  ui.show('Google Maps 인기도순으로 실제 영업 중인 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
   const dbRes=await fetchPlacesDbBatch(dbQueries);
   if(dbRes.ok){
+   // 선호 음식(Step 5) 조회 결과가 너무 적은(<4건) 지역만 일반 인기 식당으로 1회 보강
+   const backupQueries=[];
+   for(const [locKey,entry] of locMap.entries()){
+    if(!entry.needFood||entry.mustCuisine||!prefTerms.length)continue;
+    const prefCount=entry.foodKeys.flatMap(fk=>dbRes.results[fk.key]||[]).filter(pl=>!matchesFoodAvoid(pl,p.foodAvoid)).length;
+    if(prefCount<4){
+     const qk=locKey+'__fgen';
+     entry.foodKeys.push({key:qk,tag:'gen'});
+     backupQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'food',avoidTypes,14));
+    }
+   }
+   if(backupQueries.length&&!dbRes.quotaExhausted){
+    const bakRes=await fetchPlacesDbBatch(backupQueries);
+    if(bakRes.ok)Object.assign(dbRes.results,bakRes.results);
+   }
+
    const remaining=[];
    const locEntries=[...locMap.entries()];
    let doneLocs=0;
    await runWithConcurrency(locEntries,locEntries.length>1?2:1,async([locKey,entry])=>{
-    const rawPlaces=[...(dbRes.results[locKey+'__fc']||[]),...(dbRes.results[locKey+'__f']||[]),...(dbRes.results[locKey+'__c']||[])];
-    const {catalog,byPid}=compactDbCatalog(rawPlaces,28);
+    const taggedFood=[];
+    for(const fk of entry.foodKeys){
+     for(const pl of (dbRes.results[fk.key]||[])){
+      if(p.foodAvoid&&matchesFoodAvoid(pl,p.foodAvoid))continue;
+      taggedFood.push({...pl,catHint:'food',...(fk.tag==='slot'?{slotMatch:true}:fk.tag==='pref'?{prefMatch:true}:{})});
+     }
+    }
+    const taggedCafe=[];
+    for(const ck of entry.cafeKeys){
+     for(const pl of (dbRes.results[ck.key]||[])){
+      taggedCafe.push({...pl,catHint:'cafe',...(ck.tag==='slot'?{slotMatch:true}:{})});
+     }
+    }
+    const rawPlaces=[...taggedFood,...taggedCafe];
+    const {catalog,byPid}=compactDbCatalog(rawPlaces,34);
     if(!catalog.length){remaining.push(...entry.jobs);doneLocs++;return}
-    ui.show('실제 영업 중인 식당·카페 중 일정에 맞게 고르고 있어요',`${entry.locText} (${doneLocs+1} / ${locEntries.length})`,2);
-    const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe}));
-    const curatePrompt='너는 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. DB에 없는 장소를 절대 지어내지 말고, 각 id 요청 수 이내로만 고르며 중복 배정을 피하라. 영유아·아동 동반 시 카운터 전용·노키즈·흡연 전용 매장은 제외하고, 제외 음식에 해당하는 곳도 피하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [실제 장소 DB] '+JSON.stringify(catalog);
+    ui.show('인기 검증 식당·카페 중 취향에 맞게 고르고 있어요',`${entry.locText}${entry.mustCuisine?' · '+entry.mustCuisine:''} (${doneLocs+1} / ${locEntries.length})`,2);
+    const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe,...(j.request.mustCuisine?{mustCuisine:j.request.mustCuisine}:{})}));
+    const curatePrompt='너는 해외 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. [엄격 우선순위] ① 요청에 mustCuisine이 있으면 반드시 해당 음식 종류(must:true)에 부합하는 매장만 고르고 다른 음식 종류는 절대 섞지 마라 ② 제외 음식(제외)에 해당하는 매장은 인기도(rank)가 1위여도 무조건 제외하라 ③ mustCuisine이 없고 선호 음식(선호)이 있으면 일반 인기 식당보다 pref:true(선호 음식) 매장을 최우선으로 선택하라(예: 베트남에서 선호 음식이 한식이면 인기도 1위 쌀국수보다 한식당 우선) ④ 같은 조건이면 rank(구글 지도 인기도 순위) 숫자가 작은(인기 높은) 매장을 우선 선택하라. DB에 없는 장소를 절대 지어내지 말고, 각 id 요청 수 이내로만 고르며 중복 배정을 피하라. 영유아·아동 동반 시 카운터 전용·노키즈·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [실제 장소 DB] '+JSON.stringify(catalog);
     try{
      const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
-     const rows=Array.isArray(parsed?.items)?parsed.items:[];
-     for(const {e,request:q} of entry.jobs){
-      const row=rows.find(r=>r&&r.id===q.id)||(entry.jobs.length===1&&rows.length===1?rows[0]:null);
+     const rows=normalizeCurateRows(parsed);
+     for(let ji=0;ji<entry.jobs.length;ji++){
+      const {e,request:q}=entry.jobs[ji];
+      const row=rows.find(r=>r&&String(r.id||'')===String(q.id))||(rows.length===entry.jobs.length?rows[ji]:null)||(entry.jobs.length===1&&rows.length>=1?rows[0]:null);
       if(!row){continue}
       const list=e.places||=[];
       for(const k of ['food','cafe']){
@@ -7671,14 +8105,15 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
    const targetCats=cat?[cat]:Object.keys(request.count);
    ui.show(targetCats.length>2?'카카오맵·한국관광공사 TourAPI에서 식당·카페·명소·체험·전시를 조회하고 있어요':'카카오맵·한국관광공사 DB에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
    try{
-    const dbRes=await fetchDomesticDbBatch([{key:'hub',location:hubLoc,destination:p.destination,categories:targetCats}]);
+    const prefTerms=targetCats.includes('food')?parseFoodTerms(p.foodLike).slice(0,2):[];
+    const dbRes=await fetchDomesticDbBatch([{key:'hub',location:hubLoc,destination:p.destination,categories:targetCats,foodKeywords:prefTerms}]);
     if(!dbRes.ok){
      if(!error)error=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요.');
      return;
     }
     const existingAll=Object.values(h.categories||{}).flat();
     const existingPlaceIds=new Set(existingAll.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
-    const rawMerged=(dbRes.results?.hub||[]).filter(x=>x&&!existingPlaceIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},existingAll));
+    const rawMerged=(dbRes.results?.hub||[]).filter(x=>x&&!existingPlaceIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},existingAll)&&!(p.foodAvoid&&(x.catHint==='food'||x.primaryType==='FD6'||x.primaryType==='tour_39')&&matchesFoodAvoid(x,p.foodAvoid)));
     const {catalog,byPid}=compactDbCatalog(rawMerged,targetCats.length>2?45:36);
     if(!catalog.length){
      return;
@@ -7702,35 +8137,68 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
   // 국내 실재 DB 활성 시에는 환각 방지를 위해 미검증 2단계 AI 경로로 폴백하지 않음
   fallbackJobs=[];
  }else if(canUsePlacesDb(key,p.mode)){
+  const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
+  const avoidTypes=getAvoidGoogleTypes(p.foodAvoid,childSafe);
+  const prefTerms=parseFoodTerms(p.foodLike).slice(0,2);
   const remaining=[];
   let doneHubs=0,fatalDbStop=false;
   await runWithConcurrency(jobs,jobs.length>1?2:1,async(job)=>{
    const {h,request}=job;
    const hubLoc=buildPlacesLocationQuery(p.destination,h.basePoint||h.hubName);
+   const hubCoords=findCoordsForLocation(data,h.basePoint||h.hubName);
    const buildOnlyDining = mode === 'build' && !cat;
-   const qList=cat
-    ?[{key:'single',textQuery:`${hubLoc} ${PLACES_CAT_SEARCH_HINT[cat]||'인기 장소'}`,pageSize:15}]
-    :buildOnlyDining
-      ?[{key:'fc',textQuery:`${hubLoc} 인기 맛집 식당 카페`,pageSize:16}]
-      :[
-        {key:'fc',textQuery:`${hubLoc} 인기 맛집 식당 카페`,pageSize:16},
-        {key:'sn',textQuery:`${hubLoc} 관광 명소 공원 박물관 체험`,pageSize:15},
-        {key:'sb',textQuery:`${hubLoc} 쇼핑 기념품 이자카야 바`,pageSize:12}
-       ];
-   ui.show('Google Places에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
+   const qList=[];
+   const keyMeta={};
+   const addQ=(qObj,catHint,isPref=false)=>{qList.push(qObj);keyMeta[qObj.key]={catHint,isPref};};
+   if(cat){
+    if(cat==='food'&&prefTerms.length){
+     prefTerms.forEach((term,ti)=>addQ(buildOverseasCuisineQuery('pf'+ti,hubLoc,hubCoords,term,avoidTypes,false),'food',true));
+    }else{
+     addQ(buildOverseasGeneralQuery('single',hubLoc,hubCoords,cat,avoidTypes,16),cat,false);
+    }
+   }else{
+    if(prefTerms.length){
+     prefTerms.forEach((term,ti)=>addQ(buildOverseasCuisineQuery('pf'+ti,hubLoc,hubCoords,term,avoidTypes,false),'food',true));
+    }else{
+     addQ(buildOverseasGeneralQuery('f',hubLoc,hubCoords,'food',avoidTypes,16),'food',false);
+    }
+    addQ(buildOverseasGeneralQuery('c',hubLoc,hubCoords,'cafe',[],12),'cafe',false);
+    if(!buildOnlyDining){
+     addQ(buildOverseasGeneralQuery('sn',hubLoc,hubCoords,'nature',[],14),'nature',false);
+     addQ({key:'sa',mode:'text',textQuery:`${hubLoc} 체험 박물관 미술관 쇼핑 기념품`,minRating:4.0,rankPreference:'RELEVANCE',lat:hubCoords?.lat,lng:hubCoords?.lng,radius:3500,pageSize:14},'',false);
+    }
+   }
+   ui.show('Google Maps 인기도순으로 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
    try{
     const dbRes=await fetchPlacesDbBatch(qList);
     if(!dbRes.ok){remaining.push(job);return}
+    // 선호 음식 후보가 3건 미만이면 일반 인기 식당으로 1회 보강
+    if((!cat||cat==='food')&&prefTerms.length&&!dbRes.quotaExhausted){
+     const prefCnt=Object.entries(keyMeta).filter(([,m])=>m.isPref).flatMap(([k])=>dbRes.results[k]||[]).filter(x=>!matchesFoodAvoid(x,p.foodAvoid)).length;
+     if(prefCnt<3){
+      const bakQ=buildOverseasGeneralQuery('f_bak',hubLoc,hubCoords,'food',avoidTypes,14);
+      const bakRes=await fetchPlacesDbBatch([bakQ]);
+      if(bakRes.ok){dbRes.results['f_bak']=bakRes.results['f_bak']||[];keyMeta['f_bak']={catHint:'food',isPref:false};}
+     }
+    }
     const existingAll=Object.values(h.categories||{}).flat();
     const existingPlaceIds=new Set(existingAll.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
-    const rawMerged=Object.values(dbRes.results||{}).flat().filter(x=>x&&!existingPlaceIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},existingAll));
-    const {catalog,byPid}=compactDbCatalog(rawMerged,34);
+    const taggedAll=[];
+    for(const [k,list] of Object.entries(dbRes.results||{})){
+     const m=keyMeta[k]||{catHint:'',isPref:false};
+     for(const x of (list||[])){
+      if(!x||existingPlaceIds.has(x.id)||overlapsSpot({name:x.name,localName:x.name},existingAll))continue;
+      if(p.foodAvoid&&m.catHint==='food'&&matchesFoodAvoid(x,p.foodAvoid))continue;
+      taggedAll.push({...x,...(m.catHint?{catHint:m.catHint}:{}),...(m.isPref?{prefMatch:true}:{})});
+     }
+    }
+    const {catalog,byPid}=compactDbCatalog(taggedAll,38);
     if(!catalog.length){
      if(dbRes.quotaExhausted)remaining.push(job);
      return;
     }
-    ui.show('실제 영업 중인 주변 장소를 분류·정리하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
-    const curatePrompt='너는 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내·전시, shopping 쇼핑, bar 바·이자카야)에 count 상한 이내로 배정하라. DB에 없는 장소를 절대 지어내지 말고, 적합한 장소가 없는 분류는 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용·카운터 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [실제 장소 DB] '+JSON.stringify(catalog);
+    ui.show('인기 검증 주변 장소를 분류·정리하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
+    const curatePrompt='너는 해외 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내·전시, shopping 쇼핑, bar 바·이자카야)에 count 상한 이내로 배정하라. [엄격 우선순위] ① 제외 음식(제외)에 해당하는 식당은 인기도(rank)가 1위여도 무조건 제외하라 ② food 분류는 선호 음식(선호)이 있으면 일반 인기 식당보다 pref:true(선호 음식) 매장을 최우선 선택하라 ③ 같은 조건이면 rank(구글 지도 인기도 순위) 숫자가 작은(인기 높은) 매장을 우선 선택하라. DB에 없는 장소를 절대 지어내지 말고, 적합한 장소가 없는 분류는 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용·카운터 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [실제 장소 DB] '+JSON.stringify(catalog);
     const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
     const cats=parsed?.categories&&typeof parsed.categories==='object'?parsed.categories:(parsed?.hubPlacesData?.[0]?.categories||{});
     for(const [k,n] of Object.entries(request.count)){
@@ -7854,6 +8322,7 @@ ${isDom?'- 국내 열차·버스 입력 정보: '+(domesticTicketPrompt(p)||'미
 3. 식사와 간식에는 주변 장소 검색에 사용할 정확한 위치 basePoint(방문지·숙소·역의 한글명)와 지역명 areaName을 쓴다. 출발지나 이동 구간 전체를 식사 위치로 쓰지 않는다.
 4. 식사 리듬과 여행 가능 시간을 반영해 식사와 간식을 별도 이벤트로 작성한다. 일반 식사는 badge="식당", 간식은 badge="카페". 식사 시간, 위치, 희망 메뉴를 적는다. 숙소 제공 식사·기내식·식사 포함 투어만 mealIncluded:true, 예약 확정 식당만 mealReserved:true. 개별 후보는 다음 단계에서 채운다.
 5. 실제 위도·경도 좌표(lat, lng): mapStops에 해당 날짜 주요 거점 3~5곳의 실제 좌표를 정확히 적어주세요.
+6. 4단계 여행 장소·활동에 특정 음식 종류나 메뉴(예: 스시, 야키니쿠, 한식, 쌀국수, 모츠나베, 회, 대게, 말차 등)가 언급된 일정은 반드시 해당 식사·간식 이벤트에 "mustCuisine":"해당 음식명"을 기재하세요. 특정 음식이 언급되지 않은 일반 식사는 mustCuisine을 생략하거나 빈 문자열로 두세요.
 
 [출력 JSON 스키마]
 {
@@ -7885,7 +8354,7 @@ ${isDom?'- 국내 열차·버스 입력 정보: '+(domesticTicketPrompt(p)||'미
           "desc": "상세 설명",
           "transit": { "mode": "자차 / 기차 / 버스 / 도보", "route": "출발지 → 도착지", "duration": "약 45분", "tip": "이동 팁" },
           "tips": ["동반자 맞춤 팁"],
-          "areaName":"지역명","basePoint":"실제 방문지 또는 숙소명"
+          "areaName":"지역명","basePoint":"실제 방문지 또는 숙소명","mustCuisine":"4단계에서 특정 음식을 지정한 경우만 기재(예: 스시)"
         }
       ]
     }
@@ -8482,7 +8951,7 @@ statusUI.show('마무리하고 있습니다','이 기기에 일정과 예약 정
           const latest=getSavedTrips().find(x=>x.id===edit.id);
 if(!latest)throw Error('여행을 찾지 못했습니다.');
 if(saved!=='cloud')latest.data=editApply(latest.data,next);
-if(saved==='copy'){latest.id='trip_'+Date.now()+'_'+liveRandom(6);latest.createdAt=new Date().toISOString();latest.data.tripMeta.title+=' (기기 사본)'}
+if(saved==='copy'){latest.id='trip_'+Date.now()+'_'+liveRandom(6);latest.createdAt=new Date().toISOString();latest.data.tripMeta.title=ensureUniqueTripTitle((latest.data.tripMeta.title||'맞춤 여행 가이드북')+' (기기 사본)',latest.id)}
           latest.bookings||=[];
           for(const [i,b] of initialBookings.entries()){
             if(liveEqual(edit.record.data.planInput,payload))break;
@@ -8494,6 +8963,8 @@ if(await statusUI.ask('예약 정보도 변경할까요?',same.title+' 예약에
           }
 upsertTrip(latest);recordUse();working=false;closeWizard();openSavedTrip(latest.id);showToast(saved==='copy'?'기기에 사본을 저장했습니다. 가족 공유 원본은 그대로입니다.':saved==='device'?'이 기기에만 저장했습니다.':'가이드북을 업데이트했습니다.');return;
         }
+        guideJson.tripMeta ||= {};
+        guideJson.tripMeta.title = ensureUniqueTripTitle(guideJson.tripMeta.title || '맞춤 여행 가이드북');
         const tripRecord = {
           id: 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
           mode: payload.mode,
@@ -13062,7 +13533,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             :{type:GUIDE_ACCESS_TYPE,role,key:legacyKey,bundleCode:bundle.code};
         }
         const result=await newInvite('trip',value);
-        const shareUrl=inviteBase()+'?v=70#i='+result.code;
+        const shareUrl=inviteBase()+'?v=72#i='+result.code;
         saveShareLink(ids,role,{url:shareUrl,code:result.code,end:result.end,createdAt:Date.now()});
         showLiveGuideLink(shareUrl,ids.length===1?null:ids.length,role,{end:result.end,reused:false,ids});
       }catch(e){await ui.ask('공유 링크를 만들지 못했습니다',wizardError(e),[['ok','확인']]);}
