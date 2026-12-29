@@ -2227,7 +2227,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v68</div>
+    <div class="mt-2" aria-label="앱 버전">v69</div>
   </footer>
 
   <script>
@@ -3176,7 +3176,7 @@
       }
 
       let apiCalls = 0;
-      let enabled = !!proxyStatus.hasDomesticDb;
+      let enabled = pending.length === 0 ? !!proxyStatus.hasDomesticDb : false;
       let upstreamError = null;
 
       for (let i = 0; i < pending.length; i += 8) {
@@ -3200,18 +3200,22 @@
                 clearStoredGoogleAuth();
                 paintProxyUi();
               }
-              upstreamError = { status: 401, message: data?.error?.message || 'Worker v57 배포 또는 구글 로그인이 필요합니다.' };
+              upstreamError = { status: 401, message: data?.error?.message || 'Worker v59 배포 또는 구글 로그인이 필요합니다.' };
               enabled = false;
               break;
             }
-            if (res.status === 403 || res.status === 429) {
-              upstreamError = { status: res.status, message: data?.error?.message || '국내 DB 조회가 일시 제한되었습니다.' };
+            upstreamError = { status: res.status, message: data?.error?.message || `국내 DB 서버 응답 오류 (HTTP ${res.status})` };
+            if (res.status === 403 || res.status === 404 || res.status === 429) {
               enabled = false;
               break;
             }
             continue;
           }
-          if (!data?.enabled) { enabled = false; break; }
+          if (!data?.enabled) {
+            enabled = false;
+            upstreamError = upstreamError || { status: 503, message: 'Cloudflare Worker에 KAKAO_REST_API_KEY 또는 TOUR_API_KEY가 설정되지 않았습니다.' };
+            break;
+          }
           enabled = true;
           cacheHits += Number(data.cacheHits || 0);
           apiCalls += Number(data.apiCalls || 0);
@@ -3223,6 +3227,7 @@
           }
         } catch (err) {
           if (/로그인|권한|인원/.test(err.message || '')) throw err;
+          upstreamError = { status: 0, message: String(err?.message || '국내 DB 네트워크 연결 실패') };
           console.warn('[Yeogi] Domestic Places DB batch fetch failed:', err);
         }
       }
@@ -3257,8 +3262,17 @@
 
     function hydrateDbPickedPlace(pick, byPid, catKey) {
       if (!pick || typeof pick !== 'object') return null;
-      const pid = String(pick.pid || '').trim();
-      const db = byPid.get(pid);
+      const rawPid = String(pick.pid ?? pick.id ?? '').trim();
+      const normPid = /^\d+$/.test(rawPid) ? ('P' + rawPid) : rawPid.toUpperCase();
+      let db = byPid.get(rawPid) || byPid.get(normPid);
+      if (!db && typeof pick.name === 'string' && pick.name.trim()) {
+        const nk = normalizeGroundKey(pick.name);
+        if (nk) {
+          for (const cand of byPid.values()) {
+            if (normalizeGroundKey(cand.name) === nk) { db = cand; break; }
+          }
+        }
+      }
       if (!db) return null; // DB에 없는 환각 장소 원천 차단!
       const isDomesticDb = db.source === 'kakao' || db.source === 'tourapi';
       // 국내 실재 DB(카카오맵·TourAPI)는 이미 공식 한글 상호이므로 AI가 임의로 상호/지점명을 바꾸지 못하게 원본 고정
@@ -3289,6 +3303,52 @@
       if (typeof pick.distance === 'string' && pick.distance.trim()) out.distance = pick.distance.trim().slice(0, 40);
       if (Array.isArray(pick.flags)) out.flags = pick.flags;
       return out;
+    }
+
+
+    function pickDirectVerifiedDomesticPlaces(rawPlaces, catKey, p, ev, existing, limit) {
+      if (!Array.isArray(rawPlaces) || !rawPlaces.length || limit <= 0) return [];
+      const infant = p.guests?.infant > 0 || /영유아\s*[1-9]/.test(p.guestText || '');
+      const child = infant || p.guests?.child > 0 || /아동\s*[1-9]/.test(p.guestText || '') || /아이와/.test(p.themes || '');
+      const isCafePlace = x => x.catHint === 'cafe' || x.primaryType === 'CE7' || /카페|커피|디저트|베이커리|찻집/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
+      const isBarPlace = x => /술집|호프|주점|포차|이자카야|칵테일|와인바|펍|유흥/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
+      const pool = rawPlaces.filter(x => {
+        if (!x || !x.name || !x.mapsUri) return false;
+        if (catKey === 'cafe') return isCafePlace(x);
+        if (catKey === 'food') {
+          if (isCafePlace(x)) return false;
+          if (child && isBarPlace(x)) return false;
+          return x.catHint === 'food' || x.primaryType === 'FD6' || x.primaryType === 'tour_39' || !x.catHint;
+        }
+        return !x.catHint || x.catHint === catKey;
+      });
+      const hydrated = pool.map(db => ({
+        name: db.name,
+        localName: db.name,
+        localArea: db.address || db.fullAddress || db.name,
+        areaKo: koWords(db.address) || '',
+        tag: catKey,
+        known: true,
+        placesVerified: true,
+        groundedVerified: true,
+        groundedMapsUri: db.mapsUri,
+        groundedMapsTitle: db.name.slice(0, 140),
+        groundedMapsPlaceId: String(db.id || '').slice(0, 160),
+        dbSource: db.source ? String(db.source).slice(0, 20) : '',
+        lat: typeof db.lat === 'number' ? db.lat : undefined,
+        lng: typeof db.lng === 'number' ? db.lng : undefined,
+        desc: db.typeLabel ? `${db.typeLabel.split('>').pop().trim()} · 실제 등록 매장입니다.` : '실제 등록된 현지 매장입니다.'
+      }));
+      return candidatePlaces(hydrated, p, catKey, ev, existing).slice(0, limit);
+    }
+
+    function normalizeCurateRows(parsed) {
+      if (Array.isArray(parsed)) return parsed;
+      if (!parsed || typeof parsed !== 'object') return [];
+      const arr = parsed.items || parsed.slots || parsed.results || parsed.data?.items;
+      if (Array.isArray(arr)) return arr;
+      if (Array.isArray(parsed.food) || Array.isArray(parsed.cafe)) return [parsed];
+      return [];
     }
 
     async function curateDbPlacesJson(key, prompt, ui, mode = 'international') {
@@ -6721,7 +6781,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   const branch=typeof x.branch==='string'?x.branch.trim():'';
   if(cat&&Object.hasOwn(placeLimits,x.tag)&&x.tag!==cat)continue;
   if(x.known!==true||x.closed===true||x.chain===true&&!branch)continue;
-  if(hasConflictingBranch(name,branch))continue;
+  if(!x.placesVerified&&hasConflictingBranch(name,branch))continue;
   if([name,localName,localArea,branch].some(v=>v.length>160||/https?:|[<>]/i.test(v)))continue;
   if(![name,localName,localArea].every(v=>diningName(v)&&!/(^상호명$|실제 상호명|현지어 원문|^도시$|^지역$|미정|불명|확인 필요|unknown|^null$|^없음$|^n\/a$)/i.test(v)))continue;
   // An official name may use any script, including Latin lettering or digits.
@@ -7381,39 +7441,72 @@ async function recommendDining(data,p,key,ui,mode,target=null){
   ui.show('카카오맵·한국관광공사 DB에서 실제 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
   const dbRes=await fetchDomesticDbBatch(dbQueries);
   if(dbRes.ok){
-   const remaining=[];
    const locEntries=[...locMap.entries()];
-   let doneLocs=0;
+   let doneLocs=0,totalCatalogPlaces=0;
    await runWithConcurrency(locEntries,locEntries.length>1?2:1,async([locKey,entry])=>{
     const rawPlaces=dbRes.results[locKey]||[];
-    const {catalog,byPid}=compactDbCatalog(rawPlaces,30);
-    if(!catalog.length){remaining.push(...entry.jobs);doneLocs++;return}
+    const {catalog,byPid}=compactDbCatalog(rawPlaces,32);
+    totalCatalogPlaces+=catalog.length;
+    if(!catalog.length){doneLocs++;return}
     ui.show('국내 실재 식당·카페 중 일정에 맞게 고르고 있어요',`${entry.locText} (${doneLocs+1} / ${locEntries.length})`,2);
     const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe}));
     const curatePrompt='너는 국내 여행 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. DB에 없는 장소를 절대 지어내지 말고, 상호명(name)은 DB 상호명 그대로 유지하며, 각 id 요청 수 이내로만 고르고 중복 배정을 피하라. 영유아·아동 동반 시 노키즈·주점 위주·흡연 전용 매장은 제외하고, 제외 음식에 해당하는 곳도 피하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
     try{
      const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
-     const rows=Array.isArray(parsed?.items)?parsed.items:[];
-     for(const {e,request:q} of entry.jobs){
-      const row=rows.find(r=>r&&r.id===q.id)||(entry.jobs.length===1&&rows.length===1?rows[0]:null);
-      if(!row){continue}
+     const rows=normalizeCurateRows(parsed);
+     for(let ji=0;ji<entry.jobs.length;ji++){
+      const {e,request:q}=entry.jobs[ji];
+      const row=rows.find(r=>r&&String(r.id||'')===String(q.id))||(rows.length===entry.jobs.length?rows[ji]:null)||(entry.jobs.length===1&&rows.length>=1?rows[0]:null);
       const list=e.places||=[];
       for(const k of ['food','cafe']){
        if(!q[k])continue;
-       const hydrated=(Array.isArray(row[k])?row[k]:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,k)).filter(Boolean);
-       const picks=candidatePlaces(hydrated,p,k,e,list).slice(0,q[k]);
+       let picks=[];
+       if(row){
+        const hydrated=(Array.isArray(row[k])?row[k]:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,k)).filter(Boolean);
+        picks=candidatePlaces(hydrated,p,k,e,list).slice(0,q[k]);
+       }
+       // AI 선별 응답이 비었거나 형식이 어긋나도 실제 카카오·TourAPI DB 후보가 있으면 실존 매장으로 안전하게 보충
+       if(!picks.length){
+        picks=pickDirectVerifiedDomesticPlaces(rawPlaces,k,p,e,list,q[k]);
+       }
        for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
       }
      }
     }catch(err){
      if(err.guideStopped)throw err;
      if(!error)error=err;
+     // AI 선별 단계만 일시 오류이고 실재 DB 후보가 확보된 경우, 401/403/429가 아니면 DB 후보로 보충
+     if(![401,403,429].includes(err.httpStatus)&&rawPlaces.length){
+      for(const {e,request:q} of entry.jobs){
+       const list=e.places||=[];
+       for(const k of ['food','cafe']){
+        if(!q[k])continue;
+        const picks=pickDirectVerifiedDomesticPlaces(rawPlaces,k,p,e,list,q[k]);
+        for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});added++}
+       }
+      }
+     }
     }finally{doneLocs++}
    });
+   if(!added&&!error){
+    if(dbRes.upstreamError?.message){
+     const e=new Error('카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요. 아래 상세 오류를 확인해 주세요.');
+     e.diagnostic='국내 DB · '+dbRes.upstreamError.message;
+     error=e;
+    }else if(totalCatalogPlaces===0){
+     const e=new Error('카카오맵·한국관광공사 DB에서 주변 식당·카페를 찾지 못했어요. 여행지명(예: 강릉)과 Worker의 카카오맵 사용 설정을 확인해 주세요.');
+     e.diagnostic='국내 DB 0건 · 조회 지역: '+[...locMap.values()].map(v=>v.locText).slice(0,3).join(', ');
+     error=e;
+    }
+   }
    // 국내 실재 DB 활성 시에는 환각 방지를 위해 미검증 2단계 AI 경로로 폴백하지 않음
    fallbackJobs=[];
   }else{
-   if(!error)error=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요. Cloudflare Worker v57 배포와 API 키 상태를 확인해 주세요.');
+   if(!error){
+    const e=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요. Cloudflare Worker v59 배포와 API 키 상태를 확인해 주세요.');
+    if(dbRes.upstreamError?.status)e.diagnostic='국내 DB · HTTP '+dbRes.upstreamError.status+' · '+(dbRes.upstreamError.message||'');
+    error=e;
+   }
    fallbackJobs=[];
   }
  }else if(canUsePlacesDb(key,p.mode)){
