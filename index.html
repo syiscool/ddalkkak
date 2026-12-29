@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>여행딸깍</title>
   <meta name="description" content="일정과 취향을 입력하면 AI가 여행 동선에 맞는 맛집과 명소를 추천하고, 가족·지인과 실시간으로 공유하는 맞춤 여행 가이드북" />
   <meta name="theme-color" content="#634291" />
@@ -375,7 +375,7 @@
     .inline-btn-cancel { min-height:36px !important; padding:6px 12px; border-radius:9999px; border:1px solid var(--ux-line); background:white; color:var(--ux-muted); font-size:13px; font-weight:700; cursor:pointer; }
     .clock-sheet-backdrop { position:fixed; inset:0; z-index:90; background:rgba(15,23,42,.48); backdrop-filter:blur(3px); display:flex; align-items:flex-end; justify-content:center; }
     .clock-sheet-backdrop[hidden] { display:none !important; }
-    .clock-sheet { width:min(460px,100%); background:white; border-radius:24px 24px 0 0; padding:14px 20px 24px; box-shadow:0 -12px 40px rgba(15,23,42,.22); display:grid; gap:14px; }
+    .clock-sheet { width:min(460px,100%); background:white; border-radius:24px 24px 0 0; padding:14px 20px calc(24px + env(safe-area-inset-bottom, 0px)); box-shadow:0 -12px 40px rgba(15,23,42,.22); display:grid; gap:14px; }
     .clock-handle { width:42px; height:4px; border-radius:9999px; background:#cbd5e1; margin:0 auto; }
     .clock-drums { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; height:168px; }
     .clock-drum-highlight { position:absolute; left:0; right:0; top:56px; height:56px; border-radius:14px; background:rgb(var(--theme-terracottaLight)); pointer-events:none; z-index:0; }
@@ -745,7 +745,7 @@
     .px-chips-top { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
     .px-scene-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 9999px; background: rgba(15, 23, 42, .56); backdrop-filter: blur(6px); color: #ffffff; font-size: 11px; font-weight: 700; letter-spacing: -.01em; user-select: none; -webkit-user-select: none; }
     .px-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    .px-step { text-align: center; padding: 5px 4px; border-radius: 9px; background: var(--ux-neutral); color: #8B95A1; font-size: 11.5px; font-weight: 700; transition: all .2s; white-space: nowrap; }
+    .px-step { text-align: center; padding: 5px 4px; border-radius: 9px; background: var(--ux-neutral); color: var(--ux-muted); font-size: 11.5px; font-weight: 700; transition: all .2s; white-space: nowrap; }
     .px-step.is-active { background: rgb(var(--theme-terracottaLight)); color: rgb(var(--theme-terracotta)); }
     .px-step.is-done { background: rgb(var(--theme-sageLight)); color: rgb(var(--theme-sage)); }
     .px-bar-track { width: 100%; height: 6px; border-radius: 9999px; background: #EEF0F4; overflow: hidden; }
@@ -911,7 +911,11 @@
     body > header button.nav-btn:not(:last-child) { background:transparent; color:rgb(var(--theme-navy)); }
     body > header button.nav-btn:not(:last-child):hover { background:var(--ux-neutral); }
     body > header button.nav-btn:last-child { color:white; background:rgb(var(--theme-terracotta)); box-shadow:none; }
-    .nav-api-short { display:none; }
+    .nav-api-short, .nav-auth-short { display:none; }
+    .nav-auth-name { display:inline-block; max-width:136px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
+    #proxy-auth-btn { min-width:0; max-width:100%; }
+    #toast-box { bottom:calc(20px + env(safe-area-inset-bottom, 0px)); }
+    body > footer { padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px)); }
     .ux-button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:7px 15px; border:1px solid var(--ux-line); background:white; color:rgb(var(--theme-navy)); border-radius:8px; font-size:14px; font-weight:650; line-height:1.4; cursor:pointer; text-decoration:none; text-align:center; }
     .ux-button:hover { border-color:var(--ux-accent-edge); background:var(--ux-neutral); }
     .ux-primary { color:white; background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); }
@@ -984,7 +988,7 @@
     .saved-book-date span { display:block; color:var(--ux-muted); font-size:12px; line-height:1.6; }
     body button.saved-book-main { display:flex; flex:1; flex-direction:column; gap:3px; min-width:0; text-align:left; padding:0; border:0; background:transparent; }
     .saved-book-kind,.saved-book-meta { display:block; color:var(--ux-muted); font-size:13px; font-weight:450; line-height:1.5; }
-    .saved-book-updated { display:block; color:#8B95A1; font-size:12px; font-weight:450; line-height:1.45; margin-top:2px; font-variant-numeric:tabular-nums; }
+    .saved-book-updated { display:block; color:var(--ux-muted); font-size:12.5px; font-weight:500; line-height:1.45; margin-top:2px; font-variant-numeric:tabular-nums; }
     .saved-book-title { display:block; font-size:21px; line-height:1.4; font-weight:750; color:rgb(var(--theme-navy)); letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere; }
     .saved-book .saved-guide-actions { flex:none; width:auto; margin:0; gap:6px; }
     .saved-book .saved-guide-actions button { min-height:44px; padding:6px 10px; font-size:13px; font-weight:650; border-radius:7px; }
@@ -1177,60 +1181,73 @@
       #guide-main-tabs { gap:19px; }
     }
     @media(max-width:700px) {
+      body > header.sticky { position:relative; top:auto; }
+      #guide-navigation { top:0; }
       body > header > div:first-child,#home-view,#guide-view { width:calc(100% - 32px); }
-      body > header > div:first-child { min-height:58px; gap:5px; flex-direction:row; align-items:center; padding-block:4px; }
-      body > header > div > div:last-child { display:flex; gap:1px; width:auto; flex:none; }
+      body > header > div:first-child { min-height:56px; gap:6px; flex-direction:row; align-items:center; padding-block:4px; }
+      body > header > div:first-child > button:first-child { min-width:0; flex-shrink:1; gap:7px; }
+      body > header > div > div:last-child { display:flex; gap:3px; width:auto; flex:none; }
       body > header .brand-symbol { width:30px; height:30px; border-radius:8px; }
-      body > header .font-title { font-size:18px; white-space:nowrap; }
-      body > header button.nav-btn { font-size:12px; min-height:44px; padding:5px 7px; flex-wrap:nowrap; }
-      .nav-api-long { display:none; } .nav-api-short { display:inline; }
-      #home-view { padding-block:23px 42px; }
+      body > header .font-title { font-size:17.5px; white-space:nowrap; }
+      body > header button.nav-btn { font-size:12.5px; min-height:44px; padding:5px 8px; flex-wrap:nowrap; gap:3px; }
+      .nav-api-long, .nav-auth-long { display:none; }
+      .nav-api-short, .nav-auth-short { display:inline; }
+      .nav-auth-name { max-width:68px; }
+      #home-view { padding-block:23px calc(42px + env(safe-area-inset-bottom, 0px)); }
       .home-library { margin-top:24px; }
       .home-library-heading { gap:5px; }
       .home-library .home-book-actions { width:auto; }
       .saved-book { padding:15px 13px; flex-wrap:wrap; align-items:flex-start; gap:11px; }
-      .saved-book-date { flex-basis:80px; padding-right:8px; }
+      .saved-book-date { flex-basis:82px; padding-right:8px; }
       .saved-book-date strong { font-size:21px; }
-      .saved-book-date span { font-size:11px; }
+      .saved-book-date span { font-size:12px; }
       .saved-book-title { font-size:18px; }
-      .saved-book-kind,.saved-book-meta { font-size:12px; }
-      .saved-book-updated { font-size:11px; }
+      .saved-book-kind,.saved-book-meta { font-size:12.5px; }
+      .saved-book-updated { font-size:12px; }
       .saved-book .saved-guide-actions { width:100%; justify-content:flex-end; gap:5px; margin-top:-3px; }
-      .saved-book .saved-guide-actions button { font-size:12px; padding:5px 9px; }
+      .saved-book .saved-guide-actions button { font-size:12.5px; padding:5px 10px; }
       .saved-book-chevron { display:none; }
-      #guide-view { padding-block:12px 45px; }
-      .guide-heading-side { gap:3px; }
-      .guide-actions { gap:5px; }
-      .guide-actions .ux-button,.guide-actions .text-action { font-size:12px; padding:6px 9px; }
+      #guide-view { padding-block:12px calc(48px + env(safe-area-inset-bottom, 0px)); }
+      .guide-heading-side { gap:5px; }
+      .guide-actions { gap:6px; width:100%; }
+      .guide-actions .ux-button,.guide-actions .text-action { font-size:12.5px; min-height:40px; padding:6px 10px; }
       .guide-back { margin-bottom:4px; }
-      .guide-meta { font-size:13px; }
-      .guide-summary { font-size:12px; gap:6px 10px; }
+      .guide-meta { font-size:13.5px; }
+      .guide-summary { font-size:12.5px; gap:6px 10px; }
       #guide-main-tabs { gap:19px; }
       #guide-main-tabs .guide-tab-btn { padding:10px 0 8px; font-size:14px; }
       .day-section-heading h2 { font-size:21px; }
       .route-map-card { padding:11px 12px; }
-      .route-map-controls button.ux-button { font-size:12px; }
+      .route-map-controls button.ux-button { font-size:12.5px; }
       .route-map-header { gap:6px; }
-      .route-map-stops { font-size:12px; }
+      .route-map-stops { font-size:12.5px; }
       .timeline-event { grid-template-columns:minmax(0,1fr); gap:4px; padding-left:15px; }
       .timeline-event::before { left:2px; top:10px; bottom:-26px; }
       .timeline-event:last-child::before { bottom:0; }
-      .event-time { padding:1px 0; font-size:13px; line-height:1.5; }
+      .event-time { padding:1px 0; font-size:13.5px; line-height:1.5; }
       .event-time::after { left:-17px; top:6px; width:10px; height:10px; }
       .event-content { padding-bottom:16px; }
       #timeline-events-container .event-title-row h3 { font-size:18px; }
       .event-card-header { align-items:flex-start; gap:2px 7px; }
       .event-actions { margin-left:auto; }
-      .event-actions .event-edit-button,.event-actions .event-collapse-button { font-size:12px; padding:5px 6px; }
-      .event-description { font-size:13px!important; }
+      .event-actions .event-edit-button,.event-actions .event-collapse-button { font-size:12.5px; padding:5px 7px; }
+      .event-description { font-size:14px!important; }
       .place-card { padding:13px; }
       .place-search-icon { width:42px; height:42px; }
       .place-card-title { font-size:16px; }
       .place-map-actions:has(> .place-navi-link) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-      .place-map-link,.place-navi-link { font-size:12px; }
+      .place-map-link,.place-navi-link { font-size:12.5px; }
       #day-route-map:not([hidden]) { height:260px; }
       .ux-hub-header .font-serif { font-size:19px; }
       .hub-header-actions { width:auto; justify-content:flex-end; }
+      /* iOS Safari 입력 시 자동 화면 확대 방지 (16px 미만 입력칸 제거) */
+      body :is(input, textarea, select):not([type=checkbox]):not([type=radio]):not([type=file]),
+      #timeline-events-container :is(input, select, textarea),
+      .manual-place-form :is(input, select, textarea),
+      .fe-dt-row select, .fe-place, .fe-code-pill, .te-date-select, .te-num, .edit-time-group select {
+        font-size:16px;
+      }
+      .te-num { width:34px; }
     }
     @media(max-width:359px) {
       body > header > div:first-child { flex-wrap:wrap; }
@@ -1256,7 +1273,7 @@
       #dateToolbar .day-filter-full { display:none; }
       #dateToolbar .day-filter-compact { display:flex; flex-direction:column; align-items:center; gap:2px; overflow:hidden; }
       #dateToolbar .day-filter-compact > span { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
-      #dateToolbar .day-filter-date { font-size:11px; font-weight:550; font-variant-numeric:tabular-nums; }
+      #dateToolbar .day-filter-date { font-size:11.5px; font-weight:550; font-variant-numeric:tabular-nums; }
       #hubToolbar .pillStrip button { font-size:12.5px; padding:6px 8px; min-height:44px; }
     }
     @media (max-width:700px) {
@@ -2232,9 +2249,9 @@
     </div>
   </dialog>
 
-  <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
+  <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v74</div>
+    <div class="mt-2" aria-label="앱 버전">v75</div>
   </footer>
 
   <script>
@@ -2525,8 +2542,11 @@
       if (authBtn) {
         authBtn.hidden = !needLoginUi;
         if (needLoginUi) {
-          authBtn.textContent = auth ? `👤 ${auth.name}` : 'G 구글 로그인';
+          authBtn.innerHTML = auth
+            ? `<span aria-hidden="true">👤</span><span class="nav-auth-name">${escapeHtml(auth.name)}</span>`
+            : `<span aria-hidden="true">G</span><span class="nav-auth-long">구글 로그인</span><span class="nav-auth-short">로그인</span>`;
           authBtn.title = auth ? `${auth.email} (눌러서 계정·한도 확인)` : '구글 계정으로 로그인';
+          authBtn.setAttribute('aria-label', auth ? `${auth.name} 계정 정보` : '구글 계정으로 로그인');
         }
       }
 
@@ -9559,8 +9579,11 @@ function filterDishes(btn){
 
 function setupTripToolbars(){
  const header=document.querySelector('body > header');
- function measure(){document.documentElement.style.setProperty('--guideHeader',Math.ceil(header.getBoundingClientRect().height)+'px')}
- measure();new ResizeObserver(measure).observe(header);
+ function measure(){
+  const isSticky=getComputedStyle(header).position==='sticky';
+  document.documentElement.style.setProperty('--guideHeader',isSticky?(Math.ceil(header.getBoundingClientRect().height)+'px'):'0px');
+ }
+ measure();new ResizeObserver(measure).observe(header);window.addEventListener('resize',measure);
  for(const row of document.querySelectorAll('.pillStrip')){
   let drag=null,suppressClick=false;
   row.addEventListener('pointerdown',e=>{
@@ -9677,11 +9700,11 @@ setupTripToolbars();
               <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-action">다시 연결하기</button>
             </div>
             <div class="guide-actions">
-              <button type="button" onclick="openTripHistory()" class="text-action">이전 버전 복구</button>
               <button type="button" onclick="openTripEditor()" class="ux-button">여행 수정</button>
-              <button type="button" onclick="duplicateTrip(currentTripId,true)" class="ux-button">사본 만들기</button>
               <button type="button" onclick="exportOfflineGuideHtml(currentTripId)" class="ux-button">오프라인 저장</button>
               <button type="button" onclick="openGuidebookShare(currentTripId)" class="ux-button ux-primary">가이드북 공유 ↗</button>
+              <button type="button" onclick="duplicateTrip(currentTripId,true)" class="ux-button">사본 만들기</button>
+              <button type="button" onclick="openTripHistory()" class="text-action">이전 버전 복구</button>
               <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${guideShareRole(rec?.id)==='owner'&&liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} text-action ux-danger">실시간 공유 해제</button>
             </div>
           </div>
@@ -13967,7 +13990,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             :{type:GUIDE_ACCESS_TYPE,role,key:legacyKey,bundleCode:bundle.code};
         }
         const result=await newInvite('trip',value);
-        const shareUrl=inviteBase()+'?v=74#i='+result.code;
+        const shareUrl=inviteBase()+'?v=75#i='+result.code;
         saveShareLink(ids,role,{url:shareUrl,code:result.code,end:result.end,createdAt:Date.now()});
         showLiveGuideLink(shareUrl,ids.length===1?null:ids.length,role,{end:result.end,reused:false,ids});
       }catch(e){await ui.ask('공유 링크를 만들지 못했습니다',wizardError(e),[['ok','확인']]);}
