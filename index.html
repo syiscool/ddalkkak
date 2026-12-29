@@ -2234,7 +2234,7 @@
 
   <footer class="text-center text-xs text-[#8B95A1] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v73</div>
+    <div class="mt-2" aria-label="앱 버전">v74</div>
   </footer>
 
   <script>
@@ -3735,6 +3735,13 @@
           paintProxyUi();
           return false;
         }
+        if (res.status === 403) {
+          const errData = await res.json().catch(() => null);
+          if (errData?.error?.code === 'TRIP_LIMIT_REACHED') {
+            showToast(errData.error.message || `직접 만든 여행은 계정당 최대 ${MAX_OWNED_TRIPS}개까지 클라우드에 저장할 수 있어요.`, true);
+          }
+          return false;
+        }
         return res.ok;
       } catch (e) {
         console.warn('[Yeogi] Cloud push failed:', e);
@@ -4376,8 +4383,31 @@
       catch (e) { return []; }
     }
 
+    const MAX_OWNED_TRIPS = 12;
+
+    function getOwnedTrips() {
+      return getSavedTrips().filter(t => guideShareRole(t.id) === 'owner');
+    }
+
+    async function checkOwnedTripLimit(actionLabel = '새 여행을 만들려면') {
+      const ownedCount = getOwnedTrips().length;
+      if (ownedCount < MAX_OWNED_TRIPS) return true;
+      const msg = `직접 만든 여행은 계정당 최대 ${MAX_OWNED_TRIPS}개까지 저장할 수 있어요. (현재 ${ownedCount}/${MAX_OWNED_TRIPS}개)
+
+${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭제해 주세요. 공유받은 여행은 개수 제한에 포함되지 않아요.`;
+      await wizardQuestion(`저장 한도 도달 (${MAX_OWNED_TRIPS}개)`, msg, [['ok', '확인']]);
+      return false;
+    }
+
     function saveAllTrips(list) {
-      localStorage.setItem(STORAGE_KEYS.TRIPS, JSON.stringify(list));
+      try {
+        localStorage.setItem(STORAGE_KEYS.TRIPS, JSON.stringify(list));
+      } catch (e) {
+        if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
+          showToast('이 기기의 브라우저 저장 공간이 부족해 저장하지 못했어요. 오래된 여행을 삭제한 뒤 다시 시도해 주세요.', true);
+        }
+        throw e;
+      }
     }
 
     function upsertTrip(record) {
@@ -4466,8 +4496,11 @@
     }
     function renderSavedTripsHome() {
       const grid=document.getElementById('saved-trips-grid'),trips=getSavedTrips();
-      document.getElementById('home-saved-heading').textContent='저장된 여행 '+trips.length+'개';
       const ownedTrips=trips.filter(t=>guideShareRole(t.id)==='owner');
+      const sharedCount=trips.length-ownedTrips.length;
+      document.getElementById('home-saved-heading').textContent=sharedCount>0
+        ?`내 여행 ${ownedTrips.length}/${MAX_OWNED_TRIPS}개 · 공유받은 여행 ${sharedCount}개`
+        :`저장된 여행 ${ownedTrips.length} / ${MAX_OWNED_TRIPS}개`;
       const shareAllBtn=document.getElementById('share-all-guides');
       if(shareAllBtn){shareAllBtn.disabled=!ownedTrips.length;shareAllBtn.hidden=!ownedTrips.length;}
       if(!trips.length){
@@ -4578,6 +4611,7 @@ async function duplicateTrip(id=null,openAfter=true){
   showToast('편집자 권한에서 사본을 만들려면 먼저 구글 로그인을 해주세요.',true);
   return;
  }
+ if(!(await checkOwnedTripLimit('사본을 만들려면')))return;
  if(!confirm('현재 가이드북의 독립된 사본을 내 가이드북으로 만들까요?\n(기존 실시간 공유방과는 분리되며, 나만의 가이드북으로 자유롭게 수정할 수 있어요.)'))return;
  try{
   const cloned=backupRecord(rec);
@@ -4602,6 +4636,395 @@ async function duplicateTrip(id=null,openAfter=true){
   showToast('사본 생성에 실패했어요: '+wizardError(e),true);
  }
 }
+
+function safeOfflineHref(url) {
+  const s = String(url || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+
+function buildOfflinePlaceMapHref(item, isDomestic) {
+  if (safeOfflineHref(item?.groundedMapsUri)) return item.groundedMapsUri;
+  if (safeOfflineHref(item?.mapLink)) return item.mapLink;
+  const q = String(item?.mapQuery || [item?.localName || item?.name, item?.localArea || item?.areaKo].filter(Boolean).join(' ') || item?.name || '').trim();
+  if (!q) return '';
+  return isDomestic
+    ? 'https://map.naver.com/p/search/' + encodeURIComponent(q)
+    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+
+function buildOfflinePlaceCardHtml(item, catKey, isDomestic, wishSet) {
+  const meta = placeCategory(catKey);
+  const name = String(item?.name || '').trim();
+  const wished = !!(name && wishSet.has(name));
+  const info = typeof placeInformation === 'function' ? placeInformation(item) : { location: item?.areaKo || '', distance: item?.distance || '', hours: item?.hours || '' };
+  const mapHref = buildOfflinePlaceMapHref(item, isDomestic);
+  const metaBits = [info.location ? '📍 ' + info.location : '', info.distance ? '🚶 ' + info.distance : '', info.hours ? '🕒 ' + info.hours : ''].filter(Boolean);
+  const ratingText = isDomestic && typeof domesticRatingEntries === 'function'
+    ? domesticRatingEntries(item).map(e => e.text).filter(Boolean).join(' · ')
+    : '';
+  return `<div class="pcard${wished ? ' wished' : ''}">
+    <div class="ptop">
+      <span class="chip">${escapeHtml(meta.icon)} ${escapeHtml(meta.shortLabel || meta.label)}</span>
+      ${wished ? '<span class="wish">★ 찜</span>' : ''}
+      ${item?.cuisine ? `<span class="subchip">${escapeHtml(item.cuisine)}</span>` : ''}
+      ${ratingText ? `<span class="subchip">${escapeHtml(ratingText)}</span>` : ''}
+    </div>
+    <div class="pname">${escapeHtml(name || '장소')}${item?.localName && item.localName !== name ? ` <span class="plocal">(${escapeHtml(item.localName)})</span>` : ''}</div>
+    ${metaBits.length ? `<div class="pmeta">${metaBits.map(b => `<span>${escapeHtml(b)}</span>`).join('')}</div>` : ''}
+    ${item?.desc ? `<p class="pdesc">${escapeHtml(item.desc)}</p>` : ''}
+    ${item?.tip ? `<div class="ptip">💡 ${escapeHtml(item.tip)}</div>` : ''}
+    ${mapHref ? `<div class="plinks"><a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">지도 열기 (온라인) ↗</a></div>` : ''}
+  </div>`;
+}
+
+function buildOfflineGuideHtml(rec) {
+  const data = rec.data || {};
+  const meta = data.tripMeta || {};
+  const isDomestic = rec.mode === 'domestic' || data.planInput?.mode === 'domestic' || /KRW|원/.test(meta.currency || '');
+  const title = String(meta.title || '맞춤 여행 가이드북').trim();
+  const wishSet = new Set(Array.isArray(rec.wishlist) ? rec.wishlist : []);
+  const savedAt = formatMemoTimestamp(new Date());
+
+  const days = Array.isArray(data.timelineDays) ? data.timelineDays : [];
+  const hubs = typeof visibleHubs === 'function' ? visibleHubs(data) : (Array.isArray(data.hubPlacesData) ? data.hubPlacesData : []);
+  const allCats = typeof allPlaceCategories === 'function' ? allPlaceCategories(data) : PLACE_CATEGORIES;
+  const bookings = Array.isArray(rec.bookings) ? rec.bookings : [];
+  const res = data.reservations || {};
+  const transportTips = Array.isArray(res.transportSummary) ? res.transportSummary : [];
+  const budgetTips = Array.isArray(res.budgetSummary) ? res.budgetSummary : [];
+  const phrases = !isDomestic && Array.isArray(data.phrases) ? data.phrases : [];
+  const checklist = Array.isArray(data.checklistData) ? data.checklistData : [];
+  const checkedList = Array.isArray(rec.checkedItems) ? rec.checkedItems : [];
+  const memos = Array.isArray(rec.memos) ? rec.memos : [];
+  const memoTags = Array.isArray(rec.memoTags) && rec.memoTags.length ? rec.memoTags : DEFAULT_MEMO_TAGS;
+  const tagMap = new Map(memoTags.map(t => [t.id, t]));
+  const st = rec.settlement && typeof rec.settlement === 'object' ? rec.settlement : null;
+  const stSummary = st && ((st.members || []).length || (st.expenses || []).length) && typeof calcSettlementSummary === 'function'
+    ? calcSettlementSummary(st)
+    : null;
+
+  const navLinks = [
+    days.length ? '<a href="#sec-timeline">일정</a>' : '',
+    hubs.length ? '<a href="#sec-places">가볼만한 곳</a>' : '',
+    (bookings.length || transportTips.length || budgetTips.length) ? '<a href="#sec-bookings">예약·팁</a>' : '',
+    phrases.length ? '<a href="#sec-phrases">현지 회화</a>' : '',
+    checklist.length ? '<a href="#sec-checklist">준비물</a>' : '',
+    memos.length ? '<a href="#sec-memo">메모</a>' : '',
+    stSummary ? '<a href="#sec-settlement">경비 정산</a>' : ''
+  ].filter(Boolean).join('');
+
+  const dayChips = days.map((d, idx) =>
+    `<a class="daypill" href="#day-${idx + 1}">Day ${escapeHtml(d.day || idx + 1)}${d.dateLabel ? ' · ' + escapeHtml(d.dateLabel) : ''}</a>`
+  ).join('');
+
+  const timelineHtml = days.map((d, idx) => {
+    const stops = (d.mapStops || []).map(s => s?.name).filter(Boolean);
+    const eventsHtml = (d.events || []).map(ev => {
+      const tr = ev.transit && (ev.transit.mode || ev.transit.route || ev.transit.duration || ev.transit.tip) ? ev.transit : null;
+      const tips = Array.isArray(ev.tips) ? ev.tips.filter(Boolean) : [];
+      const places = Array.isArray(ev.places) ? ev.places : [];
+      return `<article class="ev">
+        <div class="ev-head">
+          ${ev.time ? `<span class="ev-time">${escapeHtml(ev.time)}</span>` : ''}
+          ${ev.badge ? `<span class="ev-badge">${escapeHtml(ev.badge)}</span>` : ''}
+          <h4 class="ev-title">${escapeHtml(ev.title || '일정')}</h4>
+        </div>
+        ${ev.desc ? `<p class="ev-desc">${escapeHtml(ev.desc)}</p>` : ''}
+        ${tr ? `<div class="ev-transit"><strong>이동${tr.mode ? ' · ' + escapeHtml(tr.mode) : ''}${tr.duration ? ' (' + escapeHtml(tr.duration) + ')' : ''}</strong>${tr.route ? `<div>${escapeHtml(tr.route)}</div>` : ''}${tr.tip ? `<div class="muted">※ ${escapeHtml(tr.tip)}</div>` : ''}</div>` : ''}
+        ${tips.length ? `<ul class="ev-tips">${tips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : ''}
+        ${places.length ? `<div class="pgrid">${places.map(pl => buildOfflinePlaceCardHtml(pl, placeType(pl, ev), isDomestic, wishSet)).join('')}</div>` : ''}
+      </article>`;
+    }).join('');
+    return `<details class="box" id="day-${idx + 1}" open>
+      <summary class="box-sum">
+        <span class="sum-title">Day ${escapeHtml(d.day || idx + 1)}${d.dateLabel ? ' (' + escapeHtml(d.dateLabel) + ')' : ''}</span>
+        <span class="sum-sub">${escapeHtml(d.themeTitle || '')}</span>
+      </summary>
+      <div class="box-body">
+        ${stops.length ? `<div class="route-line">🗺️ 동선: ${stops.map(s => escapeHtml(s)).join(' → ')}</div>` : ''}
+        ${eventsHtml || '<p class="muted">등록된 일정이 없습니다.</p>'}
+      </div>
+    </details>`;
+  }).join('');
+
+  const hubsHtml = hubs.map(h => {
+    const catBlocks = allCats.map(c => {
+      const items = Array.isArray(h.categories?.[c.key]) ? h.categories[c.key] : [];
+      if (!items.length) return '';
+      return `<div class="cat-block">
+        <h4 class="cat-title">${escapeHtml(c.icon || '📍')} ${escapeHtml(c.label)} (${items.length})</h4>
+        <div class="pgrid">${items.map(it => buildOfflinePlaceCardHtml(it, c.key, isDomestic, wishSet)).join('')}</div>
+      </div>`;
+    }).filter(Boolean).join('');
+    if (!catBlocks) return '';
+    return `<details class="box" open>
+      <summary class="box-sum">
+        <span class="sum-title">${escapeHtml(h.icon || '📍')} ${escapeHtml(h.hubName || '거점')}</span>
+        <span class="sum-sub">${escapeHtml(h.basePoint && h.basePoint !== h.hubName ? h.basePoint : '')}</span>
+      </summary>
+      <div class="box-body">${catBlocks}</div>
+    </details>`;
+  }).filter(Boolean).join('');
+
+  const bookingsHtml = bookings.map(b => {
+    const bm = BOOKING_CATEGORY_META[b.category] || BOOKING_CATEGORY_META.etc;
+    const href = safeOfflineHref(b.url);
+    return `<div class="card">
+      <div class="ptop"><span class="chip">${escapeHtml(bm.icon)} ${escapeHtml(bm.label)}</span>${b.datetime ? `<span class="subchip">${escapeHtml(b.datetime)}</span>` : ''}</div>
+      <div class="pname">${escapeHtml(b.title || '예약')}</div>
+      ${b.bookingCode ? `<div class="codebox">예약번호: <strong>${escapeHtml(b.bookingCode)}</strong></div>` : ''}
+      ${b.detail ? `<p class="pdesc pre">${escapeHtml(b.detail)}</p>` : ''}
+      ${b.aiTip ? `<div class="ptip">💡 ${escapeHtml(b.aiTip)}</div>` : ''}
+      ${href ? `<div class="plinks"><a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">예약 링크 (온라인) ↗</a></div>` : ''}
+    </div>`;
+  }).join('');
+
+  const phrasesHtml = phrases.map(ph => `<div class="card phrase-card">
+    <div class="phrase-ko">${escapeHtml(ph.ko || '')}</div>
+    <div class="phrase-local">${escapeHtml(ph.local || '')}</div>
+    ${ph.pron ? `<div class="phrase-pron">발음: ${escapeHtml(ph.pron)}</div>` : ''}
+  </div>`).join('');
+
+  let chkTotal = 0, chkDone = 0;
+  const checklistHtml = checklist.map((g, gIdx) => {
+    const items = Array.isArray(g.items) ? g.items : [];
+    const rows = items.map(item => {
+      const keys = checklistItemKeys(g, gIdx, item);
+      const isDone = checkedList.includes(keys.stable) || checkedList.includes(keys.legacy);
+      chkTotal++;
+      if (isDone) chkDone++;
+      return `<li class="chk-row${isDone ? ' done' : ''}"><span>${isDone ? '☑' : '☐'}</span><span>${escapeHtml(item)}</span></li>`;
+    }).join('');
+    return `<div class="card">
+      <div class="pname">🎒 ${escapeHtml(g.category || '준비물')} (${items.length})</div>
+      <ul class="chk-list">${rows || '<li class="muted">항목 없음</li>'}</ul>
+    </div>`;
+  }).join('');
+
+  const memosHtml = memos.map(m => {
+    const badges = (m.tagIds || []).map(tid => {
+      const t = tagMap.get(tid);
+      return t ? `<span class="chip">${escapeHtml(formatTagDisplay(t))}</span>` : '';
+    }).filter(Boolean).join('');
+    return `<div class="card">
+      ${badges ? `<div class="ptop">${badges}</div>` : ''}
+      <div class="pdesc pre">${escapeHtml(m.text || '')}</div>
+      ${m.createdAt ? `<div class="muted small">🕒 ${escapeHtml(m.createdAt)}${m.edited ? ' (수정됨)' : ''}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  let settlementHtml = '';
+  if (stSummary) {
+    const localCode = String(st.localCurrency || 'KRW').toUpperCase();
+    const memberMap = new Map((st.members || []).map(m => [m.id, m.name]));
+    const subParts = [];
+    if (stSummary.totalLocal > 0 && localCode !== 'KRW') subParts.push(`${stSummary.totalLocal.toLocaleString()} ${localCode}`);
+    if (stSummary.totalUsd > 0) subParts.push(`${stSummary.totalUsd.toLocaleString()} USD`);
+
+    const balRows = (stSummary.balances || []).map(b =>
+      `<div class="card"><strong>${escapeHtml(b.member.name)}</strong><div class="small muted">낸 돈 ${formatKrw(b.paid)} · 부담 ${formatKrw(b.owed)}</div><div class="small ${b.net >= 0 ? 'pos' : 'neg'}">${b.net >= 0 ? '+' + formatKrw(b.net) + ' 받기' : formatKrw(b.net) + ' 보내기'}</div></div>`
+    ).join('');
+    const trRows = (stSummary.transfers || []).map(tr =>
+      `<li><strong>${escapeHtml(tr.from.name)}</strong> → <strong>${escapeHtml(tr.to.name)}</strong> : <strong class="accent">${formatKrw(tr.amount)}</strong></li>`
+    ).join('');
+    const expRows = (st.expenses || []).map(ex => {
+      const krw = calcExpenseKrw(ex, st);
+      const payer = memberMap.get(ex.payerId) || '미지정';
+      const sub = ex.currency === 'LOCAL' ? `${Number(ex.amount).toLocaleString()} ${localCode}` : (ex.currency === 'USD' ? `${Number(ex.amount).toLocaleString()} USD` : '');
+      return `<div class="exp-row"><div><strong>${escapeHtml(ex.title || '')}</strong><div class="small muted">결제: ${escapeHtml(payer)}${ex.date ? ' · ' + escapeHtml(ex.date) : ''}</div></div><div class="exp-amt"><strong>${formatKrw(krw)}</strong>${sub ? `<div class="small muted">${escapeHtml(sub)}</div>` : ''}</div></div>`;
+    }).join('');
+
+    settlementHtml = `<section class="sec" id="sec-settlement">
+      <h2 class="sec-title">💸 여행 경비 정산</h2>
+      <div class="card total-card">
+        <div class="small muted">총 여행 경비 (저장 시점 환율 기준)</div>
+        <div class="total-amt">${formatKrw(stSummary.totalKrw)}</div>
+        ${subParts.length ? `<div class="small muted">외화 지출: ${escapeHtml(subParts.join(' · '))}</div>` : ''}
+      </div>
+      ${balRows ? `<div class="bgrid">${balRows}</div>` : ''}
+      ${trRows ? `<div class="card"><div class="pname">최소 송금 정산</div><ul class="ev-tips">${trRows}</ul></div>` : ''}
+      ${expRows ? `<div class="card"><div class="pname">지출 내역 (${(st.expenses || []).length}건)</div><div class="exp-list">${expRows}</div></div>` : ''}
+    </section>`;
+  }
+
+  return `<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${escapeHtml(title)} — 오프라인 보관본</title>
+<style>
+  :root{--bg:#F8F7FC;--ink:#262139;--accent:#634291;--accent-soft:#EFE8FF;--line:#E3DEED;--muted:#655E75;--card:#FFFFFF;--ok:#246F50;--warn-bg:#FFFBEB;--warn-line:#F59E0B;--warn-ink:#92400E;}
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:15px;line-height:1.65;word-break:keep-all;}
+  .wrap{max-width:860px;margin:0 auto;padding:16px 14px 56px;}
+  .banner{background:var(--warn-bg);border:1.5px solid var(--warn-line);color:var(--warn-ink);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:13px;line-height:1.55;}
+  .banner strong{display:block;font-size:14px;margin-bottom:2px;}
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px;}
+  .kicker{font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:4px;}
+  h1{margin:0 0 8px;font-size:23px;line-height:1.35;letter-spacing:-0.02em;}
+  .hmeta{font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 14px;}
+  .nav{position:sticky;top:0;z-index:10;background:rgba(248,247,252,.96);border-bottom:1px solid var(--line);padding:8px 0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:6px;}
+  .nav a{text-decoration:none;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700;padding:6px 11px;border-radius:9px;}
+  .nav a:hover{border-color:var(--accent);color:var(--accent);}
+  .daybar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .daypill{text-decoration:none;background:var(--accent-soft);color:var(--accent);font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:8px;}
+  .sec{margin-top:24px;}
+  .sec-title{font-size:19px;font-weight:800;margin:0 0 12px;padding-left:10px;border-left:4px solid var(--accent);}
+  details.box{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden;}
+  summary.box-sum{list-style:none;cursor:pointer;padding:14px 16px;background:var(--accent-soft);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px;}
+  summary.box-sum::-webkit-details-marker{display:none;}
+  .sum-title{font-size:16px;font-weight:800;color:var(--ink);}
+  .sum-sub{font-size:13px;font-weight:600;color:var(--accent);}
+  .box-body{padding:14px 16px;display:grid;gap:12px;}
+  .route-line{font-size:13px;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;}
+  .ev{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fff;display:grid;gap:8px;}
+  .ev-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .ev-time{font-size:12.5px;font-weight:800;background:var(--ink);color:#fff;padding:2px 8px;border-radius:6px;}
+  .ev-badge{font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:6px;}
+  .ev-title{margin:0;font-size:16px;font-weight:800;}
+  .ev-desc,.pdesc{margin:0;font-size:14px;color:#3B3650;}
+  .pre{white-space:pre-wrap;}
+  .ev-transit{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;}
+  .ev-tips{margin:0;padding-left:18px;font-size:13px;color:var(--muted);}
+  .ev-tips li+li{margin-top:4px;}
+  .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:4px;}
+  .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px;}
+  .pcard,.card{border:1px solid var(--line);border-radius:13px;padding:12px 13px;background:var(--bg);display:grid;gap:6px;align-content:start;}
+  .card{background:var(--card);margin-bottom:10px;}
+  .pcard.wished{border:2px solid var(--accent);background:#FAF5FF;}
+  .ptop{display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+  .chip{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);}
+  .subchip{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:#fff;border:1px solid var(--line);color:var(--muted);}
+  .wish{font-size:11.5px;font-weight:800;color:#fff;background:var(--accent);padding:2px 7px;border-radius:999px;}
+  .pname{font-size:15px;font-weight:800;color:var(--ink);}
+  .plocal{font-size:12.5px;font-weight:500;color:var(--muted);}
+  .pmeta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--muted);}
+  .ptip{font-size:12.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;}
+  .plinks a{display:inline-block;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none;border:1px solid var(--line);background:#fff;padding:5px 10px;border-radius:8px;}
+  .cat-block{display:grid;gap:8px;}
+  .cat-title{margin:0;font-size:14.5px;font-weight:800;color:var(--accent);}
+  .codebox{font-size:13px;background:var(--bg);border:1px dashed var(--accent);border-radius:8px;padding:6px 10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;}
+  .phrase-card{gap:4px;}
+  .phrase-ko{font-size:13px;font-weight:700;color:var(--accent);}
+  .phrase-local{font-size:21px;font-weight:800;color:var(--ink);line-height:1.35;}
+  .phrase-pron{font-size:13px;color:var(--muted);}
+  .chk-list{list-style:none;margin:4px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .chk-row{display:flex;gap:6px;font-size:13.5px;padding:6px 8px;border-radius:8px;background:var(--bg);}
+  .chk-row.done{color:var(--muted);text-decoration:line-through;}
+  .total-card{background:var(--ink);color:#fff;}
+  .total-card .muted{color:rgba(255,255,255,.78);}
+  .total-amt{font-size:24px;font-weight:800;margin-top:2px;}
+  .exp-list{display:grid;gap:8px;}
+  .exp-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;border-top:1px solid var(--line);}
+  .exp-row:first-child{padding-top:0;border-top:0;}
+  .exp-amt{text-align:right;white-space:nowrap;}
+  .muted{color:var(--muted);}
+  .small{font-size:12.5px;}
+  .accent{color:var(--accent);}
+  .pos{color:var(--ok);font-weight:700;}
+  .neg{color:#B33332;font-weight:700;}
+  footer{margin-top:32px;text-align:center;font-size:12px;color:var(--muted);padding-top:14px;border-top:1px solid var(--line);}
+  @media(max-width:640px){.pgrid,.bgrid,.chk-list{grid-template-columns:1fr;}}
+  @media print{.nav,.daybar{display:none!important;}body{background:#fff;}details.box,.ev,.card,.pcard{break-inside:avoid;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <strong>✈️ 오프라인 열람 전용 보관본 (저장 시각: ${escapeHtml(savedAt)})</strong>
+    이 파일은 인터넷 없이도 비행기·지하철에서 볼 수 있도록 저장한 <b>읽기 전용 보관본</b>입니다. <b>실시간 수정·동기화가 되지 않으므로</b> 일정이나 메모가 바뀌면 온라인에서 여행딸깍 웹앱을 열어 다시 저장해 주세요.
+  </div>
+
+  <header class="hero">
+    <div class="kicker">${escapeHtml(meta.countryFlag || (isDomestic ? '🇰🇷' : '✈️'))} ${isDomestic ? '국내 여행' : '국외 여행'} 가이드북</div>
+    <h1>${escapeHtml(title)}</h1>
+    <div class="hmeta">
+      ${meta.dateRange ? `<span>📅 ${escapeHtml(meta.dateRange)}</span>` : ''}
+      ${meta.travelers ? `<span>👥 ${escapeHtml(meta.travelers)}</span>` : ''}
+      ${meta.currency ? `<span>💱 ${escapeHtml(meta.currency)}</span>` : ''}
+      ${wishSet.size ? `<span>★ 찜한 곳 ${wishSet.size}개</span>` : ''}
+    </div>
+  </header>
+
+  <nav class="nav" aria-label="바로가기">${navLinks}</nav>
+
+  ${days.length ? `<section class="sec" id="sec-timeline">
+    <h2 class="sec-title">🗓️ 날짜별 일정</h2>
+    <div class="daybar">${dayChips}</div>
+    ${timelineHtml}
+  </section>` : ''}
+
+  ${hubsHtml ? `<section class="sec" id="sec-places">
+    <h2 class="sec-title">📍 여행지별 가볼만한 곳</h2>
+    ${hubsHtml}
+  </section>` : ''}
+
+  ${(bookingsHtml || transportTips.length || budgetTips.length) ? `<section class="sec" id="sec-bookings">
+    <h2 class="sec-title">🎫 예약 · 교통 · 예산</h2>
+    ${bookingsHtml}
+    ${transportTips.length ? `<div class="card"><div class="pname">🚆 현지 교통 · 패스 핵심 팁</div><ul class="ev-tips">${transportTips.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>` : ''}
+    ${budgetTips.length ? `<div class="card"><div class="pname">💰 예상 경비 · 결제 가이드</div><ul class="ev-tips">${budgetTips.map(b => `<li>${escapeHtml(b)}</li>`).join('')}</ul></div>` : ''}
+  </section>` : ''}
+
+  ${phrasesHtml ? `<section class="sec" id="sec-phrases">
+    <h2 class="sec-title">🗣️ 실전 현지 회화</h2>
+    <div class="pgrid">${phrasesHtml}</div>
+  </section>` : ''}
+
+  ${checklistHtml ? `<section class="sec" id="sec-checklist">
+    <h2 class="sec-title">✅ 여행 준비물 체크리스트 (${chkDone} / ${chkTotal})</h2>
+    ${checklistHtml}
+  </section>` : ''}
+
+  ${memosHtml ? `<section class="sec" id="sec-memo">
+    <h2 class="sec-title">📝 메모 (${memos.length}개)</h2>
+    ${memosHtml}
+  </section>` : ''}
+
+  ${settlementHtml}
+
+  <footer>여행딸깍 오프라인 보관본 · 저장 시각 ${escapeHtml(savedAt)} · 실시간 수정 및 동기화 미지원</footer>
+</div>
+</body>
+</html>`;
+}
+
+async function exportOfflineGuideHtml(id = null) {
+  if (working || liveSharing) return;
+  const targetId = id ?? currentTripId;
+  const rec = getSavedTrips().find(t => t.id === targetId);
+  if (!rec) return showToast('저장할 가이드북을 찾을 수 없어요.', true);
+
+  const action = await wizardQuestion(
+    '오프라인용 HTML로 저장할까요?',
+    '비행기·지하철처럼 인터넷 연결이 안 되는 곳에서도 기기의 파일 앱으로 열어 일정·가볼만한 곳·예약·현지 회화·준비물·메모·정산 내역을 볼 수 있습니다.\n\n⚠️ 안내: 저장된 오프라인 HTML 파일은 현재 시점의 읽기 전용 보관본이므로 실시간 수정·동기화가 되지 않습니다. 내용이 바뀌면 온라인에서 다시 저장해 주세요.',
+    [['save', '오프라인 HTML 저장', true], ['cancel', '취소']]
+  );
+  if (action !== 'save') return;
+
+  try {
+    const html = buildOfflineGuideHtml(rec);
+    const rawTitle = String(rec.data?.tripMeta?.title || '여행딸깍_가이드북').trim();
+    const safeTitle = rawTitle.replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 48) || '여행딸깍_가이드북';
+    const d = new Date();
+    const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const filename = `${safeTitle}_오프라인_${stamp}.html`;
+    const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast('📥 오프라인용 HTML 파일을 저장했어요! (읽기 전용 · 실시간 수정 불가)');
+  } catch (e) {
+    showToast('오프라인 HTML 저장에 실패했어요: ' + wizardError(e), true);
+  }
+}
+
 
     function openSavedTrip(id) {
       const rec = getSavedTrips().find(t => t.id === id);
@@ -4665,6 +5088,10 @@ function tripStep(){
 function openWizard(mode='international',step=1,r=null){
  if(r&&!mayEditGuide(r.id))return;
  if(working)return;
+ if(!r&&getOwnedTrips().length>=MAX_OWNED_TRIPS){
+  void checkOwnedTripLimit('새 여행을 만들려면');
+  return;
+ }
  document.getElementById('wizard-modal').innerHTML=wizardOriginal;
  updating=r?{id:r.id,base:editProjection(r.data),record:r}:null;
  guestCounts={adult:2,child:0,infant:0};
@@ -8790,6 +9217,7 @@ async function generateAiGuidebook(fast=false){
 async function runGuide(fast=false){
  if(updating&&!mayEditGuide(updating.id))return;
       if(working)return;
+      if(!updating&&!(await checkOwnedTripLimit('새 여행을 만들려면')))return;
       const edit=updating,policy=edit?W('policy').value:'new',manual=!!edit&&policy==='save';
       const partial=policy==='food'||policy==='place';
       const payload = partial?{...placeProfile(edit.record.data),mode:edit.record.mode,hotels:edit.record.data.planInput?.hotels||[]}:collectWizardPayload();
@@ -9252,6 +9680,7 @@ setupTripToolbars();
               <button type="button" onclick="openTripHistory()" class="text-action">이전 버전 복구</button>
               <button type="button" onclick="openTripEditor()" class="ux-button">여행 수정</button>
               <button type="button" onclick="duplicateTrip(currentTripId,true)" class="ux-button">사본 만들기</button>
+              <button type="button" onclick="exportOfflineGuideHtml(currentTripId)" class="ux-button">오프라인 저장</button>
               <button type="button" onclick="openGuidebookShare(currentTripId)" class="ux-button ux-primary">가이드북 공유 ↗</button>
               <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${guideShareRole(rec?.id)==='owner'&&liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} text-action ux-danger">실시간 공유 해제</button>
             </div>
@@ -13538,7 +13967,7 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
             :{type:GUIDE_ACCESS_TYPE,role,key:legacyKey,bundleCode:bundle.code};
         }
         const result=await newInvite('trip',value);
-        const shareUrl=inviteBase()+'?v=73#i='+result.code;
+        const shareUrl=inviteBase()+'?v=74#i='+result.code;
         saveShareLink(ids,role,{url:shareUrl,code:result.code,end:result.end,createdAt:Date.now()});
         showLiveGuideLink(shareUrl,ids.length===1?null:ids.length,role,{end:result.end,reused:false,ids});
       }catch(e){await ui.ask('공유 링크를 만들지 못했습니다',wizardError(e),[['ok','확인']]);}
