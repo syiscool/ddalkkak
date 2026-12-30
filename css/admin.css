@@ -1,0 +1,23 @@
+
+#admin82[hidden]{display:none!important}
+#admin82,.cloud82 button,#dash82 button{border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;background:#efeafa;color:#573691}
+.cloud82{font-size:13px;color:#685680;margin-top:6px}
+.book78 .cloud82{margin:-10px 18px 14px}
+.cloud82 button{background:#fff2de;color:#884900}
+.cloud82-conflict{display:grid;gap:6px;background:#fff8eb;border:1px solid #f2cf94;border-radius:10px;padding:9px 11px;color:#7a4100;font-size:12.5px;line-height:1.5}
+.cloud82-conflict-msg{font-weight:700}
+.cloud82-conflict-actions{display:flex;flex-wrap:wrap;gap:6px}
+.cloud82-conflict-actions button{min-height:36px;padding:6px 10px;font-size:12.5px;border-radius:8px;cursor:pointer}
+.cloud82-conflict-actions .cloud82-copy{background:#634291;color:#fff}
+.cloud82-conflict-actions .cloud82-pull{background:#fff;color:#4a3569;border:1px solid #d5c7ea}
+#dash82{width:min(680px,94vw);margin:auto;padding:22px;border:0;border-radius:20px;max-height:88dvh;color:#27213a;background:white;font-size:14px}
+#dash82::backdrop{background:#21173780}
+#dash82 h2{font-size:21px;font-weight:800;flex:1}
+#dash82 h3{font-weight:750;margin:20px 0 6px}
+#dash82 p{margin:12px 0;color:#675e78;line-height:1.65}
+.tiles82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles82 div{background:#f7f5fc;padding:12px;border-radius:12px}
+.tiles82 strong{display:block;font-size:21px;color:#583691}
+#dash82 table{width:100%;white-space:nowrap}
+#dash82 th,#dash82 td{padding:9px;border-bottom:1px solid #eeeaf4;text-align:right}
+#dash82 tr>*:first-child{text-align:left}

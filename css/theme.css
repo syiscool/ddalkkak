@@ -1,0 +1,29 @@
+
+:root{
+  --theme-ivory: 248 247 252;
+  --theme-navy: 38 33 57;
+  --theme-terracotta: 99 66 145;
+  --theme-terracottaLight: 239 232 255;
+  /* Legacy sage utility represents secondary brand actions. Semantic green is separate. */
+  --theme-sage: var(--theme-terracotta);
+  --theme-sageLight: var(--theme-terracottaLight);
+  --ux-line:#E3DEED; --ux-muted:#655E75;
+  --ux-focus:#9B80C6; --ux-neutral:#F0EDF5;
+  --ux-accent-edge:#C9B9E3; --ux-accent-hover:#E7DDF7;
+  --ux-success:#246F50; --ux-success-bg:#E5F1EB; --ux-success-edge:#B9D8C9;
+  --dialog-primary-bg:rgb(var(--theme-terracotta)); --dialog-primary-fg:#FFFFFF;
+  --dialog-neutral-bg:var(--ux-neutral); --dialog-neutral-fg:rgb(var(--theme-navy));
+  --award-ribbon-color:#2563EB; --award-star-color:#DC2626;
+  --food-bg:#FBF3EF; --food-edge:#EBDCD3; --food-chip:#F6E4DA; --food-ink:#A3452E;
+  --cafe-bg:#F6F1F8; --cafe-edge:#E6DCE9; --cafe-chip:#EDE1F0; --cafe-ink:#795184;
+  --bar-bg:#FCF2F6; --bar-edge:#EBDCE4; --bar-chip:#F6E3EE; --bar-ink:#A52F66;
+  --shopping-bg:#F1F5FC; --shopping-edge:#DCE5F2; --shopping-chip:#E3EDFB; --shopping-ink:#315A99;
+  --nature-bg:#F2F8F0; --nature-edge:#DDE9D9; --nature-chip:#E4F0DF; --nature-ink:#426A3D;
+  --activity-bg:#EFF8F7; --activity-edge:#D7E8E4; --activity-chip:#DFF0ED; --activity-ink:#256C62;
+  --indoor-bg:#F3F4F8; --indoor-edge:#DFE1E9; --indoor-chip:#E8EAF1; --indoor-ink:#4B526B;
+  --other-bg:#FFFFFF; --other-edge:var(--ux-line); --other-chip:var(--ux-neutral); --other-ink:var(--ux-muted);
+  --place-rating-bg:transparent; --place-neutral-edge:var(--ux-line); --place-surface:#FFFFFF;
+  --place-tip-bg:transparent; --place-muted:var(--ux-muted); --place-pin-color:rgb(var(--theme-terracotta));
+  --place-action-edge:var(--ux-accent-edge); --place-delete-bg:#FFF5F5; --place-delete-ink:#B33332; --place-delete-edge:#FECACA;
+}
+  

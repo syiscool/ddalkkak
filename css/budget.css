@@ -1,0 +1,10 @@
+
+#budget83 .bar83{padding:8px 0;font-size:14px}
+.bar83>div{border-radius:8px;background:#ece8f5;margin:7px 0;overflow:hidden}
+.bar83>div>div{height:9px}
+.bar83 strong,#msg83{color:#a04420}
+.line83{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #eae6f1;overflow-wrap:anywhere}
+.line83 input{display:block;width:90px;padding:8px;border:1px solid #cdc4db;border-radius:9px}
+#budget83 summary{cursor:pointer;padding:10px 0;color:#59388c;font-weight:700}
+#dash82 .line83 button{min-height:42px}
+#dash82 button[data-act=emergency]{color:#a32132;background:#ffedef}
