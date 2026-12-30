@@ -1437,6 +1437,16 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
 #dash82 table{width:100%;white-space:nowrap}
 #dash82 th,#dash82 td{padding:9px;border-bottom:1px solid #eeeaf4;text-align:right}
 #dash82 tr>*:first-child{text-align:left}
+</style><style>
+#budget83 .bar83{padding:8px 0;font-size:14px}
+.bar83>div{border-radius:8px;background:#ece8f5;margin:7px 0;overflow:hidden}
+.bar83>div>div{height:9px}
+.bar83 strong,#msg83{color:#a04420}
+.line83{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-top:1px solid #eae6f1;overflow-wrap:anywhere}
+.line83 input{display:block;width:90px;padding:8px;border:1px solid #cdc4db;border-radius:9px}
+#budget83 summary{cursor:pointer;padding:10px 0;color:#59388c;font-weight:700}
+#dash82 .line83 button{min-height:42px}
+#dash82 button[data-act=emergency]{color:#a32132;background:#ffedef}
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -2326,7 +2336,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v82</div>
+    <div class="mt-2" aria-label="앱 버전">v83</div>
   </footer>
 
   <script>
@@ -2597,6 +2607,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
       if (typeof meta.userPlacesUsed === 'number') proxyStatus.userPlacesUsed = meta.userPlacesUsed;
       if (typeof meta.userPlacesLimit === 'number') proxyStatus.userPlacesLimit = meta.userPlacesLimit;
       if (typeof meta.fallbackToFree === 'boolean') proxyStatus.fallbackToFree = meta.fallbackToFree;
+      else if(meta.placesExhausted===false)proxyStatus.fallbackToFree=false;
       proxyStatus.loaded = true;
       paintProxyUi();
     }
@@ -2667,7 +2678,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
           bar.hidden = false;
           bar.classList.add('is-exhausted');
           const domExtra = proxyStatus.hasDomesticDb ? ` · 🇰🇷 국내 ${domesticDbLabel()} 검증은 무료 이용 가능` : '';
-          txt.innerHTML = `ℹ️ 이번 달 해외 장소 확인 크레딧을 다 썼어요. 기본 추천은 계속 이용할 수 있어요.${escapeHtml(domExtra)} · <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>`;
+          txt.innerHTML = `ℹ️ 새 해외 장소 검색이 제한돼요. 저장된 정보와 AI 추천을 활용해요.${escapeHtml(domExtra)} · <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>`;
         } else if (proxyStatus.loaded) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
@@ -2777,7 +2788,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
             qEl.textContent = '로그인 완료 · 무료 기본 모드 이용 가능';
           } else if (uLimit > 0) {
             qEl.textContent = (proxyStatus.placesExhausted || uUsed >= uLimit)
-              ? `이번 달 해외 장소 확인 크레딧 소진 (${uUsed}/${uLimit}크레딧 · 무료 기본 모드 전환)`
+              ? `새 해외 장소 검색 제한 (${uUsed}/${uLimit}크레딧 · 무료 기본 모드 전환)`
               : `이번 달 내 해외 장소 확인 잔여량: ${Math.max(0, uLimit - uUsed)}/${uLimit}크레딧`;
           } else {
             qEl.textContent = `이번 달 전체 해외 장소 확인 잔여량: ${Math.max(0, proxyStatus.placesLimit - proxyStatus.placesUsed)}/${proxyStatus.placesLimit}크레딧`;
@@ -2909,7 +2920,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
       }
       if ((proxyStatus.placesExhausted || proxyStatus.paidExhausted) && (actionType === 'guide' || actionType === 'place')) {
         proxyStatus.fallbackToFree = true;
-        showToast('해외 장소 확인 크레딧을 다 썼어요. 이제 지도 확인 없이 AI가 추천해요.');
+        showToast('저장된 장소와 AI 추천을 활용해요. 방문 전 위치와 영업시간을 확인해 주세요.');
       }
       return true;
     }
@@ -3179,7 +3190,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
     const sessionDomesticDbCache = new Map();
 
     function canUsePlacesDb(key, mode) {
-      return isProxyKey(key) && isProxyMode() && mode !== 'domestic' && !!proxyStatus.hasPlacesKey && !proxyStatus.placesExhausted;
+      return isProxyKey(key) && isProxyMode() && mode !== 'domestic' && !!proxyStatus.hasPlacesKey;
     }
 
     function canUseDomesticDb(key, mode) {
@@ -3523,12 +3534,12 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
       }
 
       let apiCalls = 0;
-      let quotaExhausted = !!proxyStatus.placesExhausted;
+      let quotaExhausted = false;
       let enabled = !!proxyStatus.hasPlacesKey;
       let upstreamError = null;
 
       for (let i = 0; i < pending.length; i += 10) {
-        if (quotaExhausted) break;
+        // Cached results remain available even while fresh searches are paused.
         const slice = pending.slice(i, i + 10);
         try {
           const token = getValidGoogleAuthToken();
@@ -3557,7 +3568,12 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
           enabled = true;
           cacheHits += Number(data.cacheHits || 0);
           apiCalls += Number(data.apiCalls || 0);
-          if (data.quotaExhausted) quotaExhausted = true;
+          if(data.quotaExhausted){
+            quotaExhausted=true;
+            if(!window.lastWarning83||Date.now()-window.lastWarning83>60000){
+              window.lastWarning83=Date.now();showToast('새 지도 검색이 제한돼 저장된 정보와 AI 추천을 활용해요. 방문 전에 위치와 영업시간을 확인해 주세요.');
+            }
+          }
           if (data.upstreamError) upstreamError = data.upstreamError;
           for (const item of slice) {
             const list = Array.isArray(data.results?.[item.key]) ? data.results[item.key] : [];
@@ -3839,6 +3855,62 @@ function retryAll82(){
  for(const t of getSavedTrips())if(['busy','wait'].includes(state82(t.id).status)&&!retry82.has(t.id)&&state82(t.id).attempt<3)void retryOne82(t.id);
 }
 window.addEventListener('online',retryAll82);
+function budgetPanel83(d){
+ const r=d.rules;
+ if(!r)return '<p>Worker를 v83으로 업데이트해 주세요.</p>';
+ const bar=(label,v,max)=>{
+  if(v==null)return '<p>사용량을 확인할 수 없어 신규 장소 조회를 멈췄어요.</p>';
+  const ratio=v/max,percent=Math.min(100,ratio*100);
+  const note=ratio>=1?'한도 도달 · 신규 검색 중지':ratio>=.95?'95% 이상 · 추가 검색 중지':ratio>=.8?'80% 이상 · 사용량 주의':'';
+  return `<div class="bar83"><b>${label}</b>　${v.toLocaleString()} / ${max.toLocaleString()}회 · 잔여 ${Math.max(0,max-v).toLocaleString()}회
+  <div><div style="width:${percent}%;background:${ratio>=.95?'#ad3434':ratio>=.8?'#bc6609':'#674399'}"></div></div><strong>${note}</strong></div>`;
+ };
+ const toggle=(key,name,on,off)=>`<div class="line83"><b>${name} · ${r[key]?'중지됨':'허용'}</b><button data-act="${key}">${r[key]?off:on}</button></div>`;
+ return `<section id="budget83"><h3>Google Places · 전체 사용량</h3>
+ ${bar('이번 달',d.used,r.month)}${bar('오늘',d.dayUsed,r.day)}
+ <p>한국 시간 기준입니다. 검색에 실패해도 요청한 횟수는 차감돼요. 저장된 검색 결과는 차감 없이 사용해요.</p>
+ ${toggle('emergency','유료 경로','긴급 차단','차단 해제')}
+ <p>긴급 차단 시 새 Google Places 검색과 유료 Gemini 키 사용을 멈춰요. 이미 시작된 요청, 기본 키, 개인 키는 제외돼요. 유료 Gemini 서버 설정은 ${r.paidEnabled?'켜져 있어요':'꺼져 있어요'}.</p>
+ <details><summary>운영 설정</summary>
+ ${toggle('pause','Places 검색','검색 중지','검색 재개')}
+ ${toggle('closed','신규 자동 등록','등록 중지','등록 재개')}
+ <p>자동 등록을 멈춰도 기존 등록 계정과 별도 허용 목록은 유지돼요.</p>
+ <div class="line83"><label>월간 전체 <input type="number" id="month83" min="1" max="${r.maxMonth}" value="${r.month}"></label>
+ <label>일간 전체 <input type="number" id="day83" min="1" max="4500" value="${r.day}"></label>
+ <button data-act="limits">전체 한도 저장</button></div>
+ <p>월간 최대 ${r.maxMonth}회 · 일간 최대 4,500회. 개인별 장소 크레딧은 그대로 유지돼요.</p>
+ <h3>계정별 공용 AI 이용 관리</h3>
+ <p>중지한 계정은 공용 AI와 신규 해외 장소 검색을 사용할 수 없어요. 해당 계정이 발급한 게스트 링크의 AI도 중지돼요.</p>
+ ${[...new Set([...r.blocked,...d.rows.map(x=>x.email).filter(Boolean)])].filter(e=>e!==accountName()).map(e=>`<div class="line83"><span>${escapeHtml(e)}</span><button data-act="block" data-account="${escapeHtml(e)}">${r.blocked.includes(e)?'이용 재개':'이용 중지'}</button></div>`).join('')}
+ </details><p role="status" id="msg83"></p></section>`;
+}
+function bindBudget83(d){
+ const panel=document.getElementById('budget83');if(!panel)return;
+ panel.onclick=async e=>{
+  const b=e.target.closest('button[data-act]');if(!b||panel.dataset.busy)return;
+  const r=d.rules,action=b.dataset.act,x={action,rev:r.rev},msg=panel.querySelector('#msg83');
+  if(action==='limits'){
+   for(const key of ['month','day']){
+    const input=panel.querySelector('#'+key+'83');
+    if(!input.reportValidity()||!input.value){input.focus();return}
+    x[key]=Number(input.value);
+   }
+  }else if(action==='block'){x.email=b.dataset.account;x.value=!r.blocked.includes(x.email)}
+  else x.value=!r[action];
+  const desc=action==='limits'?`전체 장소 한도를 월 ${x.month}회, 하루 ${x.day}회로 변경`:(x.email||'')+' '+b.textContent;
+  if(!confirm(desc.trim()+'할까요?'))return;
+  panel.dataset.busy='1';msg.textContent='설정을 저장하고 있어요…';
+  try{
+   const res=await fetch(getProxyWorkerUrl()+'/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+getValidGoogleAuthToken()},body:JSON.stringify(x),signal:AbortSignal.timeout(15000)});
+   if(res.status===401||res.status===403){hideAdmin82();return}
+   const body=await res.json();
+   if(!res.ok){msg.textContent=body.message||'저장하지 못했어요.';return}
+   if(panel.isConnected&&document.getElementById('dash82').open)await loadAdmin82();
+   void refreshProxyStatus();
+  }catch{msg.textContent='저장 결과를 확인하지 못했어요. 새로고침해 주세요.'}finally{delete panel.dataset.busy}
+ };
+}
+
 let adminSeq82=0;
 function hideAdmin82(){
  document.getElementById('admin82').hidden=true;
@@ -3859,9 +3931,10 @@ async function loadAdmin82(){
   const rows=d.rows,n=x=>x==null?'—':Number(x).toLocaleString('ko-KR'),sum=k=>rows.reduce((a,r)=>a+Number(r[k]),0);
   const tiles=[['오늘 이용 계정',rows.filter(r=>r.email&&r.lastDay===d.today).length],['등록 목록 인원',d.enrolled],['저장된 가이드북',d.books.n],['가이드북 보유 계정',d.books.owners],['AI 요청',sum('ai')],['유료 경로 요청',sum('paid')],['AI 응답에 기록된 토큰',sum('tokens')],['표지 사진 검색',sum('photos')],['클라우드 저장 성공',sum('writes')],['요청 오류',sum('failures')]];
   out.innerHTML=`<p>${escapeHtml(d.month)} · 한국 시간 기준</p><div class="tiles82">${tiles.map(([k,v])=>`<div>${k}<strong>${n(v)}</strong></div>`).join('')}</div>
-  <h3>이번 달 Google Places</h3>사용 ${n(d.used)}회 · 설정 한도 ${d.limit?n(d.limit)+'회':'없음'}${d.used!=null&&d.limit?' · 잔여 '+n(Math.max(0,d.limit-d.used))+'회':''}
+  ${budgetPanel83(d)}
   <h3>계정별 이번 달 사용량</h3><p>장소 조회 한도 · 계정당 ${d.userLimit?n(d.userLimit)+'회':'제한 없음'}</p><div style="overflow:auto"><table><thead><tr><th>계정</th><th>AI 요청</th><th>장소 조회</th><th>오류</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeHtml(r.email||'비로그인·공통')}</td><td>${n(r.ai)}</td><td>${n(r.places)}</td><td>${n(r.failures)}</td></tr>`).join('')}</tbody></table></div>
   <p>등록 목록은 자동 등록된 계정, 가이드북은 공유받은 사본을 포함한 현재 수입니다. 오늘 이용 계정은 인증된 서버 요청 기준입니다. 요청·토큰·계정별 집계는 v82 배포 이후 중계 서버 기록만 포함하며 실제 청구 금액과 다를 수 있습니다.</p>`;
+  bindBudget83(d);
  }catch{if(ticket===adminSeq82)out.textContent='통계를 불러오지 못했어요. 서버 연결과 D1 설정을 확인하고 새로고침해 주세요.'}
 }
 
@@ -5587,7 +5660,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
         } else if (proxyStatus.placesExhausted || proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
           txt.className = 'font-bold text-amber-900';
-          txt.textContent = '해외 장소 확인 크레딧을 다 썼어요. 이제 지도 확인 없이 AI가 추천해요.';
+          txt.textContent = '저장된 장소와 AI 추천을 활용해요. 방문 전 위치와 영업시간을 확인해 주세요.';
 
         } else if (proxyStatus.hasPlacesKey) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
@@ -7420,6 +7493,9 @@ async function requestGemini(provider,key,parts,limit,kind,mode='international')
   let body;try{body=await res.json()}catch{}
   if(body?._yeogiMeta&&!isGuestProxy)applyProxyMeta(body._yeogiMeta);
   const proxyCode=body?.error?.code||'';
+  if(useProxy&&proxyCode==='BUDGET_STOP'){
+   const err=Error(body.error.message);err.httpStatus=403;err.budgetStop=true;throw err;
+  }
   if(isGuestProxy){
    if(res.status===429||proxyCode==='GUEST_QUOTA_EXCEEDED'){
     throw Error(body?.error?.message||'오늘 공유 링크의 무료 번역·영수증 한도에 도달했습니다. 내일 다시 이용하거나 [내 API 키 등록]에 본인 무료 키를 등록해 주세요.');
