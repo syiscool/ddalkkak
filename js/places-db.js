@@ -570,15 +570,16 @@
       return { ok: enabled, enabled, results, cacheHits, apiCalls, upstreamError };
     }
 
-    function compactDbCatalog(dbPlaces, maxCount = 36) {
+    function compactDbCatalog(dbPlaces, maxCount = 36, pidPrefix = 'P') {
       const seenIds = new Set();
       const ordered = [...(Array.isArray(dbPlaces) ? dbPlaces.filter(p => p && !p.isChain) : []), ...(Array.isArray(dbPlaces) ? dbPlaces.filter(p => p && p.isChain) : [])];
       const catalog = [];
       const byPid = new Map();
+      const prefix = String(pidPrefix || 'P');
       for (const p of ordered) {
         if (!p || !p.id || !p.name || !p.mapsUri || seenIds.has(p.id)) continue;
         seenIds.add(p.id);
-        const pid = 'P' + catalog.length;
+        const pid = prefix + catalog.length;
         byPid.set(pid, p);
         const entry = {
           pid,
@@ -689,6 +690,15 @@
       const arr = parsed.items || parsed.slots || parsed.results || parsed.data?.items;
       if (Array.isArray(arr)) return arr;
       if (Array.isArray(parsed.food) || Array.isArray(parsed.cafe)) return [parsed];
+      return [];
+    }
+
+    function normalizeCurateHubs(parsed) {
+      if (Array.isArray(parsed)) return parsed;
+      if (!parsed || typeof parsed !== 'object') return [];
+      const arr = parsed.hubs || parsed.hubPlacesData || parsed.items || parsed.results;
+      if (Array.isArray(arr)) return arr;
+      if (parsed.categories && typeof parsed.categories === 'object') return [parsed];
       return [];
     }
 

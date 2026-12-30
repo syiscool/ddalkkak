@@ -86,7 +86,7 @@ async function requestSchedule(p,key,ui,prompt){
   }
   return list;
  }
- for(let i=0;i<total;i+=4)await recoverBatch(dates.slice(i,i+4),'일정',ui,run);
+ for(let i=0;i<total;i+=5)await recoverBatch(dates.slice(i,i+5),'일정',ui,run);
  return {...guide,timelineDays:days};
 }
 async function requestRecommendations(key,ui,kind,instructions,requests,mode='international',allowPrompt=true){
@@ -229,8 +229,20 @@ async function requestGemini(provider,key,parts,limit,kind,mode='international')
    }
   }
   if(res.status===429){
-   if(!useProxy){limitedKey=key;limitedUntil=Date.now()+geminiRetryDelay(res,body);throw geminiCooldownError(kind,model,body)}
-   throw geminiRequestError(429,body,kind,model);
+   const explicitMs=extractExplicitRetryMs(res,body);
+   const isDaily=isDailyQuota429(body);
+   if(!useProxy){
+    limitedKey=key;
+    limitedUntil=Date.now()+(explicitMs||15000);
+    const ce=geminiCooldownError(kind,model,body);
+    ce.retryAfterMs=explicitMs;
+    ce.isDailyLimit=isDaily;
+    throw ce;
+   }
+   const pe=geminiRequestError(429,body,kind,model);
+   pe.retryAfterMs=explicitMs;
+   pe.isDailyLimit=isDaily;
+   throw pe;
   }
   throw geminiRequestError(res.status,body,kind,model);
  }
@@ -250,17 +262,57 @@ async function requestGemini(provider,key,parts,limit,kind,mode='international')
  }
  return parsed??text;
 }
+let lastGuideAiAt=0;
+let GUIDE_AI_MIN_GAP_MS=1200;
+function extractExplicitRetryMs(res,body){
+ const h=res?.headers?.get?.('Retry-After');
+ const d=body?.error?.details?.find?.(x=>String(x?.['@type']||'').endsWith('google.rpc.RetryInfo'))?.retryDelay;
+ let seconds=0;
+ if(h){
+  seconds=/^[0-9]+(?:\.[0-9]+)?$/.test(h)?Number(h):(Date.parse(h)-Date.now())/1000;
+ }else if(d&&/^\d+(?:\.\d+)?s$/.test(d)){
+  seconds=parseFloat(d);
+ }
+ if(!Number.isFinite(seconds)||seconds<=0)return 0;
+ return Math.max(1000,Math.min(60000,Math.ceil(seconds*1000)));
+}
+function isDailyQuota429(body){
+ const msg=String(body?.error?.message||'')+' '+JSON.stringify(body?.error?.details||[]);
+ return /PerDay|GenerateRequestsPerDay|daily\s*limit|일일\s*한도/i.test(msg);
+}
 // Retry only the failed generation request, never a save or a completed batch.
 async function guideRequest(key,prompt,kind,ui,mode='international'){
- const provider=selectedProvider,delays=[2,5];
- for(let attempt=0;;attempt++){
+ const provider=selectedProvider,delays503=[2,5],delays429=[14,24];
+ let try503=0,try429=0;
+ for(;;){
+  if(GUIDE_AI_MIN_GAP_MS>0&&lastGuideAiAt>0){
+   const waitGap=GUIDE_AI_MIN_GAP_MS-(Date.now()-lastGuideAiAt);
+   if(waitGap>0)await sleepMs(waitGap);
+  }
+  lastGuideAiAt=Date.now();
   try{return await callSelectedAiApi(provider,key,prompt,kind,mode)}
   catch(err){
-   if(err.httpStatus!==503||attempt>=delays.length)throw err;
-   const seconds=delays[attempt],label=kind==='timeline'?'일정 생성':'장소 추천';
-   ui.show('Gemini가 잠시 응답하지 않아요',seconds+'초 후 '+label+' 요청을 다시 보냅니다. ('+(attempt+1)+'/2)');
-   await new Promise(resolve=>setTimeout(resolve,seconds*1000));
-   ui.show(label+' 요청을 다시 보냈어요','Gemini의 응답을 기다리고 있어요.');
+   const label=kind==='timeline'?'일정 생성':'장소 추천';
+   if(err.httpStatus===503&&try503<delays503.length){
+    const seconds=delays503[try503++];
+    ui?.show?.('Gemini가 잠시 응답하지 않아요',seconds+'초 후 '+label+' 요청을 다시 보냅니다. ('+try503+'/'+delays503.length+')');
+    await sleepMs(seconds*1000);
+    ui?.show?.(label+' 요청을 다시 보냈어요','Gemini의 응답을 기다리고 있어요.');
+    continue;
+   }
+   if(err.httpStatus===429&&!err.budgetStop&&!err.isDailyLimit&&try429<delays429.length){
+    const fallbackSec=delays429[try429++];
+    const explicitSec=err.retryAfterMs?Math.min(35,Math.max(6,Math.ceil(err.retryAfterMs/1000))):0;
+    const waitSec=explicitSec||fallbackSec;
+    for(let rem=waitSec;rem>0;rem--){
+     ui?.show?.('무료 AI 분당 한도 때문에 잠시 쉬고 있어요',rem+'초 후 자동으로 '+label+'을(를) 이어서 진행합니다. ('+try429+'/'+delays429.length+') · 창을 닫지 마세요');
+     await sleepMs(1000);
+    }
+    if(key===limitedKey)limitedUntil=0;
+    ui?.show?.(label+' 요청을 다시 보냈어요','무료 AI 한도가 회복되어 이어서 진행하고 있어요.');
+    continue;
+   }
+   throw err;
   }
  }
 }
