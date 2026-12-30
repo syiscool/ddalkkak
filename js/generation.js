@@ -92,7 +92,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
   const localArea=typeof x.localArea==='string'?x.localArea.trim():'';
   const branch=typeof x.branch==='string'?x.branch.trim():'';
   if(cat&&Object.hasOwn(placeLimits,x.tag)&&x.tag!==cat)continue;
-  if(cat==='food'&&p?.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid))continue;
+  if(excludedDining(x,p,cat||placeType(x,ev)))continue;
   if(x.known!==true||x.closed===true||x.chain===true&&!branch)continue;
   if(!x.placesVerified&&hasConflictingBranch(name,branch))continue;
   if([name,localName,localArea,branch].some(v=>v.length>160||/https?:|[<>]/i.test(v)))continue;
@@ -107,6 +107,7 @@ function candidatePlaces(items,p,cat,ev,existing=[]){
    item.groundedMapsUri=x.groundedMapsUri.slice(0,512);
    item.groundedMapsTitle=placeText(x.groundedMapsTitle).slice(0,140);
    item.groundedMapsPlaceId=typeof x.groundedMapsPlaceId==='string'?x.groundedMapsPlaceId.slice(0,160):'';
+   if(x.dbPrimaryType)item.dbPrimaryType=String(x.dbPrimaryType).slice(0,40);
    if(typeof x.dbSource==='string'&&x.dbSource)item.dbSource=x.dbSource.slice(0,20);
    item.groundedVerified=true;
   }

@@ -2,7 +2,9 @@
     const sessionDomesticDbCache = new Map();
 
     function canUsePlacesDb(key, mode) {
-      return isProxyKey(key) && isProxyMode() && mode !== 'domestic' && !!proxyStatus.hasPlacesKey;
+      // The Worker independently authenticates the user and enforces its quota.
+      return mode !== 'domestic' && isProxyMode() && !!proxyStatus.hasPlacesKey &&
+        (isProxyKey(key) || !!getValidGoogleAuthToken());
     }
 
     function canUseDomesticDb(key, mode) {
@@ -143,21 +145,29 @@
       const startMs = p?.startDate ? Date.parse(p.startDate + 'T00:00:00Z') : NaN;
       const dayIso = !Number.isNaN(startMs) ? new Date(startMs + dayIndex * 86400000).toISOString().slice(0, 10) : '';
       const evLocKey = normalizeGroundKey([ev?.basePoint, ev?.areaName, ev?.title].filter(Boolean).join(' '));
+      const explicit=placeText(ev?.mustCuisine||'');
+      const label=normalizeGroundKey(ev?.title||'');
+      const candidates=[];
       for (const req of reqs) {
-        if (dayIso && req.date && req.date !== dayIso) continue;
-        const placeKey = normalizeGroundKey(req.place);
-        const placeHit = placeKey && evLocKey && (evLocKey.includes(placeKey) || placeKey.includes(evLocKey));
-        const timeHit = timeSlotMatchesEvent(req.timeSlot, ev?.time, ev?.title, ev?.badge);
-        if (placeHit || timeHit) return { cuisine: req.cuisine, strict: true, source: 'user' };
+        if (req.date && req.date!==dayIso) continue;
+        const point=normalizeGroundKey(req.place);
+        const near=!!point && !!evLocKey && (evLocKey.includes(point)||point.includes(evLocKey));
+        const timed=!!req.timeSlot&&!['종일','시간 무관'].includes(req.timeSlot);
+        const named=label.includes(normalizeGroundKey(req.cuisine));
+        if (timed&&!timeSlotMatchesEvent(req.timeSlot,ev?.time,ev?.title,ev?.badge)) continue;
+        if (point&&!near&&!named) continue;
+        // A flexible request must not lock every meal at the same hub.
+        if (!timed&&!named) continue;
+        const score=(timed?8:0)+(near?4:0)+(named?2:0)+(req.date?1:0);
+        candidates.push({...req,score});
       }
-      const explicit = placeText(ev?.mustCuisine || '');
-      if (explicit && explicit.length <= 24 && !/^(없음|미정|현지식|로컬|맛집|식당|카페|일반)$/i.test(explicit)) {
-        const expNorm = normalizeGroundKey(explicit);
-        const userAnchorText = !p?.autoAiAll && Array.isArray(p?.anchors)
-          ? normalizeGroundKey(p.anchors.map(a => `${a?.place || ''} ${a?.activity || ''}`).join(' '))
-          : '';
-        const fromUserAnchor = !!(expNorm && userAnchorText && userAnchorText.includes(expNorm));
-        return { cuisine: explicit, strict: fromUserAnchor, source: fromUserAnchor ? 'user' : 'ai' };
+      candidates.sort((a,b)=>b.score-a.score);
+      const best=candidates[0];
+      if(best&&!candidates.some(c=>c.score===best.score&&c.cuisine!==best.cuisine)){
+        return {cuisine:best.cuisine,strict:true,source:'user'};
+      }
+      if(explicit&&explicit.length<=24&&!/^(없음|미정|현지식|로컬|맛집|식당|카페|일반)$/i.test(explicit)){
+        return {cuisine:explicit,strict:false,source:'ai'};
       }
       return { cuisine: '', strict: false, source: '' };
     }
@@ -180,10 +190,17 @@
       return [...set];
     }
 
+    function excludedDining(place,p,category){
+      if(!p?.foodAvoid||!place||place.manualPlace)return false;
+      const cat=category||place.catHint||place.tag;
+      return (['food','cafe','bar'].includes(cat)||/식당|음식점|카페|디저트|간식|베이커리|주점|펍/.test(cat||'')||
+        ['FD6','CE7','tour_39'].includes(place.primaryType)) && matchesFoodAvoid(place,p.foodAvoid);
+    }
+
     function matchesFoodAvoid(place, foodAvoid) {
       const raw = String(foodAvoid || '').trim();
       if (!raw || !place) return false;
-      const haystack = [place.name, place.localName, place.typeLabel, place.primaryType, place.cuisine, place.desc].filter(Boolean).join(' ');
+      const haystack = [place.name, place.localName, place.typeLabel, place.primaryType, place.dbPrimaryType, place.cuisine, place.desc].filter(Boolean).join(' ');
       if (!haystack) return false;
       for (const rule of AVOID_RULES) {
         if (rule.trigger.test(raw) && rule.pattern.test(haystack)) return true;
@@ -253,6 +270,10 @@
 
     function overseasDiningStyleKeyword(catKey, diningStyles = []) {
       const st = Array.isArray(diningStyles) ? diningStyles : [];
+      if(st.length>1&&['food','cafe'].includes(catKey)){
+        const words=catKey==='food'?{trendy:'인기',local:'현지인',family:'가족 식사'}:{trendy:'감성',local:'로스터리',family:'가족'};
+        return [...new Set(st.map(k=>words[k]).filter(Boolean)),catKey==='food'?'맛집':'카페'].join(' ');
+      }
       if (catKey === 'cafe') {
         if (st.includes('trendy')) return '한국인 인기 감성 카페 디저트';
         if (st.includes('local')) return '로컬 스페셜티 카페 베이커리';
@@ -268,12 +289,12 @@
       return PLACES_CAT_SEARCH_HINT[catKey] || '인기 장소';
     }
 
-    function buildOverseasCuisineQuery(key, locText, coords, cuisineKeyword, avoidTypes, isCafeCat = false, diningStyles = []) {
+    function buildOverseasCuisineQuery(key, locText, coords, cuisineKeyword, avoidTypes, isCafeCat = false, diningStyles = [], strictMenu = false) {
       const def = resolveCuisineDef(cuisineKeyword);
       const safeAvoid = avoidTypes.filter(t => !def || t !== def.googleType);
       const cat = isCafeCat ? 'cafe' : 'food';
-      const styleWord = Array.isArray(diningStyles) && diningStyles.includes('trendy') ? '인기 핫플' : (Array.isArray(diningStyles) && diningStyles.includes('local') ? '현지인 노포' : '인기 맛집');
-      const textQuery = `${locText} ${cuisineKeyword}${def?.en ? ' ' + def.en : (isCafeCat ? ' 감성 카페 디저트' : ' ' + styleWord)}`;
+      const styleWord=overseasDiningStyleKeyword(cat,diningStyles);
+      const textQuery=[locText,cuisineKeyword,def?.en,styleWord].filter(Boolean).join(' ');
       return {
         key,
         mode: 'text',
@@ -286,7 +307,7 @@
         regionCode: 'KR',
         category: cat,
         maxDistanceM: 6000,
-        fallbackToNearby: !!coords,
+        fallbackToNearby: !!coords && (!strictMenu || !!def?.isExactType),
         lat: coords?.lat,
         lng: coords?.lng,
         radius: 3500,
@@ -374,6 +395,7 @@
       }
       const results = {};
       const pending = [];
+      const sharedQueries = new Map();
       let cacheHits = 0;
 
       for (const q of queries) {
@@ -402,6 +424,10 @@
           radius || '', includedType || '', (includedTypes || []).join(','), (excludedTypes || []).join(','),
           minRating || '', rankPreference || '', pageSize, regionCode, category || '', maxDistanceM || '', fallbackToNearby ? '1' : '0'
         ].join('|');
+        if(sharedQueries.has(memKey)){
+          sharedQueries.get(memKey).aliases.push(key);
+          continue;
+        }
         if (sessionPlacesDbCache.has(memKey)) {
           results[key] = sessionPlacesDbCache.get(memKey);
           cacheHits++;
@@ -418,7 +444,9 @@
           if (category) payloadObj.category = category;
           if (maxDistanceM) payloadObj.maxDistanceM = maxDistanceM;
           if (fallbackToNearby) payloadObj.fallbackToNearby = true;
-          pending.push({ key, memKey, payloadObj });
+          const item={key,memKey,payloadObj,aliases:[]};
+          sharedQueries.set(memKey,item);
+          pending.push(item);
         }
       }
 
@@ -460,13 +488,14 @@
           if(data.quotaExhausted){
             quotaExhausted=true;
             if(!window.lastWarning83||Date.now()-window.lastWarning83>60000){
-              window.lastWarning83=Date.now();showToast('새 지도 검색이 제한돼 저장된 정보와 AI 추천을 활용해요. 방문 전에 위치와 영업시간을 확인해 주세요.');
+              window.lastWarning83=Date.now();showToast('새 지도 검색이 제한돼 저장된 장소 중에서만 추천해요. 방문 전 영업시간을 확인해 주세요.');
             }
           }
           if (data.upstreamError) upstreamError = data.upstreamError;
           for (const item of slice) {
             const list = Array.isArray(data.results?.[item.key]) ? data.results[item.key] : [];
             results[item.key] = list;
+            for(const alias of item.aliases)results[alias]=list;
             if (list.length) sessionPlacesDbCache.set(item.memKey, list);
           }
         } catch (err) {
@@ -509,7 +538,7 @@
         const lat = typeof q?.lat === 'number' && Number.isFinite(q.lat) ? q.lat : undefined;
         const lng = typeof q?.lng === 'number' && Number.isFinite(q.lng) ? q.lng : undefined;
         if (!key || !location) continue;
-        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${diningStyles.join(',')}|${strictFoodOnly ? '1' : '0'}|${lat !== undefined ? lat.toFixed(2) : ''}|${lng !== undefined ? lng.toFixed(2) : ''}`;
+        const memKey = `${destination}|${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${diningStyles.join(',')}|${strictFoodOnly ? '1' : '0'}|${lat !== undefined ? lat.toFixed(2) : ''}|${lng !== undefined ? lng.toFixed(2) : ''}`;
         if (sessionDomesticDbCache.has(memKey)) {
           results[key] = sessionDomesticDbCache.get(memKey);
           cacheHits++;
@@ -623,7 +652,7 @@
           }
         }
       }
-      if (!db) return null; // DB에 없는 환각 장소 원천 차단!
+      if (!db || (db.catHint && db.catHint !== catKey)) return null;
       const isDomesticDb = db.source === 'kakao' || db.source === 'tourapi';
       // 국내 실재 DB(카카오맵·한국관광공사)는 이미 공식 한글 상호이므로 AI가 임의로 상호/지점명을 바꾸지 못하게 원본 고정
       const koName = isDomesticDb ? db.name : (placeText(pick.name) || db.name);
@@ -664,7 +693,7 @@
       const isCafePlace = x => x.primaryType === 'CE7' || /카페|커피|디저트|베이커리|빵집|로스터|찻집|젤라또|도넛|와플|케이크|cafe|coffee|bakery/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
       const isBarPlace = x => /술집|호프|주점|포차|이자카야|칵테일|와인바|펍|유흥/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
       const filtered = rawPlaces.filter(x => {
-        if (!x || !x.name || !x.mapsUri) return false;
+        if (!x || !x.name || !x.mapsUri || excludedDining(x,p,catKey)) return false;
         if (catKey === 'cafe') return isCafePlace(x) && !(x.source === 'tourapi' && !isCafePlace(x));
         if (catKey === 'food') {
           if (isCafePlace(x)) return false;
@@ -732,10 +761,20 @@
 
     const sessionPlaceDetailCache = new Map();
 
+    const detailRequests = new Map();
+    function detailCacheKey(pid, type) {
+      return JSON.stringify([activeLibrary,accountName(),pid,/^(tour|kakao):/.test(pid)?type||'':'']);
+    }
     async function fetchPlaceDetailOnDemand(placeId, primaryType = '') {
+      const key=detailCacheKey(String(placeId||'').trim(),primaryType);
+      if (!detailRequests.has(key)) {
+        detailRequests.set(key, requestPlaceDetail(placeId,primaryType,key).finally(()=>detailRequests.delete(key)));
+      }
+      return detailRequests.get(key);
+    }
+    async function requestPlaceDetail(placeId, primaryType, cacheKey) {
       const pid = String(placeId || '').trim();
       if (!pid || !isProxyMode()) return { ok: false, message: '중계 서버 연결이 필요합니다.' };
-      const cacheKey = `${pid}|${primaryType || ''}`;
       if (sessionPlaceDetailCache.has(cacheKey)) {
         return { ok: true, cached: true, detail: sessionPlaceDetailCache.get(cacheKey) };
       }
@@ -752,7 +791,13 @@
         if (!res.ok || !data?.ok) {
           return { ok: false, status: res.status, message: data?.error?.message || '상세 정보를 불러오지 못했어요.' };
         }
-        if (data.detail) sessionPlaceDetailCache.set(cacheKey, data.detail);
+        if (!data.detail) return {ok:false,message:'상세 정보가 비어 있어요. 다시 시도해 주세요.'};
+        if (data.cached) delete data.detail.openNow;
+        if (!data.detail.linkOnly) {
+          const snapshot={...data.detail};
+          delete snapshot.openNow;
+          sessionPlaceDetailCache.set(cacheKey,snapshot);
+        }
         return { ok: true, cached: !!data.cached, detail: data.detail };
       } catch (err) {
         return { ok: false, message: String(err?.message || '네트워크 오류가 발생했어요.') };

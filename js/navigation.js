@@ -417,8 +417,8 @@ function formatOnDemandPlaceDetailHtml(detail){
  if(detail.source==='places-detail'){
   const head=[];
   if(typeof detail.rating==='number')head.push(`⭐ ${detail.rating.toFixed(1)}${typeof detail.reviewCount==='number'?` (${detail.reviewCount.toLocaleString('ko-KR')}건)`:''}`);
-  if(detail.openNow===true)head.push('<span class="place-detail-open">영업 중</span>');
-  else if(detail.openNow===false)head.push('<span class="place-detail-closed">영업 종료</span>');
+  if(detail.openNow===true)head.push('<span class="place-detail-open">조회 당시 영업 중</span>');
+  else if(detail.openNow===false)head.push('<span class="place-detail-closed">조회 당시 영업 종료</span>');
   if(head.length)lines.push(`<div class="place-detail-head">${head.join(' · ')}</div>`);
   if(Array.isArray(detail.weekdayHours)&&detail.weekdayHours.length){
    lines.push(`<ul class="place-detail-hours">${detail.weekdayHours.map(h=>`<li>${escapeHtml(h)}</li>`).join('')}</ul>`);
@@ -462,7 +462,7 @@ async function loadPlaceDetailCard(btn){
  btn.disabled=true;
  btn.textContent='조회 중…';
  box.hidden=false;
- box.innerHTML='<div class="place-detail-msg">실시간 영업시간·상세 정보를 확인하고 있어요…</div>';
+ box.innerHTML='<div class="place-detail-msg">영업시간·상세 정보를 확인하고 있어요…</div>';
  const out=await fetchPlaceDetailOnDemand(pid,ptype);
  btn.disabled=false;
  if(!out.ok){
@@ -470,6 +470,7 @@ async function loadPlaceDetailCard(btn){
   btn.textContent='🕒 다시 조회';
   return;
  }
+ if(out.detail?.linkOnly){box.innerHTML=formatOnDemandPlaceDetailHtml(out.detail);btn.textContent='🕒 다시 조회';return;}
  box.dataset.loaded='1';
  box.innerHTML=formatOnDemandPlaceDetailHtml(out.detail);
  btn.textContent='🕒 상세 접기';
@@ -479,7 +480,7 @@ function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
  const hasDetailBtn=canLoadOnDemandDetail(item);
  const detailPid=String(item.groundedMapsPlaceId||'').trim();
  const detailType=String(item.dbPrimaryType||'').trim();
- const cachedDetail=hasDetailBtn&&typeof sessionPlaceDetailCache!=='undefined'?sessionPlaceDetailCache.get(`${detailPid}|${detailType}`):null;
+ const cachedDetail=hasDetailBtn&&typeof sessionPlaceDetailCache!=='undefined'?sessionPlaceDetailCache.get(detailCacheKey(detailPid,detailType)):null;
  return `<div class="place-tone place-card${wished?' place-card-wished':''}" data-place-category="${meta.key}" data-dish="${escapeHtml(foodKind(item))}">
   <div class="place-card-main">
    <div class="place-card-top">

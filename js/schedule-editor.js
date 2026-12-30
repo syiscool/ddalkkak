@@ -948,7 +948,7 @@ const dining=diningInfo({...ev,places});
                 ${!isInlineEditing?transitHtml:''}
                 ${!isInlineEditing?tipsHtml:''}
                 ${isInlineEditing?'':placesHtml}
-                ${isInlineEditing?'':(()=>{const pl=poolLink(ev,dining),mr=canEdit&&(dining.restaurants||dining.cafes)?'<button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">이 시간대만 식당·카페 더 찾기</button>':'',mn=canEdit?'<button type="button" class="manual-place-button" onclick="addManualPlace(\'day\','+currentDayIndex+','+evIdx+')" aria-label="'+escapeHtml((ev.title||'일정')+'에 장소 직접 추가')+'">장소 직접 추가</button>':'';return (pl||mr||mn)?'<div class="event-bottom-actions">'+pl+mr+mn+'</div>':''})()}
+                ${isInlineEditing?'':(()=>{const pl=poolLink(ev,dining),mr=canEdit&&dining.cafe?'<button type="button" class="event-more-button" onclick="addDiningToTrip('+currentDayIndex+','+evIdx+')">'+(dining.meal?'식당·카페 더 찾기':'카페 더 찾기')+'</button>':'',mn=canEdit?'<button type="button" class="manual-place-button" onclick="addManualPlace(\'day\','+currentDayIndex+','+evIdx+')" aria-label="'+escapeHtml((ev.title||'일정')+'에 장소 직접 추가')+'">장소 직접 추가</button>':'';return (pl||mr||mn)?'<div class="event-bottom-actions">'+pl+mr+mn+'</div>':''})()}
               </div>
             </div>
           </article>${betweenInsertHtml}`;

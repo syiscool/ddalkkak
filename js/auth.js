@@ -626,7 +626,7 @@
       }
       if ((proxyStatus.placesExhausted || proxyStatus.paidExhausted) && (actionType === 'guide' || actionType === 'place')) {
         proxyStatus.fallbackToFree = true;
-        showToast('저장된 장소와 AI 추천을 활용해요. 방문 전 위치와 영업시간을 확인해 주세요.');
+        showToast(tripMode==='domestic'?'저장된 장소와 AI 추천을 활용해요.':'해외 장소는 확인된 후보만 표시하므로 추천 수가 적을 수 있어요.');
       }
       return true;
     }
