@@ -1401,6 +1401,25 @@ body .today78{width:100%;border-radius:10px;min-height:44px;font-weight:700}
 .more80{position:relative}
 .more80>div{position:absolute;bottom:100%;background:white;box-shadow:0 4px 20px #27133d26;padding:8px;border-radius:12px;width:130px;display:grid;gap:4px;z-index:8}
 .is-editing .inline-edit-footer{padding-top:12px}
+</style><style>
+#clock-wheel-sheet,#clock-wheel-sheet *{box-sizing:border-box}
+.anchor-dt-row .pick81{grid-column:1/-1}
+#clock-wheel-sheet [hidden],.anchor-dt-row [hidden]{display:none!important}
+#clock-wheel-sheet{margin:0;padding:0;border:none;width:100%;height:100%;max-width:none;max-height:none;color:#27213a;background:transparent;overflow:auto}
+#clock-wheel-sheet::backdrop{background:#1e16386b}
+#clock-wheel-sheet .clock-sheet{max-height:100%;overflow:auto;--step:clamp(32px,10dvh,54px)}
+#clock-wheel-sheet .clock-drums,#clock-wheel-sheet .clock-drum{height:calc(5 * var(--step))}
+#clock-wheel-sheet .clock-drum{padding:calc(2 * var(--step)) 0;overscroll-behavior:contain}
+#clock-wheel-sheet .clock-drum-item{height:var(--step);cursor:pointer}
+#clock-wheel-sheet .clock-drum-highlight{height:var(--step);top:calc(2 * var(--step));background:#ede6ff}
+#clock-wheel-sheet .clock-confirm-btn{background:#603c94;color:white}
+#clock-wheel-sheet .clock-actions{display:flex;gap:10px;align-items:center}
+.clock-actions button:first-child{white-space:nowrap;color:#66587c;padding:10px}
+body button.pick81{min-height:44px;background:#f3effe;border:1px solid #e0d6f6;border-radius:12px;color:#56368b;font-size:14px;font-weight:700;padding:7px 10px;white-space:nowrap}
+body .fe-dt-row{grid-template-columns:minmax(0,1fr) auto}
+body .fe-dt-row select:first-child{grid-column:auto}
+body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:390px){body .fe-dt-row,body .te-place-time-row{grid-template-columns:1fr}body .te-place-time-row button{width:100%}}
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -2288,7 +2307,7 @@ body .today78{width:100%;border-radius:10px;min-height:44px;font-weight:700}
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v80</div>
+    <div class="mt-2" aria-label="앱 버전">v81</div>
   </footer>
 
   <script>
@@ -3255,6 +3274,7 @@ body .today78{width:100%;border-radius:10px;min-height:44px;font-weight:700}
     }
 
     function timeSlotMatchesEvent(anchorSlot, evTime, evTitle, evBadge) {
+      if(/^\d\d:\d\d$/.test(anchorSlot))return parseMinutesSafe(anchorSlot)===parseMinutesSafe(parseEventTimePair(evTime).start);
       if (!anchorSlot || anchorSlot === '시간 무관' || anchorSlot === '종일') return true;
       const label = [evTitle, evBadge].join(' ');
       if (anchorSlot === '아침' && /아침|조식|브런치/.test(label)) return true;
@@ -5828,10 +5848,6 @@ function openDomesticTicketEditor(kind,dir){
  fromEl.value=teState.from;
  toEl.value=teState.to;
  codeEl.value=teState.trainName;
- document.getElementById('te-dep-h').value=teState.depH;
- document.getElementById('te-dep-m').value=teState.depM;
- document.getElementById('te-arr-h').value=teState.arrH;
- document.getElementById('te-arr-m').value=teState.arrM;
  document.getElementById('te-nextday-confirm').checked=teState.confirmNextDay;
  syncTrainEditorLiveUI();
  if(!dlg.open)dlg.showModal();
@@ -5867,73 +5883,14 @@ function parseTrainNumTime(hStr,mStr){
  if(hn<0||hn>23||mn<0||mn>59)return {state:'invalid',value:''};
  return {state:'valid',value:`${String(hn).padStart(2,'0')}:${String(mn).padStart(2,'0')}`};
 }
-function onTeTimeInput(slot,part,el){
- let raw=el.value.replace(/[^\d:]/g,'');
- if(part==='h'&&(raw.includes(':')||raw.replace(/\D/g,'').length>=3)){
-  const digits=raw.replace(/\D/g,'').slice(0,4);
-  if(digits.length>=3){
-   const hh=digits.slice(0,2),mm=digits.slice(2,4);
-   const mEl=document.getElementById(`te-${slot}-m`);
-   el.value=hh;
-   if(mEl)mEl.value=mm;
-   teState[slot+'H']=hh;
-   teState[slot+'M']=mm;
-   teState.confirmNextDay=false;
-   document.getElementById('te-nextday-confirm').checked=false;
-   teState.error='';
-   syncTrainEditorLiveUI();
-   if(mm.length<2)mEl?.focus();
-   return;
-  }
- }
- const digits=raw.replace(/\D/g,'').slice(0,2);
- if(el.value!==digits)el.value=digits;
- teState[slot+(part==='h'?'H':'M')]=digits;
- teState.confirmNextDay=false;
- document.getElementById('te-nextday-confirm').checked=false;
- teState.error='';
- syncTrainEditorLiveUI();
- if(part==='h'&&digits.length===2&&Number(digits)<=23){
-  const mEl=document.getElementById(`te-${slot}-m`);
-  mEl?.focus();
-  mEl?.select?.();
- }
-}
-function onTeTimePaste(slot,e){
- const raw=(e.clipboardData||window.clipboardData)?.getData('text')||'';
- const m=raw.trim().match(/^(\d{1,2})\s*[:시]?\s*(\d{2})$/);
- if(!m)return;
- e.preventDefault();
- const hh=m[1].padStart(2,'0'),mm=m[2];
- const hEl=document.getElementById(`te-${slot}-h`),mEl=document.getElementById(`te-${slot}-m`);
- if(hEl)hEl.value=hh;if(mEl)mEl.value=mm;
- teState[slot+'H']=hh;teState[slot+'M']=mm;
- teState.confirmNextDay=false;document.getElementById('te-nextday-confirm').checked=false;
- teState.error='';syncTrainEditorLiveUI();
-}
-function onTeTimeKeydown(slot,part,e){
- if(part==='m'&&e.key==='Backspace'&&!e.target.value){
-  const hEl=document.getElementById(`te-${slot}-h`);
-  hEl?.focus();
- }
-}
-function onTeTimeBlur(slot,part,el){
- const v=el.value.replace(/\D/g,'').slice(0,2);
- if(v.length===1){
-  const padded='0'+v;
-  el.value=padded;
-  teState[slot+(part==='h'?'H':'M')]=padded;
- }
- syncTrainEditorLiveUI();
-}
 function clearTeArrivalTime(){
  teState.arrH='';teState.arrM='';teState.confirmNextDay=false;teState.error='';
- document.getElementById('te-arr-h').value='';
- document.getElementById('te-arr-m').value='';
  document.getElementById('te-nextday-confirm').checked=false;
  syncTrainEditorLiveUI();
 }
 function syncTrainEditorLiveUI(){
+ document.getElementById('te-arr-time-box').textContent=clockText81(teState.arrH+':'+teState.arrM);
+ document.getElementById('te-dep-time-box').textContent=clockText81(teState.depH+':'+teState.depM);
  const meta=DOM_TICKET_TYPES[teState.kind]||DOM_TICKET_TYPES.train;
  const dep=parseTrainNumTime(teState.depH,teState.depM);
  const arr=parseTrainNumTime(teState.arrH,teState.arrM);
@@ -6024,10 +5981,6 @@ function resetTrainEditorDraft(){
  document.getElementById('te-from').value=teState.from;
  document.getElementById('te-to').value=teState.to;
  document.getElementById('te-train-name').value='';
- document.getElementById('te-dep-h').value='';
- document.getElementById('te-dep-m').value='';
- document.getElementById('te-arr-h').value='';
- document.getElementById('te-arr-m').value='';
  document.getElementById('te-nextday-confirm').checked=false;
  populateTrainEditorDateSelect();
  syncTrainEditorLiveUI();
@@ -6041,11 +5994,11 @@ function applyTrainEditor(){
   syncTrainEditorLiveUI();return;
  }
  if(dep.state!=='valid'){
-  teState.error=dep.state==='invalid'?'출발 시각을 24시간제(00~23시, 00~59분)로 올바르게 입력해 주세요.':'출발 시각(시·분)을 입력해 주세요.';
+  teState.error='출발 시간을 선택해 주세요.';
   syncTrainEditorLiveUI();return;
  }
  if(arr.state==='partial'||arr.state==='invalid'){
-  teState.error=arr.state==='invalid'?'도착 시각을 24시간제(00~23시, 00~59분)로 올바르게 입력해 주세요.':'도착 시각은 시·분을 모두 입력하거나, 둘 다 비워 주세요.';
+  teState.error='도착 시간을 다시 선택하거나 비워 주세요.';
   syncTrainEditorLiveUI();return;
  }
  if(arr.state==='valid'&&arr.value===dep.value){
@@ -6327,27 +6280,6 @@ function domesticTicketInvalid(p){
       return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0]));
     }
 
-    function buildHourOptionsHtml(selected = '') {
-      let html = '<option value="">시</option>';
-      for (let h = 0; h < 24; h++) {
-        const v = String(h).padStart(2, '0');
-        html += `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}시</option>`;
-      }
-      return html;
-    }
-
-    function buildFiveMinOptionsHtml(selected = '') {
-      const mins = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
-      let html = '<option value="">분</option>';
-      if (selected && !mins.includes(selected) && /^\d{2}$/.test(selected) && Number(selected) < 60) {
-        html += `<option value="${selected}" selected>${selected}분 (기존)</option>`;
-      }
-      mins.forEach(v => {
-        html += `<option value="${v}" ${v === selected ? 'selected' : ''}>${v}분</option>`;
-      });
-      return html;
-    }
-
     function openFlightEditor(dir) {
       const dlg = document.getElementById('flight-editor-dialog');
       if (!dlg) return;
@@ -6471,8 +6403,7 @@ function domesticTicketInvalid(p){
                 <input type="text" class="fe-place" maxlength="80" value="${escapeHtml(leg.from)}" placeholder="${isFirst ? '예: 인천국제공항 / 김포공항' : '예: 아부다비국제공항'}" oninput="onFePlaceInput(${idx}, 'from', this.value)" />
                 <div class="fe-dt-row">
                   <select aria-label="출발 날짜" onchange="onFeDateChange(${idx}, 0, this.value)">${dateOptsHtml(leg.dates[0])}</select>
-                  <select aria-label="출발 시" onchange="onFeTimeChange(${idx}, 0, 'h', this.value)">${buildHourOptionsHtml(h0)}</select>
-                  <select aria-label="출발 분" onchange="onFeTimeChange(${idx}, 0, 'm', this.value)">${buildFiveMinOptionsHtml(m0)}</select>
+                  <button type="button" class="pick81" onclick="flightClock81(${idx},0)">${clockText81(leg.times[0])}</button>
                 </div>
               </div>
 
@@ -6490,8 +6421,7 @@ function domesticTicketInvalid(p){
               <input type="text" class="fe-place" maxlength="80" value="${escapeHtml(leg.to)}" placeholder="${isLast ? '예: 취리히공항 / 제주공항' : '예: 아부다비국제공항'}" oninput="onFePlaceInput(${idx}, 'to', this.value)" />
               <div class="fe-dt-row">
                 <select aria-label="도착 날짜" onchange="onFeDateChange(${idx}, 1, this.value)">${dateOptsHtml(leg.dates[1])}</select>
-                <select aria-label="도착 시" onchange="onFeTimeChange(${idx}, 1, 'h', this.value)">${buildHourOptionsHtml(h1)}</select>
-                <select aria-label="도착 분" onchange="onFeTimeChange(${idx}, 1, 'm', this.value)">${buildFiveMinOptionsHtml(m1)}</select>
+                <button type="button" class="pick81" onclick="flightClock81(${idx},1)">${clockText81(leg.times[1])}</button>
               </div>
             </div>
           </div>
@@ -6524,16 +6454,6 @@ function domesticTicketInvalid(p){
       if (slot === 0 && (!leg.dates[1] || leg.dates[1] === prevDep)) {
         leg.dates[1] = val;
       }
-      feState.error = '';
-      renderFlightEditorModal();
-    }
-
-    function onFeTimeChange(idx, slot, part, val) {
-      const leg = feState.legs[idx];
-      const [curH = '', curM = ''] = (leg.times[slot] || '').split(':');
-      const nh = part === 'h' ? val : curH;
-      const nm = part === 'm' ? val : (curM || (val ? '00' : ''));
-      leg.times[slot] = (nh || nm) ? `${nh}:${nm}` : '';
       feState.error = '';
       renderFlightEditorModal();
     }
@@ -6754,7 +6674,9 @@ function domesticTicketInvalid(p){
           </select>
           <select aria-label="희망 시간대" class="anchor-time rounded-xl bg-ivory border border-gray-200 px-2.5 py-1.5 text-xs font-bold text-navy focus:outline-none focus:border-terracotta">
             ${timeOpts}
-          </select>
+          ${/^([01]\d|2[0-3]):[0-5]\d$/.test(slot)?`<option class="exact81" value="${slot}" selected>지정 시각</option>`:''}
+          <option value="pick81">시간 직접 지정</option>
+          </select><button type="button" hidden class="pick81" aria-label="활동 시작 시간 변경"></button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <input type="text" value="${isAiRec ? '' : escapeHtml(place)}" ${isAiRec ? 'disabled' : ''} placeholder="${isAiRec ? '✨ AI가 동선·테마에 맞춰 자동 추천합니다' : '장소명 (예: 인터라켄 / 경포해변)'}" class="anchor-place rounded-xl border px-3 py-2 text-xs focus:outline-none focus:border-terracotta ${
@@ -6766,6 +6688,7 @@ function domesticTicketInvalid(p){
         </div>
       `;
       list.appendChild(div);
+      anchorClock81(div.querySelector('.anchor-time'));
       if (scrollToBottom) scrollAnchorIntoView(div, list);
     }
 
@@ -8949,7 +8872,7 @@ ${isDom?'- 국내 열차·버스 입력 정보: '+(domesticTicketPrompt(p)||'미
 - 현지 이동수단: ${p.transports.length ? p.transports.join(', ') : '대중교통/도보'}
 - 렌터카 정보: ${p.transports.includes('렌터카') ? `인수 ${(p.rentalPickup||p.startDate+' 시간 미정').replace('T',' ')}${p.rentalPickupPlace?' @ '+p.rentalPickupPlace:''}, 반납 ${(p.rentalReturn||p.endDate+' 시간 미정').replace('T',' ')}${p.rentalReturnPlace?' @ '+p.rentalReturnPlace:''}${p.rentalNote?' ('+p.rentalNote+')':''}` : '해당 없음'}
 - 숙소 목록: ${p.hotels.length ? p.hotels.map(h => h.areaOnly ? `희망 지역(미예약): ${h.name} (${h.checkIn}~${h.checkOut})` : `${h.name} (${h.checkIn}~${h.checkOut}, 조식:${h.breakfast ? '포함' : '미포함'}, 석식:${h.dinner ? '포함' : '미포함'})`).join(' / ') : '미지정'}
-- 여행 장소·활동 (표시 시간대는 희망 범위이며 통상 영업·여행 가능 시간 우선): ${p.autoAiAll ? `전체 AI 자동 추천 (여행 텐션: ${p.pace})` : (p.anchors.length ? p.anchors.map(a => `${a.date} ${anchorTimeDescription(a.timeSlot)}: 장소=${a.place || '미지정'}, 활동=${a.activity || '자유 관람'}`).join(' / ') : '여행지 핵심 코스 자동 구성')}
+- 여행 장소·활동 (HH:MM으로 지정한 활동은 해당 날짜 현지 시각에 정확히 시작하도록 편성. 나머지 표시 시간대는 희망 범위이며 통상 영업·여행 가능 시간 우선): ${p.autoAiAll ? `전체 AI 자동 추천 (여행 텐션: ${p.pace})` : (p.anchors.length ? p.anchors.map(a => `${a.date} ${anchorTimeDescription(a.timeSlot)}: 장소=${a.place || '미지정'}, 활동=${a.activity || '자유 관람'}`).join(' / ') : '여행지 핵심 코스 자동 구성')}
 - 식사·간식 리듬: ${p.rhythm}
 - 선호 음식: ${p.foodLike || '현지 대표 맛집'}
 - 제외/주의 음식: ${p.foodAvoid || '없음'}
@@ -11041,16 +10964,52 @@ async function deleteTimelineEventInline(dayIndex,eventIndex){
   finally{tripEditBusy=false;}
 }
 
+function clockText81(v){
+ if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(v))return '시간 선택';
+ const h=+v.slice(0,2);
+ return (h<12?'오전 ':'오후 ')+String(h%12||12).padStart(2,'0')+v.slice(2);
+}
+function ticketClock81(slot,label){
+ const rail=slot==='dep'||slot==='arr',state=rail?teState:reState;
+ const h=slot+'H',m=slot+'M';
+ openClockWheelSheet(state[h]+':'+state[m],label,v=>{
+  [state[h],state[m]]=v?v.split(':'):['',''];
+  state.error='';
+  if(rail){
+   state.confirmNextDay=false;
+   document.getElementById('te-nextday-confirm').checked=false;
+   syncTrainEditorLiveUI();
+  }else syncRentalEditorLiveUI();
+ },true);
+}
+function flightClock81(i,j){
+ const leg=feState.legs[i];
+ openClockWheelSheet(leg.times[j],(j?'도착':'출발')+' 시간 · 현지 시각',v=>{
+  leg.times[j]=v;feState.error='';renderFlightEditorModal();
+ },true);
+}
+function anchorClock81(sel){
+ const btn=sel.nextElementSibling;
+ const update=()=>{btn.hidden=!sel.selectedOptions[0]?.classList.contains('exact81');btn.textContent=clockText81(sel.value);sel.dataset.last=sel.value};
+ const pick=()=>openClockWheelSheet(sel.value,'활동 시작 시간',v=>{
+  sel.querySelector('.exact81')?.remove();
+  const o=new Option('지정 시각',v,false,true);o.className='exact81';sel.add(o);sel.value=v;update();
+ });
+ sel.onchange=()=>{if(sel.value==='pick81'){sel.value=sel.dataset.last;pick()}else update()};
+ btn.onclick=pick;update();
+}
 function ensureClockSheetDom(){
   let backdrop=document.getElementById('clock-wheel-sheet');
   if(backdrop)return backdrop;
-  backdrop=document.createElement('div');
+  backdrop=document.createElement('dialog');
+  backdrop.setAttribute('aria-labelledby','clock-sheet-title');
+  backdrop.oncancel=e=>{e.preventDefault();closeClockWheelSheet()};
   backdrop.id='clock-wheel-sheet';
   backdrop.className='clock-sheet-backdrop';
   backdrop.hidden=true;
   backdrop.addEventListener('click',e=>{if(e.target===backdrop)closeClockWheelSheet();});
   backdrop.innerHTML=`
-    <div class="clock-sheet" role="dialog" aria-modal="true" aria-label="시간 선택">
+    <div class="clock-sheet">
       <div class="clock-handle"></div>
       <div class="flex items-center justify-between">
         <h3 id="clock-sheet-title" class="text-lg font-extrabold text-navy">시간</h3>
@@ -11062,14 +11021,17 @@ function ensureClockSheetDom(){
         <div id="clock-drum-hour" class="clock-drum" role="listbox" aria-label="시"></div>
         <div id="clock-drum-minute" class="clock-drum" role="listbox" aria-label="분"></div>
       </div>
-      <button type="button" class="clock-confirm-btn" onclick="confirmClockWheelSheet()">선택하기</button>
+      <div class="clock-actions"><button type="button" id="clear81" onclick="const cb=clockPickerState.onConfirm;closeClockWheelSheet();cb('')">시간 비우기</button><button type="button" class="clock-confirm-btn" onclick="confirmClockWheelSheet()">선택하기</button></div>
     </div>`;
   document.body.appendChild(backdrop);
   return backdrop;
 }
 
-function openClockWheelSheet(hhmm,label,onConfirm){
+function openClockWheelSheet(hhmm,label,onConfirm,clearable=false){
   const backdrop=ensureClockSheetDom();
+  document.getElementById('clear81').hidden=!clearable;
+  backdrop.hidden=false;
+  if(!backdrop.open)backdrop.showModal();
   const m=String(hhmm||'09:00').match(/^(\d{1,2}):(\d{2})$/);
   let h24=m?Number(m[1]):9;
   if(h24===24)h24=0;
@@ -11089,10 +11051,16 @@ function openClockWheelSheet(hhmm,label,onConfirm){
     el._items=items;
     el.innerHTML=items.map((v,idx)=>`<div class="clock-drum-item${idx===selectedIdx?' is-selected':''}" data-idx="${idx}" onclick="selectClockDrumItem('${kind}',${idx})">${formatter(v)}</div>`).join('');
     el.onscroll=()=>{
-      const idx=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/56)));
+      const idx=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/el.firstElementChild.getBoundingClientRect().height)));
       updateClockDrumVisual(el,idx,kind,items);
     };
-    requestAnimationFrame(()=>{el.scrollTop=selectedIdx*56;});
+    el.scrollTop=selectedIdx*el.firstElementChild.getBoundingClientRect().height;
+    el.tabIndex=0;
+    el.onkeydown=e=>{
+      if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+      e.preventDefault();
+      selectClockDrumItem(kind,Math.max(0,Math.min(items.length-1,items.indexOf(clockPickerState[kind])+(e.key==='ArrowDown'?1:-1))));
+    };
   };
 
   fillDrum('clock-drum-period',periods,period==='오후'?1:0,v=>v,'period');
@@ -11115,16 +11083,21 @@ function selectClockDrumItem(kind,idx){
   if(Array.isArray(el._items)&&idx>=0&&idx<el._items.length){
     updateClockDrumVisual(el,idx,kind,el._items);
   }
-  el.scrollTo({top:idx*56,behavior:'smooth'});
+  el.scrollTop=idx*el.firstElementChild.getBoundingClientRect().height;
 }
 
 function closeClockWheelSheet(){
   const backdrop=document.getElementById('clock-wheel-sheet');
-  if(backdrop)backdrop.hidden=true;
+  if(backdrop){backdrop.close();backdrop.hidden=true;}
   clockPickerState.open=false;
 }
 
 function confirmClockWheelSheet(){
+  for(const kind of ['period','hour','minute']){
+    const el=document.getElementById('clock-drum-'+kind);
+    const idx=Math.round(el.scrollTop/el.firstElementChild.getBoundingClientRect().height);
+    if(el._items[idx]!==undefined)clockPickerState[kind]=el._items[idx];
+  }
   let h24=clockPickerState.hour%12;
   if(clockPickerState.period==='오후')h24+=12;
   const result=`${String(h24).padStart(2,'0')}:${String(clockPickerState.minute).padStart(2,'0')}`;
@@ -15279,13 +15252,7 @@ if(!trialSession)await restoreTrial();
             <select id="te-dep-date" class="te-date-select" aria-label="출발 날짜" onchange="teState.departureDate=this.value;teState.error='';syncTrainEditorLiveUI()"></select>
             <div class="te-place-time-row">
               <input id="te-from" type="text" list="ktx-srt-stations" maxlength="60" class="fe-place" placeholder="예: 서울역 / 수서역" oninput="teState.from=this.value;teState.error='';syncTrainEditorLiveUI()" />
-              <div id="te-dep-time-box" class="te-time-box">
-                <input id="te-dep-h" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="te-num" placeholder="08" aria-label="출발 시" oninput="onTeTimeInput('dep','h',this)" onpaste="onTeTimePaste('dep',event)" onblur="onTeTimeBlur('dep','h',this)" />
-                <span class="te-unit">시</span>
-                <span class="te-colon">:</span>
-                <input id="te-dep-m" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="te-num" placeholder="27" aria-label="출발 분" oninput="onTeTimeInput('dep','m',this)" onkeydown="onTeTimeKeydown('dep','m',event)" onblur="onTeTimeBlur('dep','m',this)" />
-                <span class="te-unit">분</span>
-              </div>
+              <button type="button" class="pick81" id="te-dep-time-box" aria-label="출발 시간" onclick="ticketClock81('dep','출발 시간')"></button>
             </div>
           </div>
 
@@ -15303,13 +15270,7 @@ if(!trialSession)await restoreTrial();
           </div>
           <div class="te-place-time-row">
             <input id="te-to" type="text" list="ktx-srt-stations" maxlength="60" class="fe-place" placeholder="예: 강릉역 / 부산역" oninput="teState.to=this.value;teState.error='';syncTrainEditorLiveUI()" />
-            <div id="te-arr-time-box" class="te-time-box">
-              <input id="te-arr-h" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="te-num" placeholder="--" aria-label="도착 시 (선택)" oninput="onTeTimeInput('arr','h',this)" onpaste="onTeTimePaste('arr',event)" onblur="onTeTimeBlur('arr','h',this)" />
-              <span class="te-unit">시</span>
-              <span class="te-colon">:</span>
-              <input id="te-arr-m" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" class="te-num" placeholder="--" aria-label="도착 분 (선택)" oninput="onTeTimeInput('arr','m',this)" onkeydown="onTeTimeKeydown('arr','m',event)" onblur="onTeTimeBlur('arr','m',this)" />
-              <span class="te-unit">분</span>
-            </div>
+            <button type="button" class="pick81" id="te-arr-time-box" aria-label="도착 시간" onclick="ticketClock81('arr','도착 시간')"></button>
           </div>
         </div>
       </div>
@@ -15370,8 +15331,7 @@ if(!trialSession)await restoreTrial();
             </div>
             <div class="fe-dt-row">
               <select id="re-pickup-date" aria-label="인수 날짜" onchange="onReDateChange('pickup', this.value)"></select>
-              <select id="re-pickup-h" aria-label="인수 시" onchange="onReTimeChange('pickup', 'h', this.value)"></select>
-              <select id="re-pickup-m" aria-label="인수 분" onchange="onReTimeChange('pickup', 'm', this.value)"></select>
+              <button type="button" class="pick81" id="re-pickup-clock" onclick="ticketClock81('pickup','인수 시간')"></button>
             </div>
             <input id="re-pickup-place" type="text" maxlength="100" class="fe-place" placeholder="인수 장소 (선택 · 예: 제주공항 / 하카타역 지점)" oninput="onRePlaceInput('pickup', this.value)" />
           </div>
@@ -15388,8 +15348,7 @@ if(!trialSession)await restoreTrial();
           </div>
           <div class="fe-dt-row">
             <select id="re-return-date" aria-label="반납 날짜" onchange="onReDateChange('return', this.value)"></select>
-            <select id="re-return-h" aria-label="반납 시" onchange="onReTimeChange('return', 'h', this.value)"></select>
-            <select id="re-return-m" aria-label="반납 분" onchange="onReTimeChange('return', 'm', this.value)"></select>
+            <button type="button" class="pick81" id="re-return-clock" onclick="ticketClock81('return','반납 시간')"></button>
           </div>
           <input id="re-return-place" type="text" maxlength="100" class="fe-place" placeholder="반납 장소 (선택 · 예: 제주공항 / 텐진 다이묘 지점)" oninput="onRePlaceInput('return', this.value)" />
         </div>
@@ -15556,7 +15515,7 @@ bindSafeBackdropClose(document.getElementById('flight-editor-dialog'), closeFlig
 bindSafeBackdropClose(document.getElementById('train-editor-dialog'), closeTrainEditor);
 
 // =========================================================================
-// 렌터카 타임라인 카드 & 모달 (날짜·시각 5분 단위 먼저, 인수·반납 장소 아래)
+// 렌터카 타임라인 카드 & 모달 (날짜·시각 1분 단위 먼저, 인수·반납 장소 아래)
 // =========================================================================
 let reState={pickupDate:'',pickupH:'',pickupM:'',pickupPlace:'',returnDate:'',returnH:'',returnM:'',returnPlace:'',extraDates:[],error:''};
 
@@ -15671,10 +15630,6 @@ function populateRentalEditorControls(){
  };
  document.getElementById('re-pickup-date').innerHTML=dateOpts(reState.pickupDate);
  document.getElementById('re-return-date').innerHTML=dateOpts(reState.returnDate);
- document.getElementById('re-pickup-h').innerHTML=buildHourOptionsHtml(reState.pickupH);
- document.getElementById('re-pickup-m').innerHTML=buildFiveMinOptionsHtml(reState.pickupM);
- document.getElementById('re-return-h').innerHTML=buildHourOptionsHtml(reState.returnH);
- document.getElementById('re-return-m').innerHTML=buildFiveMinOptionsHtml(reState.returnM);
  document.getElementById('re-pickup-place').value=reState.pickupPlace;
  document.getElementById('re-return-place').value=reState.returnPlace;
 }
@@ -15686,21 +15641,6 @@ function onReDateChange(slot,val){
   const tripEnd=document.getElementById('wiz-end-date')?.value||'';
   reState.returnDate=(tripEnd&&tripEnd>=val)?tripEnd:val;
   document.getElementById('re-return-date').value=reState.returnDate;
- }
- reState.error='';
- syncRentalEditorLiveUI();
-}
-
-function onReTimeChange(slot,part,val){
- const hKey=slot+'H',mKey=slot+'M';
- if(part==='h'){
-  reState[hKey]=val;
-  if(val&&!reState[mKey]){
-   reState[mKey]='00';
-   document.getElementById(`re-${slot}-m`).value='00';
-  }
- }else{
-  reState[mKey]=val;
  }
  reState.error='';
  syncRentalEditorLiveUI();
@@ -15720,6 +15660,8 @@ function copyRentalPickupPlace(){
 }
 
 function syncRentalEditorLiveUI(){
+ document.getElementById('re-return-clock').textContent=clockText81(reState.returnH+':'+reState.returnM);
+ document.getElementById('re-pickup-clock').textContent=clockText81(reState.pickupH+':'+reState.pickupM);
  const pTime=(reState.pickupH&&reState.pickupM)?`${reState.pickupH}:${reState.pickupM}`:'';
  const rTime=(reState.returnH&&reState.returnM)?`${reState.returnH}:${reState.returnM}`:'';
  const pStr=[formatShortKorDate(reState.pickupDate)||'인수일',pTime||'--:--'].join(' ');
