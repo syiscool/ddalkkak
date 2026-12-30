@@ -99,7 +99,22 @@
     function checkLibrarySession(){
       let raw;
       try{raw=JSON.parse(localStorage.getItem(PROXY_AUTH_STORAGE_KEY)||'null')}catch{return}
-      if((raw?.email||'').toLowerCase()!==activeLibrary||raw&&raw.exp*1000<=Date.now()+30000)reloadLibrary();
+      const nextEmail=(raw?.email||'').toLowerCase();
+      const expired=!!(raw&&raw.exp*1000<=Date.now()+30000);
+      if(nextEmail&&nextEmail!==activeLibrary){reloadLibrary();return;}
+      if(nextEmail!==activeLibrary||expired){
+        if(expired)clearStoredGoogleAuth();
+        else if(typeof hasUnsavedEditorState==='function'&&hasUnsavedEditorState()){
+          if(!sessionExpiredDeferred){
+            sessionExpiredDeferred=true;
+            showToast('다른 탭에서 로그아웃되어 이 기기에 임시 저장 중이에요. 편집을 마친 뒤 다시 로그인해 주세요.',true);
+          }
+          inMemoryGoogleAuth=null;
+          if(typeof paintProxyUi==='function')paintProxyUi();
+        }else{
+          reloadLibrary();
+        }
+      }
     }
     window.addEventListener('storage',e=>{if(e.key===PROXY_AUTH_STORAGE_KEY||e.key===null)checkLibrarySession()});
     window.addEventListener('pageshow',e=>{if(e.persisted)checkLibrarySession()});
@@ -317,8 +332,8 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
       if(d.getUTCFullYear()!==y||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;
       return {ms:d.getTime(),label:String(month).padStart(2,'0')+'.'+String(day).padStart(2,'0'),weekday:new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(d)};
     }
-const COVER_ENDPOINT=getProxyWorkerUrl()+'/api/cover';
 const coverJobs=new Map();
+function getCoverEndpoint(){return getProxyWorkerUrl()+'/api/cover';}
 function coverQuery(t){
  const city=String(t.data?.planInput?.destination||'').split(/[,·&/\n]/)[0].trim();
  const names={'강릉':'Gangneung Korea beach','제주':'Jeju island Korea','서울':'Seoul Korea','부산':'Busan Korea','경주':'Gyeongju Korea','여수':'Yeosu Korea','후쿠오카':'Fukuoka Japan','유후인':'Yufuin Japan','도쿄':'Tokyo Japan','오사카':'Osaka Japan','교토':'Kyoto Japan','다낭':'Da Nang Vietnam','나트랑':'Nha Trang Vietnam','방콕':'Bangkok Thailand','파리':'Paris France','런던':'London England','뉴욕':'New York city','대만':'Taiwan','홍콩':'Hong Kong'};
@@ -329,8 +344,11 @@ async function loadCover(el){
  const q=el.dataset.city;
  if(!q)return;
  try{
- if(!coverJobs.has(q))coverJobs.set(q,fetch(COVER_ENDPOINT+'?q='+encodeURIComponent(q),{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null));
- const p=await coverJobs.get(q);
+ const endpoint=getCoverEndpoint();
+ if(!endpoint||endpoint==='/api/cover')return;
+ const jobKey=endpoint+'|'+q;
+ if(!coverJobs.has(jobKey))coverJobs.set(jobKey,fetch(endpoint+'?q='+encodeURIComponent(q),{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null));
+ const p=await coverJobs.get(jobKey);
  if(!p||!el.isConnected||new URL(p.src).origin!=='https://images.unsplash.com'||new URL(p.profile).origin!=='https://unsplash.com')return;
  const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
  img.onload=()=>{el.prepend(img);el.querySelector('small').hidden=false};
@@ -356,14 +374,38 @@ function goCoverToday(id){
  if(c.today){selectTimelineDay(c.idx);requestAnimationFrame(()=>scrollGuidePanelStart(true))}
 }
 document.addEventListener('click',e=>document.querySelectorAll('.coverMenu[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('button'))d.open=false}),true);
-let coverMinute=0;
-function refreshCovers(){
- if(document.hidden||document.getElementById('home-view').classList.contains('hidden')||document.querySelector('.coverMenu[open]'))return;
- const minute=Math.floor(Date.now()/60000);
- if(minute!==coverMinute&&document.querySelector(".book78"))renderSavedTripsHome();
+let coverMinute=0,coverDayKey='';
+function localCoverDayKey(now=new Date()){
+ return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+}
+function refreshCovers(now=new Date()){
+ if(document.hidden||document.getElementById('home-view').classList.contains('hidden'))return;
+ const cards=document.querySelectorAll('#saved-trips-grid .book78');
+ if(!cards.length)return;
+ const dayKey=localCoverDayKey(now),minute=Math.floor(now.getTime()/60000);
+ if(coverDayKey&&dayKey!==coverDayKey){
+  if(!document.querySelector('.coverMenu[open]'))renderSavedTripsHome();
+  return;
+ }
+ if(minute===coverMinute)return;
+ coverMinute=minute;
+ const tripMap=new Map(getSavedTrips().map(t=>[t.id,t]));
+ for(const card of cards){
+  const t=tripMap.get(card.dataset.tripId);
+  if(!t)continue;
+  const c=coverState(t,now);
+  if(!c.active)continue;
+  const badge=card.querySelector('.cover78 b');
+  if(badge&&c.label&&badge.textContent!==c.label)badge.textContent=c.label;
+  const nextEl=card.querySelector('.today-next-line');
+  if(nextEl){
+   if(c.next){nextEl.textContent='◷ 다음 일정　'+c.next;nextEl.hidden=false;}
+   else{nextEl.textContent='';nextEl.hidden=true;}
+  }
+ }
 }
 setInterval(refreshCovers,15000);
-document.addEventListener('visibilitychange',refreshCovers);
+document.addEventListener('visibilitychange',()=>refreshCovers());
     function renderSavedTripsHome() {
       const grid=document.getElementById('saved-trips-grid'),trips=getSavedTrips();
       const oldBtn=document.getElementById('old-trips');
@@ -382,7 +424,7 @@ document.addEventListener('visibilitychange',refreshCovers);
         grid.innerHTML='<div class="home-empty"><strong>아직 저장된 여행 가이드북이 없습니다.</strong><p>국내 여행 또는 국외 여행을 선택해 첫 가이드북을 만들어 보세요.</p></div>';
         return;
       }
-      coverObserver.disconnect();coverMinute=Math.floor(Date.now()/60000);
+      coverObserver.disconnect();coverMinute=Math.floor(Date.now()/60000);coverDayKey=localCoverDayKey();
       grid.innerHTML=trips.map(t=>({t,c:coverState(t)})).sort((a,b)=>Number(!!b.c.active)-Number(!!a.c.active)).map(({t,c})=>{
         const meta=t.data?.tripMeta||{},id=escapeHtml(t.id),role=guideShareRole(t.id),updatedLabel=formatTripUpdatedLabel(t);
         return `<article class="saved-book book78" data-share-role="${role}" data-trip-id="${id}" onclick="openSavedTrip(this.dataset.tripId)">
@@ -403,7 +445,7 @@ document.addEventListener('visibilitychange',refreshCovers);
             ${role==='owner'?`<button type="button" data-trip-id="${id}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>`:''}
           </div>
           </details></div>
-          ${c.today?`<div class="todayBox">${c.next?`<div style="margin-bottom:12px">◷ 다음 일정　${escapeHtml(c.next)}</div>`:''}<button class="today78" onclick="event.stopPropagation();goCoverToday(this.closest('article').dataset.tripId)">오늘 일정 보기　→</button></div>`:''}
+          ${c.today?`<div class="todayBox"><div class="today-next-line" style="margin-bottom:12px"${c.next?'':' hidden'}>${c.next?`◷ 다음 일정　${escapeHtml(c.next)}`:''}</div><button class="today78" onclick="event.stopPropagation();goCoverToday(this.closest('article').dataset.tripId)">오늘 일정 보기　→</button></div>`:''}
         </article>`;
       }).join('');
       grid.querySelectorAll('.cover78').forEach(el=>coverObserver.observe(el));
@@ -520,43 +562,45 @@ async function duplicateTrip(id=null,openAfter=true){
  }
 }
 
-function safeOfflineHref(url) {
-  const s = String(url || '').trim();
-  return /^https?:\/\//i.test(s) ? s : '';
-}
+    function openSavedTrip(id) {
+      samplePreviewRecord = null;
+      const rec = getSavedTrips().find(t => t.id === id);
+      if (!rec) return;
+      currentTripId = rec.id;
+      currentTripData = rec.data;
+      renderGuidebookView();
+      void restoreGuideAccess(rec.id);
+    }
 
-function buildOfflinePlaceMapHref(item, isDomestic) {
-  if (safeOfflineHref(item?.groundedMapsUri)) return item.groundedMapsUri;
-  if (safeOfflineHref(item?.mapLink)) return item.mapLink;
-  const q = String(item?.mapQuery || [item?.localName || item?.name, item?.localArea || item?.areaKo].filter(Boolean).join(' ') || item?.name || '').trim();
-  if (!q) return '';
-  return isDomestic
-    ? 'https://map.naver.com/p/search/' + encodeURIComponent(q)
-    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-}
+    async function deleteSavedTrip(id) {
+      if(deletingTrips.has(id))return;
+      if(activeLibrary&&!canUseCloudSync()){
+        showToast('클라우드 연결을 확인한 뒤 다시 삭제해 주세요. 기기 사본은 유지했어요.',true);return;
+      }
+      const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE),cloudOn=canUseCloudSync(),role=guideShareRole(id);
+      const msg=role!=='owner'
+        ?'공유받은 가이드북을 내 목록에서 삭제할까요? 다른 참여자의 공유방에는 영향을 주지 않습니다.'
+        :(rooms[id]
+          ?(cloudOn?'내 구글 계정과 이 브라우저에서 여행을 삭제합니다. 공유방 자체를 닫으려면 가이드북 안의 [실시간 공유 해제]를 먼저 이용해 주세요. 계속할까요?':'이 브라우저에서 여행을 삭제합니다. 계속할까요?')
+          :(cloudOn?'내 구글 계정(클라우드)과 이 브라우저에서 가이드북을 삭제할까요?':'이 브라우저에 저장된 가이드북을 삭제할까요? 삭제 후에는 복구할 수 없어요.'));
+      if(!confirm(msg))return;
+      if(cloudOn){
+        deletingTrips.add(id);deletionRevision++;
+        const hadPending=cloudPushTimers.has(id);
+        clearTimeout(cloudPushTimers.get(id));cloudPushTimers.delete(id);
+        try{
+          await tripWrites.get(id);
+          if(!await cloudDeleteTrip(id)){
+            const local=getSavedTrips().find(t=>t.id===id);
+            if(local&&hadPending)scheduleCloudPushTrip(local);
+            showToast('서버 삭제를 확인하지 못해 기기 사본을 유지했어요. 연결 확인 후 다시 시도해 주세요.',true);return;
+          }
+        }finally{deletingTrips.delete(id)}
+        Object.assign(rooms,liveRead(LIVE_ROOMS));Object.assign(q,liveRead(LIVE_QUEUE));
+      }
+      if(liveSession?.id===id)liveStop();delete rooms[id];delete q[id];forgetGuideAccess(id);liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
+      saveAllTrips(getSavedTrips().filter(t => t.id !== id));mark82(id,null);
 
-function buildOfflinePlaceCardHtml(item, catKey, isDomestic, wishSet) {
-  const meta = placeCategory(catKey);
-  const name = String(item?.name || '').trim();
-  const wished = !!(name && wishSet.has(name));
-  const info = typeof placeInformation === 'function' ? placeInformation(item) : { location: item?.areaKo || '', distance: item?.distance || '', hours: item?.hours || '' };
-  const mapHref = buildOfflinePlaceMapHref(item, isDomestic);
-  const metaBits = [info.location ? '📍 ' + info.location : '', info.distance ? '🚶 ' + info.distance : '', info.hours ? '🕒 ' + info.hours : ''].filter(Boolean);
-  const ratingText = isDomestic && typeof domesticRatingEntries === 'function'
-    ? domesticRatingEntries(item).map(e => e.text).filter(Boolean).join(' · ')
-    : '';
-  return `<div class="pcard${wished ? ' wished' : ''}">
-    <div class="ptop">
-      <span class="chip">${escapeHtml(meta.icon)} ${escapeHtml(meta.shortLabel || meta.label)}</span>
-      ${wished ? '<span class="wish">★ 찜</span>' : ''}
-      ${item?.cuisine ? `<span class="subchip">${escapeHtml(item.cuisine)}</span>` : ''}
-      ${ratingText ? `<span class="subchip">${escapeHtml(ratingText)}</span>` : ''}
-    </div>
-    <div class="pname">${escapeHtml(name || '장소')}${item?.localName && item.localName !== name ? ` <span class="plocal">(${escapeHtml(item.localName)})</span>` : ''}</div>
-    ${metaBits.length ? `<div class="pmeta">${metaBits.map(b => `<span>${escapeHtml(b)}</span>`).join('')}</div>` : ''}
-    ${item?.desc ? `<p class="pdesc">${escapeHtml(item.desc)}</p>` : ''}
-    ${item?.tip ? `<div class="ptip">💡 ${escapeHtml(item.tip)}</div>` : ''}
-    ${mapHref ? `<div class="plinks"><a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">지도 열기 (온라인) ↗</a></div>` : ''}
-  </div>`;
-}
-
+      renderSavedTripsHome();
+      showToast('저장된 여행 가이드북을 삭제했습니다.');
+    }

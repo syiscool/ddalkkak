@@ -218,32 +218,67 @@
       return null;
     }
 
-    function buildOverseasCuisineQuery(key, locText, coords, cuisineKeyword, avoidTypes, isCafeCat = false) {
+    const DINING_STYLE_LABELS = {
+      trendy: '요즘 뜨는 핫플·감성',
+      local: '검증된 노포·로컬 정통',
+      family: '아이·부모님 편한 곳'
+    };
+
+    function resolveDiningStyles(p) {
+      const explicit = Array.isArray(p?.foodStyles)
+        ? [...new Set(p.foodStyles.map(s => String(s || '').trim().toLowerCase()).filter(s => Object.hasOwn(DINING_STYLE_LABELS, s)))]
+        : [];
+      const styles = explicit.slice();
+      if (!styles.length) {
+        const themes = Array.isArray(p?.themes) ? p.themes.join(' ') : String(p?.themes || '');
+        const hasFamily = !!(p?.guests?.infant > 0 || p?.guests?.child > 0 || /영유아\s*[1-9]|아동\s*[1-9]/.test(p?.guestText || '') || /아이와|효도/.test(themes));
+        if (hasFamily) styles.push('family');
+        styles.push('trendy');
+      }
+      const labels = styles.map(s => DINING_STYLE_LABELS[s]).filter(Boolean);
+      const hints = [];
+      if (styles.includes('trendy')) hints.push('한국인 여행객·SNS에서 인기 높은 트렌디 감성 카페·요즘 뜨는 핫플 로컬 맛집 우선');
+      if (styles.includes('local')) hints.push('현지인이 오래 찾고 검증된 노포·지역 대표 정통 로컬 맛집과 특색 있는 로스터리·베이커리 우선');
+      if (styles.includes('family')) hints.push('아이·유모차·어르신 동반이 편한 쾌적한 좌석·순한 메뉴·접근성 좋은 식당과 편안한 카페 우선');
+      return { styles, explicit, labels, promptHint: hints.join(' / ') };
+    }
+
+    function overseasDiningStyleKeyword(catKey, diningStyles = []) {
+      const st = Array.isArray(diningStyles) ? diningStyles : [];
+      if (catKey === 'cafe') {
+        if (st.includes('trendy')) return '한국인 인기 감성 카페 디저트';
+        if (st.includes('local')) return '로컬 스페셜티 카페 베이커리';
+        if (st.includes('family')) return '편안한 카페 베이커리 디저트';
+        return '한국인 인기 감성 카페 베이커리';
+      }
+      if (catKey === 'food') {
+        if (st.includes('trendy')) return '한국인 인기 핫플 로컬 맛집';
+        if (st.includes('local')) return '현지인 노포 로컬 맛집';
+        if (st.includes('family')) return '가족 아이와 가기 좋은 인기 맛집';
+        return '한국인 인기 로컬 맛집';
+      }
+      return PLACES_CAT_SEARCH_HINT[catKey] || '인기 장소';
+    }
+
+    function buildOverseasCuisineQuery(key, locText, coords, cuisineKeyword, avoidTypes, isCafeCat = false, diningStyles = []) {
       const def = resolveCuisineDef(cuisineKeyword);
       const safeAvoid = avoidTypes.filter(t => !def || t !== def.googleType);
-      if (def && def.isExactType && coords) {
-        return {
-          key,
-          mode: 'nearby',
-          lat: coords.lat,
-          lng: coords.lng,
-          radius: 4000,
-          includedTypes: [def.googleType],
-          excludedTypes: safeAvoid,
-          rankPreference: 'POPULARITY',
-          pageSize: 16,
-          textQuery: `${locText} ${cuisineKeyword} ${def.en}`,
-          includedType: def.googleType,
-          minRating: 4.0
-        };
-      }
+      const cat = isCafeCat ? 'cafe' : 'food';
+      const styleWord = Array.isArray(diningStyles) && diningStyles.includes('trendy') ? '인기 핫플' : (Array.isArray(diningStyles) && diningStyles.includes('local') ? '현지인 노포' : '인기 맛집');
+      const textQuery = `${locText} ${cuisineKeyword}${def?.en ? ' ' + def.en : (isCafeCat ? ' 감성 카페 디저트' : ' ' + styleWord)}`;
       return {
         key,
         mode: 'text',
-        textQuery: `${locText} ${cuisineKeyword}${def?.en ? ' ' + def.en : (isCafeCat ? ' 카페 디저트' : ' 인기 맛집')}`,
+        textQuery,
         includedType: isCafeCat ? 'cafe' : (def?.googleType && def.googleType !== 'dessert_shop' ? def.googleType : 'restaurant'),
+        includedTypes: def?.isExactType ? [def.googleType] : (isCafeCat ? ['cafe', 'coffee_shop', 'bakery'] : ['restaurant']),
+        excludedTypes: safeAvoid,
         minRating: 4.0,
         rankPreference: 'RELEVANCE',
+        regionCode: 'KR',
+        category: cat,
+        maxDistanceM: 6000,
+        fallbackToNearby: !!coords,
         lat: coords?.lat,
         lng: coords?.lng,
         radius: 3500,
@@ -251,7 +286,7 @@
       };
     }
 
-    function buildOverseasGeneralQuery(key, locText, coords, catKey, avoidTypes, pageSize = 15) {
+    function buildOverseasGeneralQuery(key, locText, coords, catKey, avoidTypes, pageSize = 15, diningStyles = []) {
       const nearbyTypesMap = {
         food: ['restaurant'],
         cafe: ['cafe', 'coffee_shop', 'bakery'],
@@ -268,16 +303,40 @@
       };
       const incTypes = nearbyTypesMap[catKey];
       const safeAvoid = catKey === 'bar' ? [] : avoidTypes.filter(t => !(incTypes || []).includes(t));
-      if (coords && incTypes && (catKey === 'food' || catKey === 'cafe' || catKey === 'bar' || catKey === 'nature' || catKey === 'indoor')) {
+      if (catKey === 'food' || catKey === 'cafe') {
+        const kw = overseasDiningStyleKeyword(catKey, diningStyles);
+        return {
+          key,
+          mode: 'text',
+          textQuery: `${locText} ${kw}`,
+          includedType: textTypeMap[catKey] || '',
+          includedTypes: incTypes,
+          excludedTypes: safeAvoid,
+          minRating: 4.0,
+          rankPreference: 'RELEVANCE',
+          regionCode: 'KR',
+          category: catKey,
+          maxDistanceM: catKey === 'cafe' ? 3500 : 4500,
+          fallbackToNearby: !!coords,
+          lat: coords?.lat,
+          lng: coords?.lng,
+          radius: catKey === 'cafe' ? 1800 : 2500,
+          pageSize
+        };
+      }
+      if (coords && incTypes && (catKey === 'bar' || catKey === 'nature' || catKey === 'indoor')) {
         return {
           key,
           mode: 'nearby',
           lat: coords.lat,
           lng: coords.lng,
-          radius: catKey === 'cafe' ? 1600 : (catKey === 'food' ? 2000 : 3500),
+          radius: 3500,
           includedTypes: incTypes,
           excludedTypes: safeAvoid,
           rankPreference: 'POPULARITY',
+          regionCode: 'KR',
+          category: catKey,
+          maxDistanceM: 7000,
           pageSize,
           textQuery: `${locText} ${PLACES_CAT_SEARCH_HINT[catKey] || '인기 장소'}`,
           includedType: textTypeMap[catKey] || '',
@@ -291,6 +350,9 @@
         includedType: textTypeMap[catKey] || '',
         minRating: 4.0,
         rankPreference: 'RELEVANCE',
+        regionCode: 'KR',
+        category: catKey,
+        maxDistanceM: 7000,
         lat: coords?.lat,
         lng: coords?.lng,
         radius: 3000,
@@ -319,6 +381,10 @@
         const excludedTypes = Array.isArray(q?.excludedTypes) && q.excludedTypes.length ? q.excludedTypes : undefined;
         const minRating = typeof q?.minRating === 'number' && q.minRating > 0 ? q.minRating : undefined;
         const rankPreference = typeof q?.rankPreference === 'string' ? q.rankPreference : undefined;
+        const regionCode = typeof q?.regionCode === 'string' && q.regionCode ? q.regionCode : 'KR';
+        const category = typeof q?.category === 'string' && q.category ? q.category : undefined;
+        const maxDistanceM = typeof q?.maxDistanceM === 'number' && q.maxDistanceM > 0 ? q.maxDistanceM : undefined;
+        const fallbackToNearby = q?.fallbackToNearby ? true : undefined;
         if (!key) continue;
         if (mode === 'text' && !textQuery) continue;
         if (mode === 'nearby' && (lat === undefined || lng === undefined) && !textQuery) continue;
@@ -326,13 +392,13 @@
           mode, textQuery.toLowerCase().replace(/\s+/g, ' '),
           lat !== undefined ? lat.toFixed(3) : '', lng !== undefined ? lng.toFixed(3) : '',
           radius || '', includedType || '', (includedTypes || []).join(','), (excludedTypes || []).join(','),
-          minRating || '', rankPreference || '', pageSize
+          minRating || '', rankPreference || '', pageSize, regionCode, category || '', maxDistanceM || '', fallbackToNearby ? '1' : '0'
         ].join('|');
         if (sessionPlacesDbCache.has(memKey)) {
           results[key] = sessionPlacesDbCache.get(memKey);
           cacheHits++;
         } else {
-          const payloadObj = { key, mode, textQuery, pageSize };
+          const payloadObj = { key, mode, textQuery, pageSize, regionCode };
           if (lat !== undefined) payloadObj.lat = lat;
           if (lng !== undefined) payloadObj.lng = lng;
           if (radius !== undefined) payloadObj.radius = radius;
@@ -341,6 +407,9 @@
           if (excludedTypes) payloadObj.excludedTypes = excludedTypes;
           if (minRating) payloadObj.minRating = minRating;
           if (rankPreference) payloadObj.rankPreference = rankPreference;
+          if (category) payloadObj.category = category;
+          if (maxDistanceM) payloadObj.maxDistanceM = maxDistanceM;
+          if (fallbackToNearby) payloadObj.fallbackToNearby = true;
           pending.push({ key, memKey, payloadObj });
         }
       }
@@ -425,14 +494,17 @@
         const cafeKeywords = Array.isArray(q?.cafeKeywords)
           ? [...new Set(q.cafeKeywords.map(k => String(k || '').trim()).filter(Boolean))].slice(0, 2)
           : [];
+        const diningStyles = Array.isArray(q?.diningStyles)
+          ? [...new Set(q.diningStyles.map(s => String(s || '').trim().toLowerCase()).filter(Boolean))].sort()
+          : [];
         const strictFoodOnly = !!q?.strictFoodOnly;
         if (!key || !location) continue;
-        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${strictFoodOnly ? '1' : '0'}`;
+        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${diningStyles.join(',')}|${strictFoodOnly ? '1' : '0'}`;
         if (sessionDomesticDbCache.has(memKey)) {
           results[key] = sessionDomesticDbCache.get(memKey);
           cacheHits++;
         } else {
-          pending.push({ key, location, destination, categories, foodKeywords, cafeKeywords, strictFoodOnly, memKey });
+          pending.push({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly, memKey });
         }
       }
 
@@ -450,7 +522,7 @@
             method: 'POST',
             headers,
             body: JSON.stringify({
-              queries: slice.map(({ key, location, destination, categories, foodKeywords, cafeKeywords, strictFoodOnly }) => ({ key, location, destination, categories, foodKeywords, cafeKeywords, strictFoodOnly }))
+              queries: slice.map(({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly }) => ({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly }))
             })
           });
           const data = await res.json().catch(() => null);
@@ -500,9 +572,10 @@
 
     function compactDbCatalog(dbPlaces, maxCount = 36) {
       const seenIds = new Set();
+      const ordered = [...(Array.isArray(dbPlaces) ? dbPlaces.filter(p => p && !p.isChain) : []), ...(Array.isArray(dbPlaces) ? dbPlaces.filter(p => p && p.isChain) : [])];
       const catalog = [];
       const byPid = new Map();
-      for (const p of dbPlaces) {
+      for (const p of ordered) {
         if (!p || !p.id || !p.name || !p.mapsUri || seenIds.has(p.id)) continue;
         seenIds.add(p.id);
         const pid = 'P' + catalog.length;
@@ -516,6 +589,8 @@
         if (p.source) entry.src = p.source;
         if (p.catHint) entry.cat = p.catHint;
         if (typeof p.popRank === 'number' && p.popRank > 0) entry.rank = p.popRank;
+        if (typeof p.distanceM === 'number' && p.distanceM >= 0) entry.distM = p.distanceM;
+        if (p.isChain) entry.chain = true;
         if (p.slotMatch) entry.must = true;
         if (p.prefMatch) entry.pref = true;
         catalog.push(entry);
@@ -574,11 +649,11 @@
       if (!Array.isArray(rawPlaces) || !rawPlaces.length || limit <= 0) return [];
       const infant = p.guests?.infant > 0 || /영유아\s*[1-9]/.test(p.guestText || '');
       const child = infant || p.guests?.child > 0 || /아동\s*[1-9]/.test(p.guestText || '') || /아이와/.test(p.themes || '');
-      const isCafePlace = x => x.catHint === 'cafe' || x.primaryType === 'CE7' || /카페|커피|디저트|베이커리|찻집/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
+      const isCafePlace = x => x.primaryType === 'CE7' || /카페|커피|디저트|베이커리|빵집|로스터|찻집|젤라또|도넛|와플|케이크|cafe|coffee|bakery/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
       const isBarPlace = x => /술집|호프|주점|포차|이자카야|칵테일|와인바|펍|유흥/i.test((x.typeLabel || '') + ' ' + (x.name || ''));
-      const pool = rawPlaces.filter(x => {
+      const filtered = rawPlaces.filter(x => {
         if (!x || !x.name || !x.mapsUri) return false;
-        if (catKey === 'cafe') return isCafePlace(x);
+        if (catKey === 'cafe') return isCafePlace(x) && !(x.source === 'tourapi' && !isCafePlace(x));
         if (catKey === 'food') {
           if (isCafePlace(x)) return false;
           if (child && isBarPlace(x)) return false;
@@ -587,6 +662,7 @@
         }
         return !x.catHint || x.catHint === catKey;
       });
+      const pool = [...filtered.filter(x => !x.isChain), ...filtered.filter(x => x.isChain)];
       const hydrated = pool.map(db => ({
         name: db.name,
         localName: db.name,

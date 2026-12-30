@@ -1,3 +1,43 @@
+function safeOfflineHref(url) {
+  const s = String(url || '').trim();
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+
+function buildOfflinePlaceMapHref(item, isDomestic) {
+  if (safeOfflineHref(item?.groundedMapsUri)) return item.groundedMapsUri;
+  if (safeOfflineHref(item?.mapLink)) return item.mapLink;
+  const q = String(item?.mapQuery || [item?.localName || item?.name, item?.localArea || item?.areaKo].filter(Boolean).join(' ') || item?.name || '').trim();
+  if (!q) return '';
+  return isDomestic
+    ? 'https://map.naver.com/p/search/' + encodeURIComponent(q)
+    : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+}
+
+function buildOfflinePlaceCardHtml(item, catKey, isDomestic, wishSet) {
+  const meta = placeCategory(catKey);
+  const name = String(item?.name || '').trim();
+  const wished = !!(name && wishSet.has(name));
+  const info = typeof placeInformation === 'function' ? placeInformation(item) : { location: item?.areaKo || '', distance: item?.distance || '', hours: item?.hours || '' };
+  const mapHref = buildOfflinePlaceMapHref(item, isDomestic);
+  const metaBits = [info.location ? '📍 ' + info.location : '', info.distance ? '🚶 ' + info.distance : '', info.hours ? '🕒 ' + info.hours : ''].filter(Boolean);
+  const ratingText = isDomestic && typeof domesticRatingEntries === 'function'
+    ? domesticRatingEntries(item).map(e => e.text).filter(Boolean).join(' · ')
+    : '';
+  return `<div class="pcard${wished ? ' wished' : ''}">
+    <div class="ptop">
+      <span class="chip">${escapeHtml(meta.icon)} ${escapeHtml(meta.shortLabel || meta.label)}</span>
+      ${wished ? '<span class="wish">★ 찜</span>' : ''}
+      ${item?.cuisine ? `<span class="subchip">${escapeHtml(item.cuisine)}</span>` : ''}
+      ${ratingText ? `<span class="subchip">${escapeHtml(ratingText)}</span>` : ''}
+    </div>
+    <div class="pname">${escapeHtml(name || '장소')}${item?.localName && item.localName !== name ? ` <span class="plocal">(${escapeHtml(item.localName)})</span>` : ''}</div>
+    ${metaBits.length ? `<div class="pmeta">${metaBits.map(b => `<span>${escapeHtml(b)}</span>`).join('')}</div>` : ''}
+    ${item?.desc ? `<p class="pdesc">${escapeHtml(item.desc)}</p>` : ''}
+    ${item?.tip ? `<div class="ptip">💡 ${escapeHtml(item.tip)}</div>` : ''}
+    ${mapHref ? `<div class="plinks"><a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer">지도 열기 (온라인) ↗</a></div>` : ''}
+  </div>`;
+}
+
 function buildOfflineGuideHtml(rec) {
   const data = rec.data || {};
   const meta = data.tripMeta || {};
@@ -344,90 +384,4 @@ async function exportOfflineGuideHtml(id = null) {
   } catch (e) {
     showToast('오프라인 HTML 저장에 실패했어요: ' + wizardError(e), true);
   }
-}
-
-
-    function openSavedTrip(id) {
-      samplePreviewRecord = null;
-      const rec = getSavedTrips().find(t => t.id === id);
-      if (!rec) return;
-      currentTripId = rec.id;
-      currentTripData = rec.data;
-      renderGuidebookView();
-      void restoreGuideAccess(rec.id);
-    }
-
-    async function deleteSavedTrip(id) {
-      if(deletingTrips.has(id))return;
-      if(activeLibrary&&!canUseCloudSync()){
-        showToast('클라우드 연결을 확인한 뒤 다시 삭제해 주세요. 기기 사본은 유지했어요.',true);return;
-      }
-      const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE),cloudOn=canUseCloudSync(),role=guideShareRole(id);
-      const msg=role!=='owner'
-        ?'공유받은 가이드북을 내 목록에서 삭제할까요? 다른 참여자의 공유방에는 영향을 주지 않습니다.'
-        :(rooms[id]
-          ?(cloudOn?'내 구글 계정과 이 브라우저에서 여행을 삭제합니다. 공유방 자체를 닫으려면 가이드북 안의 [실시간 공유 해제]를 먼저 이용해 주세요. 계속할까요?':'이 브라우저에서 여행을 삭제합니다. 계속할까요?')
-          :(cloudOn?'내 구글 계정(클라우드)과 이 브라우저에서 가이드북을 삭제할까요?':'이 브라우저에 저장된 가이드북을 삭제할까요? 삭제 후에는 복구할 수 없어요.'));
-      if(!confirm(msg))return;
-      if(cloudOn){
-        deletingTrips.add(id);deletionRevision++;
-        const hadPending=cloudPushTimers.has(id);
-        clearTimeout(cloudPushTimers.get(id));cloudPushTimers.delete(id);
-        try{
-          await tripWrites.get(id);
-          if(!await cloudDeleteTrip(id)){
-            const local=getSavedTrips().find(t=>t.id===id);
-            if(local&&hadPending)scheduleCloudPushTrip(local);
-            showToast('서버 삭제를 확인하지 못해 기기 사본을 유지했어요. 연결 확인 후 다시 시도해 주세요.',true);return;
-          }
-        }finally{deletingTrips.delete(id)}
-        Object.assign(rooms,liveRead(LIVE_ROOMS));Object.assign(q,liveRead(LIVE_QUEUE));
-      }
-      if(liveSession?.id===id)liveStop();delete rooms[id];delete q[id];forgetGuideAccess(id);liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
-      saveAllTrips(getSavedTrips().filter(t => t.id !== id));mark82(id,null);
-
-      renderSavedTripsHome();
-      showToast('저장된 여행 가이드북을 삭제했습니다.');
-    }
-
-    // =========================================================================
-    // 3. 6단계 위자드 제어
-    // =========================================================================
-const W=id=>document.getElementById('wiz-'+id), wizardOriginal=document.getElementById('wizard-modal').innerHTML;
-let updating=null, working=false;
-function wizardPanel(id,title,choices,body){
- return '<section class="choice"><b>'+title+'</b><div>'+choices.map((s,i)=>'<button type="button" onclick="choosePlan(\''+id+'\','+i+')">'+s+'</button>').join('')+'</div><div id="wiz-'+id+'-panel" class="space-y-3">'+body+'</div></section>'
-}
-function choosePlan(id,n){
- if(id==='stay'&&n===1)n=2; const panel=W(id+'-panel');panel.dataset.choice=n;panel.hidden=n!==(id==='stay'?2:1);
- [...panel.previousElementSibling.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(id==='stay'&&n===2?1:n)));
-}
-function syncAirWrapPlacement(){
- const airWrap=W('air-wrap');if(!airWrap)return;
- const isDom=currentWizardMode==='domestic';
- const slot=W(isDom?'dom-air-slot':'intl-air-slot');
- if(slot&&airWrap.parentElement!==slot)slot.append(airWrap);
- const domSelected=getSelectedChipValues('wiz-dom-transport-chips');
- airWrap.hidden=isDom&&!domSelected.includes('국내선 항공');
- const titleEl=airWrap.querySelector('.choice > b');
- if(titleEl)titleEl.textContent=isDom?'✈️ 국내선 항공편을 예약하셨나요?':'항공편을 예약하셨나요?';
- renderFlightCards();
-}
-function tripStep(){
- const summary=document.getElementById('trip-recommend-summary');
- if(summary)summary.textContent=currentWizardMode==='domestic'?'국내 여행은 식당·카페·명소·체험·전시를 함께 추천해요. 국내 장소 검색에는 크레딧을 쓰지 않아요.':'국외 여행은 식당과 카페를 먼저 추천해요. 명소나 체험은 [장소]에서 추가로 추천받을 수 있어요. 추가 추천에는 크레딧이 사용돼요.';
- const storage=document.getElementById('trip-save-summary');
- if(storage)storage.textContent=canUseCloudSync()?'다른 기기에서도 같은 구글 계정으로 로그인하면 저장한 여행을 볼 수 있어요.':'현재 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 여행이 사라질 수 있어요.';
-
- const s=currentWizardStep;
- W('step-title').textContent=(updating?'수정 · ':'')+WIZARD_TITLES[s-1];W('jump').value=s;W('jump').hidden=!updating;
- W('fast').hidden=s!==1||!!updating;W('review').hidden=!updating||s===6;
- W('prev-btn').style.display=s===1?'none':'';
- W('step-1').parentElement.scrollTop=0;
- W('period').textContent=W('start-date').value+' ~ '+W('end-date').value+' · 날짜를 비우면 여행 기간을 사용합니다.';
- W('rent-wrap').hidden=!getSelectedChipValues('wiz-'+(currentWizardMode==='domestic'?'dom':'intl')+'-transport-chips').includes('렌터카');
- syncAirWrapPlacement();
- paintDomesticTickets();
- paintRental();
- if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
 }

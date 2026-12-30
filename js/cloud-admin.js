@@ -224,6 +224,29 @@ function bindBudget83(d){
  };
 }
 
+async function runDomesticDiag88(){
+ const btn=document.getElementById('diag88-btn'),out=document.getElementById('diag88-out'),qInput=document.getElementById('diag88-q');
+ const token=getValidGoogleAuthToken();
+ if(!out||!token)return;
+ const q=(qInput?.value||'강릉').trim()||'강릉';
+ if(btn)btn.disabled=true;
+ out.innerHTML='<p>카카오맵·한국관광공사 API 응답을 확인하고 있어요…</p>';
+ try{
+  const res=await fetch(getProxyWorkerUrl()+'/api/places/domestic/test?q='+encodeURIComponent(q),{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if([401,403].includes(res.status)){hideAdmin82();showToast('관리자 계정으로 다시 로그인해 주세요.',true);return}
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const d=await res.json();
+  const card=(title,info)=>{
+   const state=!info?.configured?['미설정','diag88-warn']:info.ok?['정상 ('+info.count+'건)','diag88-ok']:['오류 (HTTP '+(info.status||0)+')','diag88-err'];
+   const sample=Array.isArray(info?.sample)&&info.sample.length?`<div class="diag88-sub">샘플: ${escapeHtml(info.sample.join(', '))}</div>`:'';
+   const err=info?.error?`<div class="diag88-err-msg">${escapeHtml(info.error)}</div>`:'';
+   return `<div class="diag88-card"><div class="diag88-head"><b>${title}</b><span class="${state[1]}">${escapeHtml(state[0])}</span></div>${sample}${err}</div>`;
+  };
+  out.innerHTML=`<div class="diag88-grid">${card('카카오맵 로컬 API',d.kakao)}${card('한국관광공사 TourAPI',d.tourapi)}</div><div class="diag88-sub">검색어: ${escapeHtml(d.query||q)} · Worker ${escapeHtml(d.version||'')}</div>`;
+ }catch(e){
+  out.innerHTML=`<p class="diag88-err-msg">진단에 실패했어요: ${escapeHtml(e?.message||'네트워크 오류')}</p>`;
+ }finally{if(btn)btn.disabled=false;}
+}
 let adminSeq82=0;
 function hideAdmin82(){
  if(typeof proxyStatus==='object'&&proxyStatus)proxyStatus.isAdmin=false;
@@ -247,6 +270,15 @@ async function loadAdmin82(){
   const tiles=[['오늘 이용 계정',rows.filter(r=>r.email&&r.lastDay===d.today).length],['등록 목록 인원',d.enrolled],['저장된 가이드북',d.books.n],['가이드북 보유 계정',d.books.owners],['AI 요청',sum('ai')],['유료 경로 요청',sum('paid')],['AI 응답에 기록된 토큰',sum('tokens')],['표지 사진 검색',sum('photos')],['클라우드 저장 성공',sum('writes')],['요청 오류',sum('failures')]];
   out.innerHTML=`<p>${escapeHtml(d.month)} · 한국 시간 기준</p><div class="tiles82">${tiles.map(([k,v])=>`<div>${k}<strong>${n(v)}</strong></div>`).join('')}</div>
   ${budgetPanel83(d)}
+  <section id="diag88">
+    <h3>국내 DB 연결 진단 (카카오맵 · 한국관광공사)</h3>
+    <p>콘솔 없이 카카오 로컬 API와 TourAPI의 키 설정·실제 응답 상태를 바로 점검해요.</p>
+    <div class="diag88-row">
+      <input type="text" id="diag88-q" value="강릉" maxlength="30" placeholder="진단 지역 (예: 강릉, 여수)" aria-label="국내 DB 진단 지역" onkeydown="if(event.key==='Enter'){event.preventDefault();runDomesticDiag88();}" />
+      <button type="button" id="diag88-btn" onclick="runDomesticDiag88()">국내 DB 연결 진단</button>
+    </div>
+    <div id="diag88-out" role="status" aria-live="polite"></div>
+  </section>
   <h3>계정별 이번 달 사용량</h3><p>장소 조회 한도 · 계정당 ${d.userLimit?n(d.userLimit)+'회':'제한 없음'}</p><div style="overflow:auto"><table><thead><tr><th>계정</th><th>AI 요청</th><th>장소 조회</th><th>오류</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeHtml(r.email||'비로그인·공통')}</td><td>${n(r.ai)}</td><td>${n(r.places)}</td><td>${n(r.failures)}</td></tr>`).join('')}</tbody></table></div>
   <p>등록 목록은 자동 등록된 계정, 가이드북은 공유받은 사본을 포함한 현재 수입니다. 오늘 이용 계정은 인증된 서버 요청 기준입니다. 요청·토큰·계정별 집계는 v82 배포 이후 중계 서버 기록만 포함하며 실제 청구 금액과 다를 수 있습니다.</p>`;
   bindBudget83(d);

@@ -648,6 +648,16 @@
             </div>
           </div>
 
+          <div>
+            <label class="block text-xs font-bold text-navy mb-1">식당 · 카페 스타일 <span class="text-gray-400 font-normal">(복수 선택 가능 · 선택)</span></label>
+            <div id="wiz-food-style-chips" class="flex flex-wrap gap-2 mt-1.5">
+              <button type="button" onclick="toggleChip(this)" data-value="trendy" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">🔥 요즘 뜨는 핫플·감성</button>
+              <button type="button" onclick="toggleChip(this)" data-value="local" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">🍲 검증된 노포·로컬 정통</button>
+              <button type="button" onclick="toggleChip(this)" data-value="family" class="wiz-chip px-3.5 py-2 rounded-full border border-gray-200 bg-white text-xs font-semibold text-navy hover:border-terracotta transition cursor-pointer">👶 아이·부모님 편한 곳</button>
+            </div>
+            <p class="text-xs text-gray-500 mt-1.5 mb-0 leading-relaxed">선택한 분위기에 맞춰 국내·해외 식당과 카페 검색 키워드 및 추천 우선순위를 자동으로 조정합니다.</p>
+          </div>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div class="space-y-1.5">
               <label for="wiz-food-like" class="block text-xs font-bold text-navy">선호 음식 <span class="text-gray-400 font-normal">(선택)</span></label>
@@ -949,7 +959,7 @@
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v86</div>
+    <div class="mt-2" aria-label="앱 버전">v88</div>
   </footer>
 
 <script src="js/auth.js"></script>

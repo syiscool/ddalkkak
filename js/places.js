@@ -172,7 +172,8 @@ async function replaceSpotUnlocked(button){
    if(strictDomesticDb){
     const qLoc=buildPlacesLocationQuery(p.destination,areaLabel);
     const fKws=cat==='food'?(slotMust?[slotMust]:prefTerms):[];
-    const dbRes=await fetchDomesticDbBatch([{key:'rep',location:qLoc,destination:p.destination,categories:[cat],foodKeywords:fKws,strictFoodOnly:!!(cat==='food'&&slotMust)}]);
+    const styleInfo=resolveDiningStyles(p);
+    const dbRes=await fetchDomesticDbBatch([{key:'rep',location:qLoc,destination:p.destination,categories:[cat],foodKeywords:fKws,diningStyles:styleInfo.styles,strictFoodOnly:!!(cat==='food'&&slotMust)}]);
     if(dbRes.ok){
      const existingIds=new Set(items.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
      const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items)&&!(cat==='food'&&p.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid)));
@@ -189,11 +190,12 @@ async function replaceSpotUnlocked(button){
     const repCoords=findCoordsForLocation(rec.data,areaLabel,day);
     const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
     const avoidTypes=getAvoidGoogleTypes(p.foodAvoid,childSafe);
+    const styleInfo=resolveDiningStyles(p);
     const repQ=(cat==='food'&&slotMust)
-     ?buildOverseasCuisineQuery('rep',qLoc,repCoords,slotMust,avoidTypes,false)
+     ?buildOverseasCuisineQuery('rep',qLoc,repCoords,slotMust,avoidTypes,false,styleInfo.styles)
      :(cat==='food'&&prefTerms.length)
-      ?buildOverseasCuisineQuery('rep',qLoc,repCoords,prefTerms[0],avoidTypes,false)
-      :buildOverseasGeneralQuery('rep',qLoc,repCoords,cat,avoidTypes,16);
+      ?buildOverseasCuisineQuery('rep',qLoc,repCoords,prefTerms[0],avoidTypes,false,styleInfo.styles)
+      :buildOverseasGeneralQuery('rep',qLoc,repCoords,cat,avoidTypes,16,styleInfo.styles);
     const dbRes=await fetchPlacesDbBatch([repQ]);
     if(dbRes.ok){
      const existingIds=new Set(items.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
@@ -481,6 +483,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
  // 1단계: 국내(카카오·TourAPI) 또는 해외(Google Places) 실재 DB 활성 시 -> 실제 영업 매장 먼저 조회 후 무료 Gemini 선별
  if(canUseDomesticDb(key,p.mode)){
   const prefTerms=parseFoodTerms(p.foodLike).slice(0,2);
+  const styleInfo=resolveDiningStyles(p);
   const locMap=new Map();
   for(const job of jobs){
    const rawLoc=job.request.point||job.request.area||p.destination||'';
@@ -501,7 +504,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    const foodKeywords=entry.mustCuisine&&!mustDef?.isCafe?[entry.mustCuisine]:(entry.needFood?prefTerms:[]);
    const cafeKeywords=entry.mustCuisine&&mustDef?.isCafe?[entry.mustCuisine]:[];
    const strictFoodOnly=!!entry.mustCuisine;
-   dbQueries.push({key:locKey,location:entry.locText,destination:p.destination,categories,foodKeywords,cafeKeywords,strictFoodOnly});
+   dbQueries.push({key:locKey,location:entry.locText,destination:p.destination,categories,foodKeywords,cafeKeywords,diningStyles:styleInfo.styles,strictFoodOnly});
   }
   ui.show('카카오맵·한국관광공사에서 실제 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
   const dbRes=await fetchDomesticDbBatch(dbQueries);
@@ -515,7 +518,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
     if(!catalog.length){doneLocs++;return}
     ui.show('국내 실재 식당·카페 중 일정에 맞게 고르고 있어요',`${entry.locText}${entry.mustCuisine?' · '+entry.mustCuisine:''} (${doneLocs+1} / ${locEntries.length})`,2);
     const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe,...(j.request.mustCuisine?{mustCuisine:j.request.mustCuisine}:{})}));
-    const curatePrompt='너는 국내 여행 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. [엄격 우선순위] ① 요청에 mustCuisine이 있으면 반드시 해당 음식 종류(must:true)에 부합하는 매장만 고르고 다른 음식 종류는 절대 섞지 마라 ② 제외 음식(제외)에 해당하는 매장은 인기가 높아도 무조건 제외하라 ③ mustCuisine이 없고 선호 음식(선호)이 있으면 일반 식당보다 pref:true(선호 음식) 매장을 최우선으로 선택하라 ④ 같은 조건이면 rank 숫자가 작은(상위 노출) 매장을 우선하라. DB에 없는 장소를 절대 지어내지 말고, 상호명(name)은 DB 상호명 그대로 유지하며 중복 배정을 피하라. 영유아·아동 동반 시 노키즈·주점 위주·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
+    const curatePrompt='너는 국내 여행 트렌드 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. [엄격 우선순위] ① 요청에 mustCuisine이 있으면 반드시 해당 음식 종류(must:true)에 부합하는 매장만 고르고 다른 음식 종류는 절대 섞지 마라 ② 제외 음식(제외)에 해당하는 매장은 무조건 제외하라 ③ mustCuisine이 없고 선호 음식(선호)이 있으면 일반 식당보다 pref:true(선호 음식) 매장을 최우선 선택하라 ④ 전국 공통 대형 프랜차이즈(chain:true)는 로컬 후보가 없을 때만 최후순위로 두고, 지역 특색 있는 로컬 맛집·감성 카페·베이커리('+(styleInfo.promptHint||'한국인 여행객 인기 매장 우선')+')를 최우선 선정하라 ⑤ 일반 음식점을 cafe 슬롯에 넣지 말고, 같은 날 중복 매장 배정을 피하라. DB에 없는 장소를 절대 지어내지 말고, 상호명(name)은 DB 상호명 그대로 유지하라. 영유아·아동 동반 시 노키즈·주점 위주·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,스타일:styleInfo.labels,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
     try{
      const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
      const rows=normalizeCurateRows(parsed);
@@ -578,6 +581,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
   const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
   const avoidTypes=getAvoidGoogleTypes(p.foodAvoid,childSafe);
   const prefTerms=parseFoodTerms(p.foodLike).slice(0,2);
+  const styleInfo=resolveDiningStyles(p);
   const locMap=new Map();
   for(const job of jobs){
    const rawLoc=job.request.point||job.request.area||p.destination||'';
@@ -597,28 +601,28 @@ async function recommendDining(data,p,key,ui,mode,target=null){
     if(entry.mustCuisine&&!mustDef?.isCafe){
      const qk=locKey+'__mustf';
      entry.foodKeys.push({key:qk,tag:'slot'});
-     dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,entry.mustCuisine,avoidTypes,false));
+     dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,entry.mustCuisine,avoidTypes,false,styleInfo.styles));
     }else if(prefTerms.length){
      prefTerms.forEach((term,ti)=>{
       const qk=locKey+'__pref'+ti;
       entry.foodKeys.push({key:qk,tag:'pref'});
-      dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,term,avoidTypes,false));
+      dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,term,avoidTypes,false,styleInfo.styles));
      });
     }else{
      const qk=locKey+'__f';
      entry.foodKeys.push({key:qk,tag:'gen'});
-     dbQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'food',avoidTypes,16));
+     dbQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'food',avoidTypes,16,styleInfo.styles));
     }
    }
    if(entry.needCafe){
     if(entry.mustCuisine&&mustDef?.isCafe){
      const qk=locKey+'__mustc';
      entry.cafeKeys.push({key:qk,tag:'slot'});
-     dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,entry.mustCuisine,[],true));
+     dbQueries.push(buildOverseasCuisineQuery(qk,entry.locText,entry.coords,entry.mustCuisine,[],true,styleInfo.styles));
     }else{
      const qk=locKey+'__c';
      entry.cafeKeys.push({key:qk,tag:'gen'});
-     dbQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'cafe',[],12));
+     dbQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'cafe',[],14,styleInfo.styles));
     }
    }
   }
@@ -633,7 +637,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
     if(prefCount<4){
      const qk=locKey+'__fgen';
      entry.foodKeys.push({key:qk,tag:'gen'});
-     backupQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'food',avoidTypes,14));
+     backupQueries.push(buildOverseasGeneralQuery(qk,entry.locText,entry.coords,'food',avoidTypes,14,styleInfo.styles));
     }
    }
    if(backupQueries.length&&!dbRes.quotaExhausted){
@@ -663,7 +667,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
     if(!catalog.length){remaining.push(...entry.jobs);doneLocs++;return}
     ui.show('인기 검증 식당·카페 중 취향에 맞게 고르고 있어요',`${entry.locText}${entry.mustCuisine?' · '+entry.mustCuisine:''} (${doneLocs+1} / ${locEntries.length})`,2);
     const slotReq=entry.jobs.map(j=>({id:j.request.id,day:j.request.day,time:j.request.time,title:j.request.title,point:j.request.point,food:j.request.food,cafe:j.request.cafe,...(j.request.mustCuisine?{mustCuisine:j.request.mustCuisine}:{})}));
-    const curatePrompt='너는 해외 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. [엄격 우선순위] ① 요청에 mustCuisine이 있으면 반드시 해당 음식 종류(must:true)에 부합하는 매장만 고르고 다른 음식 종류는 절대 섞지 마라 ② 제외 음식(제외)에 해당하는 매장은 인기도(rank)가 1위여도 무조건 제외하라 ③ mustCuisine이 없고 선호 음식(선호)이 있으면 일반 인기 식당보다 pref:true(선호 음식) 매장을 최우선으로 선택하라(예: 베트남에서 선호 음식이 한식이면 인기도 1위 쌀국수보다 한식당 우선) ④ 같은 조건이면 rank(구글 지도 인기도 순위) 숫자가 작은(인기 높은) 매장을 우선 선택하라. DB에 없는 장소를 절대 지어내지 말고, 각 id 요청 수 이내로만 고르며 중복 배정을 피하라. 영유아·아동 동반 시 카운터 전용·노키즈·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [실제 장소 DB] '+JSON.stringify(catalog);
+    const curatePrompt='너는 한국인 해외 여행 전문 트렌드 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 선택해 각 id의 일정·동선·여행자 조건에 가장 잘 맞는 식당(food)과 카페(cafe)를 배정하라. [엄격 우선순위] ① 요청에 mustCuisine이 있으면 반드시 해당 음식 종류(must:true)에 부합하는 매장만 고르고 다른 음식 종류는 절대 섞지 마라 ② 제외 음식(제외)에 해당하는 매장은 인기도(rank)가 1위여도 무조건 제외하라 ③ mustCuisine이 없고 선호 음식(선호)이 있으면 일반 식당보다 pref:true(선호 음식) 매장을 최우선 선택하라 ④ 글로벌 대형 체인(chain:true, 스타벅스·패스트푸드 등)·쇼핑몰·영화관은 로컬 후보가 없을 때만 최후순위로 두고, 한국인 여행객 사이에서 인기 높고 현지에서만 경험할 수 있는 특색 있는 로컬 맛집·감성 카페('+(styleInfo.promptHint||'한국인 인기 트렌디 로컬 우선')+')를 최우선 선정하라 ⑤ distM(거점 거리)가 가깝고 rank 숫자가 작은 매장을 우선하며 하루 중복 배정을 피하라. DB에 없는 장소를 절대 지어내지 말고, 각 id 요청 수 이내로만 고르라. 영유아·아동 동반 시 카운터 전용·노키즈·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"items":[{"id":"입력 id","food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}],"cafe":[]}]}만 출력. 조건 '+JSON.stringify({여행지:p.destination,인원:p.guestText,테마:p.themes,스타일:styleInfo.labels,선호:p.foodLike,제외:p.foodAvoid})+' 요청 '+JSON.stringify(slotReq)+' [실제 장소 DB] '+JSON.stringify(catalog);
     try{
      const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
      const rows=normalizeCurateRows(parsed);
@@ -754,7 +758,8 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
    ui.show(targetCats.length>2?'카카오맵·한국관광공사에서 식당·카페·명소·체험·전시를 조회하고 있어요':'카카오맵·한국관광공사에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
    try{
     const prefTerms=targetCats.includes('food')?parseFoodTerms(p.foodLike).slice(0,2):[];
-    const dbRes=await fetchDomesticDbBatch([{key:'hub',location:hubLoc,destination:p.destination,categories:targetCats,foodKeywords:prefTerms}]);
+    const styleInfo=resolveDiningStyles(p);
+    const dbRes=await fetchDomesticDbBatch([{key:'hub',location:hubLoc,destination:p.destination,categories:targetCats,foodKeywords:prefTerms,diningStyles:styleInfo.styles}]);
     if(!dbRes.ok){
      if(!error)error=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 검색에 실패했어요.');
      return;
@@ -767,7 +772,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
      return;
     }
     ui.show('국내 실존 주변 장소를 분류·정리하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
-    const curatePrompt='너는 국내 여행 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 명소·자연, activity 체험·레포츠, indoor 전시·박물관·실내, shopping 쇼핑·시장, bar 바·주점)에 count 상한 이내로 배정하라. DB 항목의 cat/type/src(tourapi는 한국관광공사 공식 관광지·문화시설·체험)를 참고해 요청된 모든 분류에 알맞은 장소를 빠짐없이 배정하되, DB에 없는 장소는 절대 지어내지 말고 상호명(name)은 DB 상호명 그대로 유지하며 적합한 장소가 없는 분류만 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
+    const curatePrompt='너는 국내 여행 트렌드 큐레이터다. 반드시 아래 [국내 실재 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 명소·자연, activity 체험·레포츠, indoor 전시·박물관·실내, shopping 쇼핑·시장, bar 바·주점)에 count 상한 이내로 배정하라. food·cafe는 전국 대형 프랜차이즈(chain:true)보다 지역 특색 있는 로컬 맛집·감성 카페('+(styleInfo.promptHint||'한국인 인기 로컬 우선')+')를 최우선 선정하고, 일반 음식점을 cafe에 넣지 마라. DB 항목의 cat/type/src를 참고해 요청된 모든 분류에 알맞은 장소를 빠짐없이 배정하되, DB에 없는 장소는 절대 지어내지 말고 상호명(name)은 DB 상호명 그대로 유지하며 적합한 장소가 없는 분류만 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,스타일:styleInfo.labels,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
     const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
     const cats=parsed?.categories&&typeof parsed.categories==='object'?parsed.categories:(parsed?.hubPlacesData?.[0]?.categories||{});
     for(const [k,n] of Object.entries(request.count)){
@@ -788,6 +793,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
   const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
   const avoidTypes=getAvoidGoogleTypes(p.foodAvoid,childSafe);
   const prefTerms=parseFoodTerms(p.foodLike).slice(0,2);
+  const styleInfo=resolveDiningStyles(p);
   const remaining=[];
   let doneHubs=0,fatalDbStop=false;
   await runWithConcurrency(jobs,jobs.length>1?2:1,async(job)=>{
@@ -800,17 +806,17 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
    const addQ=(qObj,catHint,isPref=false)=>{qList.push(qObj);keyMeta[qObj.key]={catHint,isPref};};
    if(cat){
     if(cat==='food'&&prefTerms.length){
-     prefTerms.forEach((term,ti)=>addQ(buildOverseasCuisineQuery('pf'+ti,hubLoc,hubCoords,term,avoidTypes,false),'food',true));
+     prefTerms.forEach((term,ti)=>addQ(buildOverseasCuisineQuery('pf'+ti,hubLoc,hubCoords,term,avoidTypes,false,styleInfo.styles),'food',true));
     }else{
-     addQ(buildOverseasGeneralQuery('single',hubLoc,hubCoords,cat,avoidTypes,16),cat,false);
+     addQ(buildOverseasGeneralQuery('single',hubLoc,hubCoords,cat,avoidTypes,16,styleInfo.styles),cat,false);
     }
    }else{
     if(prefTerms.length){
-     prefTerms.forEach((term,ti)=>addQ(buildOverseasCuisineQuery('pf'+ti,hubLoc,hubCoords,term,avoidTypes,false),'food',true));
+     prefTerms.forEach((term,ti)=>addQ(buildOverseasCuisineQuery('pf'+ti,hubLoc,hubCoords,term,avoidTypes,false,styleInfo.styles),'food',true));
     }else{
-     addQ(buildOverseasGeneralQuery('f',hubLoc,hubCoords,'food',avoidTypes,16),'food',false);
+     addQ(buildOverseasGeneralQuery('f',hubLoc,hubCoords,'food',avoidTypes,16,styleInfo.styles),'food',false);
     }
-    addQ(buildOverseasGeneralQuery('c',hubLoc,hubCoords,'cafe',[],12),'cafe',false);
+    addQ(buildOverseasGeneralQuery('c',hubLoc,hubCoords,'cafe',[],14,styleInfo.styles),'cafe',false);
     if(!buildOnlyDining){
      addQ(buildOverseasGeneralQuery('sn',hubLoc,hubCoords,'nature',[],14),'nature',false);
      addQ({key:'sa',mode:'text',textQuery:`${hubLoc} 체험 박물관 미술관 쇼핑 기념품`,minRating:4.0,rankPreference:'RELEVANCE',lat:hubCoords?.lat,lng:hubCoords?.lng,radius:3500,pageSize:14},'',false);
@@ -824,7 +830,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
     if((!cat||cat==='food')&&prefTerms.length&&!dbRes.quotaExhausted){
      const prefCnt=Object.entries(keyMeta).filter(([,m])=>m.isPref).flatMap(([k])=>dbRes.results[k]||[]).filter(x=>!matchesFoodAvoid(x,p.foodAvoid)).length;
      if(prefCnt<3){
-      const bakQ=buildOverseasGeneralQuery('f_bak',hubLoc,hubCoords,'food',avoidTypes,14);
+      const bakQ=buildOverseasGeneralQuery('f_bak',hubLoc,hubCoords,'food',avoidTypes,14,styleInfo.styles);
       const bakRes=await fetchPlacesDbBatch([bakQ]);
       if(bakRes.ok){dbRes.results['f_bak']=bakRes.results['f_bak']||[];keyMeta['f_bak']={catHint:'food',isPref:false};}
      }
@@ -846,7 +852,7 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
      return;
     }
     ui.show('인기 검증 주변 장소를 분류·정리하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
-    const curatePrompt='너는 해외 여행 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내·전시, shopping 쇼핑, bar 바·이자카야)에 count 상한 이내로 배정하라. [엄격 우선순위] ① 제외 음식(제외)에 해당하는 식당은 인기도(rank)가 1위여도 무조건 제외하라 ② food 분류는 선호 음식(선호)이 있으면 일반 인기 식당보다 pref:true(선호 음식) 매장을 최우선 선택하라 ③ 같은 조건이면 rank(구글 지도 인기도 순위) 숫자가 작은(인기 높은) 매장을 우선 선택하라. DB에 없는 장소를 절대 지어내지 말고, 적합한 장소가 없는 분류는 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용·카운터 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [실제 장소 DB] '+JSON.stringify(catalog);
+    const curatePrompt='너는 한국인 해외 여행 전문 트렌드 큐레이터다. 반드시 아래 [실제 장소 DB]에 있는 pid만 골라 요청한 categories(food 식당, cafe 카페, nature 자연·명소, activity 체험, indoor 실내·전시, shopping 쇼핑, bar 바·이자카야)에 count 상한 이내로 배정하라. [엄격 우선순위] ① 제외 음식(제외)에 해당하는 식당은 인기도(rank)가 1위여도 무조건 제외하라 ② food 분류는 선호 음식(선호)이 있으면 일반 식당보다 pref:true(선호 음식) 매장을 최우선 선택하라 ③ food·cafe는 글로벌 대형 체인(chain:true)·쇼핑몰·영화관을 피하고 한국인 여행객에게 인기 있는 현지 로컬 맛집·감성 카페('+(styleInfo.promptHint||'한국인 인기 트렌디 로컬 우선')+')를 최우선 선택하라 ④ distM(거점 거리)가 가깝고 rank 숫자가 작은 매장을 우선하라. DB에 없는 장소를 절대 지어내지 말고, 적합한 장소가 없는 분류는 빈 배열 []로 두라. 영유아·아동 동반 시 노키즈·흡연 전용·카운터 전용 매장은 제외하라. 별점·리뷰 수·영업시간은 절대 작성하지 마라. JSON {"categories":{"food":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류(식당만)","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 10분","flags":[]}]}}만 출력. 조건 '+JSON.stringify({거점:h.hubName,여행지:p.destination,인원:p.guestText,테마:p.themes,스타일:styleInfo.labels,선호:p.foodLike,제외:p.foodAvoid,count:request.count})+' [실제 장소 DB] '+JSON.stringify(catalog);
     const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
     const cats=parsed?.categories&&typeof parsed.categories==='object'?parsed.categories:(parsed?.hubPlacesData?.[0]?.categories||{});
     for(const [k,n] of Object.entries(request.count)){

@@ -109,7 +109,25 @@
       copyTextValue(url, '주소가 복사되었습니다! Safari 또는 Chrome 주소창에 붙여넣어 열어 주세요.');
     }
 
-    let changingLibrary=false, expiryTimer;
+    let changingLibrary=false, expiryTimer, sessionExpiredDeferred=false;
+    function hasUnsavedEditorState(){
+      const active=document.activeElement;
+      const wizOpen=!!(document.getElementById('wizard-modal')&&!document.getElementById('wizard-modal').classList.contains('hidden'));
+      const memoDraft=!!(document.getElementById('family-memo-input')?.value||'').trim();
+      return !!(
+        wizOpen||
+        memoDraft||
+        (typeof inlineEditDraft!=='undefined'&&inlineEditDraft)||
+        (typeof titleEditId!=='undefined'&&titleEditId)||
+        (typeof editingMemoId!=='undefined'&&editingMemoId)||
+        (typeof isBookingFormOpen!=='undefined'&&isBookingFormOpen)||
+        (typeof editingBookingId!=='undefined'&&editingBookingId)||
+        (typeof editingExpenseId!=='undefined'&&editingExpenseId)||
+        (typeof editingMemberId!=='undefined'&&editingMemberId)||
+        (typeof working!=='undefined'&&working)||
+        (active&&/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))
+      );
+    }
     function reloadLibrary(){
       if(changingLibrary)return;
       changingLibrary=true;
@@ -122,7 +140,8 @@
       if(!auth)return;
       expiryTimer=setTimeout(()=>{
         const valid=getStoredGoogleAuth();
-        if(valid)armExpiry(valid);else reloadLibrary();
+        if(valid)armExpiry(valid);
+        else if(!hasUnsavedEditorState())reloadLibrary();
       },Math.min(2147483000,Math.max(100,auth.exp*1000-Date.now()-29900)));
     }
     function getStoredGoogleAuth() {
@@ -226,12 +245,27 @@
       }
     }
 
-    function clearStoredGoogleAuth() {
+    function clearStoredGoogleAuth(options = {}) {
       clearTimeout(expiryTimer);
-      if(inMemoryGoogleAuth?.email)queueMicrotask(reloadLibrary);
+      const hadUser = !!inMemoryGoogleAuth?.email;
+      const forceReload = !!options?.forceReload;
       inMemoryGoogleAuth = null;
       try { sessionStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
       try { localStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
+      if (hadUser) {
+        if (!forceReload && hasUnsavedEditorState()) {
+          if (!sessionExpiredDeferred) {
+            sessionExpiredDeferred = true;
+            if (typeof showToast === 'function') {
+              showToast('로그인 세션이 만료되어 이 기기에 임시 저장 중이에요. 편집을 마친 뒤 다시 로그인하면 클라우드에 자동 반영돼요.', true);
+            }
+          }
+          if (typeof paintProxyUi === 'function') queueMicrotask(() => paintProxyUi());
+        } else {
+          sessionExpiredDeferred = false;
+          queueMicrotask(reloadLibrary);
+        }
+      }
     }
 
     function getValidGoogleAuthToken() {
@@ -394,7 +428,8 @@
       if (isProxyMode()) {
         const ex = await exchangeGoogleIdTokenForSession(cred);
         if (!ex.ok) {
-          clearStoredGoogleAuth();
+          inMemoryGoogleAuth = null;
+          try { sessionStorage.removeItem(PROXY_AUTH_STORAGE_KEY); localStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
           paintProxyUi();
           if (statusEl) statusEl.textContent = ex.message || '접근이 허용되지 않은 계정입니다.';
           showToast(ex.message || '로그인에 실패했습니다.', true);
@@ -412,12 +447,17 @@
           renderSavedTripsHome();
         }else{reloadLibrary();return;}
       }
+      const wasDeferred = sessionExpiredDeferred;
+      sessionExpiredDeferred = false;
       armExpiry(auth);
       if (statusEl) statusEl.textContent = '';
       paintProxyUi();
       refreshProxyStatus().then(() => {
         if (document.getElementById('google-login-dialog')?.open) renderGoogleLoginDialogContent();
-        if (proxyStatus.hasDb) void syncTripsWithCloud({ promptUploadLocal: true, silent: false });
+        if (proxyStatus.hasDb) {
+          if (wasDeferred && typeof retryAll82 === 'function') retryAll82();
+          void syncTripsWithCloud({ promptUploadLocal: true, silent: false });
+        }
       });
       closeGoogleLoginDialog();
       showToast(`✅ ${auth.name}님으로 로그인되었습니다!${sessionNote}`);
@@ -565,7 +605,7 @@
     }
 
     function signOutGoogleProxy() {
-      clearStoredGoogleAuth();
+      clearStoredGoogleAuth({ forceReload: true });
       if (typeof google !== 'undefined' && google.accounts?.id) {
         try { google.accounts.id.disableAutoSelect(); } catch {}
       }
@@ -743,86 +783,6 @@
         totalDropped += applyMapsGroundingToPlaceList(obj.items, mapsChunks, strictDrop).dropped;
       }
       if (totalDropped > 0) console.info('[Yeogi] Google Maps 미검증 장소 제거:', totalDropped);
-      return obj;
-    }
-
-    async function verifyUnmatchedPlacesViaProxy(obj, kind, mode = 'international') {
-      if (!isProxyMode() || !proxyStatus.hasPlacesKey || mode === 'domestic' || !obj || typeof obj !== 'object') return obj;
-      const lists = [];
-      if (kind === 'dining' && Array.isArray(obj.items)) {
-        for (const row of obj.items) {
-          if (Array.isArray(row?.food)) lists.push(row.food);
-          if (Array.isArray(row?.cafe)) lists.push(row.cafe);
-        }
-      } else if (kind === 'hubs' && Array.isArray(obj.hubPlacesData)) {
-        for (const hub of obj.hubPlacesData) {
-          if (hub?.categories && typeof hub.categories === 'object') {
-            for (const list of Object.values(hub.categories)) if (Array.isArray(list)) lists.push(list);
-          }
-        }
-      } else if (kind === 'items' && Array.isArray(obj.items)) {
-        lists.push(obj.items);
-      }
-
-      const toVerify = [];
-      const refMap = new Map();
-      lists.forEach((list, li) => {
-        list.forEach((item, ii) => {
-          if (!item || typeof item !== 'object' || item.groundedVerified) return;
-          const key = `p_${li}_${ii}`;
-          const query = [item.localName || item.name, item.localArea || item.areaKo].filter(Boolean).join(' ').trim();
-          if (!query) return;
-          toVerify.push({ key, query });
-          refMap.set(key, { list, item });
-        });
-      });
-      if (!toVerify.length) return obj;
-
-      try {
-        const token = getValidGoogleAuthToken();
-        const headers = { 'Content-Type': 'application/json' };
-        if (token) headers.Authorization = 'Bearer ' + token;
-        const res = await fetch(getProxyWorkerUrl() + '/api/verify-places', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({ places: toVerify.slice(0, 12) })
-        });
-        if (!res.ok) return obj;
-        const data = await res.json().catch(() => null);
-        if (!data?.enabled || !data?.results) return obj;
-
-        const dropItems = new Set();
-        for (const [key, v] of Object.entries(data.results)) {
-          const ref = refMap.get(key);
-          if (!ref) continue;
-          const item = ref.item;
-          if (!v || !v.exists || !v.operational) {
-            dropItems.add(item);
-            continue;
-          }
-          const matched = matchPlaceToMapsChunk(item, [{ maps: { title: v.displayName, uri: v.googleMapsUri || 'https://maps.google.com/', placeId: v.id } }]);
-          if (!matched) {
-            dropItems.add(item);
-            continue;
-          }
-          if (v.googleMapsUri && /^https:\/\//i.test(v.googleMapsUri)) {
-            item.groundedMapsUri = v.googleMapsUri;
-            item.groundedMapsTitle = String(v.displayName || item.name).slice(0, 140);
-            item.groundedMapsPlaceId = String(v.id || '').slice(0, 160);
-            item.groundedVerified = true;
-          }
-          if (typeof v.rating === 'number' && v.rating >= 1 && v.rating <= 5) item.rating = v.rating;
-          if (typeof v.userRatingCount === 'number' && v.userRatingCount > 0) item.reviewCount = v.userRatingCount;
-        }
-        if (dropItems.size > 0) {
-          for (const list of lists) {
-            for (let idx = list.length - 1; idx >= 0; idx--) {
-              if (dropItems.has(list[idx])) list.splice(idx, 1);
-            }
-          }
-          console.info('[Yeogi] Google Places API 미존재/폐업 장소 제거:', dropItems.size);
-        }
-      } catch {}
       return obj;
     }
 

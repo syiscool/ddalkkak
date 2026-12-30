@@ -1,3 +1,45 @@
+    // =========================================================================
+    // 3. 6단계 위자드 제어
+    // =========================================================================
+const W=id=>document.getElementById('wiz-'+id), wizardOriginal=document.getElementById('wizard-modal').innerHTML;
+let updating=null, working=false;
+function wizardPanel(id,title,choices,body){
+ return '<section class="choice"><b>'+title+'</b><div>'+choices.map((s,i)=>'<button type="button" onclick="choosePlan(\''+id+'\','+i+')">'+s+'</button>').join('')+'</div><div id="wiz-'+id+'-panel" class="space-y-3">'+body+'</div></section>'
+}
+function choosePlan(id,n){
+ if(id==='stay'&&n===1)n=2; const panel=W(id+'-panel');panel.dataset.choice=n;panel.hidden=n!==(id==='stay'?2:1);
+ [...panel.previousElementSibling.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===(id==='stay'&&n===2?1:n)));
+}
+function syncAirWrapPlacement(){
+ const airWrap=W('air-wrap');if(!airWrap)return;
+ const isDom=currentWizardMode==='domestic';
+ const slot=W(isDom?'dom-air-slot':'intl-air-slot');
+ if(slot&&airWrap.parentElement!==slot)slot.append(airWrap);
+ const domSelected=getSelectedChipValues('wiz-dom-transport-chips');
+ airWrap.hidden=isDom&&!domSelected.includes('국내선 항공');
+ const titleEl=airWrap.querySelector('.choice > b');
+ if(titleEl)titleEl.textContent=isDom?'✈️ 국내선 항공편을 예약하셨나요?':'항공편을 예약하셨나요?';
+ renderFlightCards();
+}
+function tripStep(){
+ const summary=document.getElementById('trip-recommend-summary');
+ if(summary)summary.textContent=currentWizardMode==='domestic'?'국내 여행은 식당·카페·명소·체험·전시를 함께 추천해요. 국내 장소 검색에는 크레딧을 쓰지 않아요.':'국외 여행은 식당과 카페를 먼저 추천해요. 명소나 체험은 [장소]에서 추가로 추천받을 수 있어요. 추가 추천에는 크레딧이 사용돼요.';
+ const storage=document.getElementById('trip-save-summary');
+ if(storage)storage.textContent=canUseCloudSync()?'다른 기기에서도 같은 구글 계정으로 로그인하면 저장한 여행을 볼 수 있어요.':'현재 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 여행이 사라질 수 있어요.';
+
+ const s=currentWizardStep;
+ W('step-title').textContent=(updating?'수정 · ':'')+WIZARD_TITLES[s-1];W('jump').value=s;W('jump').hidden=!updating;
+ W('fast').hidden=s!==1||!!updating;W('review').hidden=!updating||s===6;
+ W('prev-btn').style.display=s===1?'none':'';
+ W('step-1').parentElement.scrollTop=0;
+ W('period').textContent=W('start-date').value+' ~ '+W('end-date').value+' · 날짜를 비우면 여행 기간을 사용합니다.';
+ W('rent-wrap').hidden=!getSelectedChipValues('wiz-'+(currentWizardMode==='domestic'?'dom':'intl')+'-transport-chips').includes('렌터카');
+ syncAirWrapPlacement();
+ paintDomesticTickets();
+ paintRental();
+ if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
+}
+
 function openWizard(mode='international',step=1,r=null){
  if(r&&isSampleTripId(r.id)){blockSampleOnlyFeature('AI 가이드북 재설계');return;}
  if(r&&!mayEditGuide(r.id))return;
@@ -88,7 +130,7 @@ function hydrate(r){
  }
  for(const [k,id] of Object.entries(inputsMap))W(id).value=p[k]||'';
  guestCounts=p.guests||guestCounts;updateGuestSummary();onTripDateChanged();
- for(const [id,arr] of [['theme',p.themes],['intl-transport',p.transports],['dom-transport',p.transports]])W(id+'-chips').querySelectorAll('button').forEach(b=>setChipState(b,!!arr?.includes(b.dataset.value)));
+ for(const [id,arr] of [['theme',p.themes],['intl-transport',p.transports],['dom-transport',p.transports],['food-style',p.foodStyles]])W(id+'-chips')?.querySelectorAll('button').forEach(b=>setChipState(b,!!arr?.includes(b.dataset.value)));
  if(r.mode==='domestic'&&p.domesticTickets?.flight&&!p.out?.length&&!p.in?.length){
   const legacyAir=p.domesticTickets.flight;
   for(const dir of ['out','in'])if(legacyAir[dir])p[dir]=[legacyAir[dir]];

@@ -21,3 +21,18 @@
 #dash82 table{width:100%;white-space:nowrap}
 #dash82 th,#dash82 td{padding:9px;border-bottom:1px solid #eeeaf4;text-align:right}
 #dash82 tr>*:first-child{text-align:left}
+
+#diag88{margin-top:16px;padding-top:4px;border-top:1px solid #eae6f1}
+.diag88-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.diag88-row input{flex:1 1 140px;min-height:42px;padding:8px 11px;border:1px solid #cdc4db;border-radius:10px;font-size:14px}
+.diag88-row button{min-height:42px;white-space:nowrap}
+.diag88-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.diag88-card{background:#f7f5fc;border:1px solid #e6dff2;border-radius:12px;padding:10px 12px}
+.diag88-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.diag88-ok,.diag88-err,.diag88-warn{font-size:12px;font-weight:750;padding:2px 8px;border-radius:999px}
+.diag88-ok{background:#e5f1eb;color:#1f6849}
+.diag88-err{background:#ffedef;color:#a32132}
+.diag88-warn{background:#fff2de;color:#884900}
+.diag88-sub{font-size:12.5px;color:#675e78;margin-top:5px;line-height:1.45}
+.diag88-err-msg{font-size:12.5px;color:#a32132;margin-top:5px;font-weight:600;word-break:break-word}
+@media(max-width:560px){.diag88-grid{grid-template-columns:1fr}}

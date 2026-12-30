@@ -40,6 +40,7 @@ areaOnly: !row.querySelector('.confirmed').checked,
       }).filter(a => a.place || a.activity);
 
       const rhythm = document.querySelector('input[name="wiz-rhythm"]:checked')?.value || '하루 3끼 · 정석 리듬';
+      const foodStyles = getSelectedChipValues('wiz-food-style-chips');
       const foodLike = document.getElementById('wiz-food-like').value.trim();
       const foodAvoid = document.getElementById('wiz-food-avoid').value.trim();
       const specialNotes = document.getElementById('wiz-special-notes').value.trim();
@@ -49,7 +50,7 @@ areaOnly: !row.querySelector('.confirmed').checked,
         guests: { ...guestCounts }, guestText: document.getElementById('wiz-guest-summary').textContent,
         themes, flightsOut, flightsIn, transports,
         rentalPickup, rentalReturn, rentalPickupPlace, rentalReturnPlace, rentalNote, rentalCode, domTransportNote,
-        hotels, autoAiAll, pace, anchors, rhythm, foodLike, foodAvoid, specialNotes
+        hotels, autoAiAll, pace, anchors, rhythm, foodStyles, foodLike, foodAvoid, specialNotes
       };
     }
 

@@ -247,9 +247,6 @@ async function requestGemini(provider,key,parts,limit,kind,mode='international')
   if(Array.isArray(groundingChunks)&&groundingChunks.length){
    enrichResultWithGrounding(parsed,groundingChunks,kind,mode);
   }
-  if(useProxy&&proxyStatus.hasPlacesKey&&mode!=='domestic'){
-   await verifyUnmatchedPlacesViaProxy(parsed,kind,mode);
-  }
  }
  return parsed??text;
 }
