@@ -434,7 +434,7 @@
             <div class="w-full rounded-2xl bg-ivory border border-gray-200 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
               <div class="flex items-center gap-2">
                 <span class="font-bold text-navy">💱 기준 환율</span>
-                <span class="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[11px] font-semibold text-gray-500">${st.rateFetchedDate ? '당일 기준' : '기본 환율'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-white border border-gray-200 text-[11px] font-semibold text-gray-500">${isSampleTripId(rec.id) ? '체험용 예시 환율' : st.rateFetchedDate ? '당일 기준' : '기본 환율'}</span>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <label class="inline-flex items-center gap-1.5 bg-white border border-gray-200 rounded-xl px-2.5 py-1">

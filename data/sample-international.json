@@ -2,20 +2,20 @@
   "id": "sample_international_fukuoka",
   "mode": "international",
   "createdAt": "2027-01-01T00:00:00.000Z",
-  "updatedAt": 1798761600000,
+  "updatedAt": 1799712000000,
   "data": {
     "tripMeta": {
-      "title": "후쿠오카 & 유후인 아이 동반 2박 3일 여행",
+      "title": "후쿠오카(인기순으로 자르는 방식으로 장소 추천) (사본)",
       "countryFlag": "🇯🇵",
       "dateRange": "2027-01-11 ~ 2027-01-13 · 2박 3일",
       "travelers": "성인 2명 · 영유아 1명",
       "currency": "JPY (엔화)",
-      "mealRhythm": "하루 5회 · 아이 맞춤 (삼시세끼 + 오전·오후 간식)"
+      "mealRhythm": "하루 3끼 · 정석 리듬 (아침·점심·저녁 + 매 끼니 카페 추천)"
     },
     "planInput": {
       "mode": "international",
       "destination": "후쿠오카",
-      "origin": "부산",
+      "origin": "부산 망미역",
       "startDate": "2027-01-11",
       "endDate": "2027-01-13",
       "guests": {
@@ -29,10 +29,10 @@
         "미식 · 로컬맛집 투어"
       ],
       "flightsOut": [
-        "부산 -> 후쿠오카, 1월 11일 (월), 에어부산 오전편"
+        "부산 -> 후쿠오카, 1월 11일 (월), 에어부산 BX 0505"
       ],
       "flightsIn": [
-        "후쿠오카 -> 부산, 1월 13일 (수), 에어부산 오후편"
+        "후쿠오카 -> 부산, 1월 13일 (수), 에어부산 BX 0510"
       ],
       "transports": [
         "렌터카"
@@ -65,7 +65,7 @@
         }
       ],
       "autoAiAll": false,
-      "pace": "여유롭게 (휴식·유모차·부모님 배려)",
+      "pace": "여유롭게 (충분한 휴식 · 느긋한 동선)",
       "anchors": [
         {
           "date": "2027-01-11",
@@ -89,17 +89,26 @@
           "date": "2027-01-12",
           "timeSlot": "저녁",
           "place": "텐진",
-          "activity": "쇼핑 및 스시 맛집에서 식사"
+          "activity": "쇼핑하고 저녁에 스시 맛집"
         },
         {
           "date": "2027-01-13",
           "timeSlot": "오전",
           "place": "라라포트",
           "activity": "장난감 미술관"
+        },
+        {
+          "date": "2027-01-11",
+          "timeSlot": "저녁",
+          "place": "유후인",
+          "activity": "야끼니꾸"
         }
       ],
-      "rhythm": "하루 5회 · 아이 맞춤 (삼시세끼 + 오전·오후 간식)",
-      "foodLike": "스시, 우동",
+      "rhythm": "하루 3끼 · 정석 리듬 (아침·점심·저녁 + 매 끼니 카페 추천)",
+      "foodStyles": [
+        "trendy"
+      ],
+      "foodLike": "스시, 우동, 야끼니꾸",
       "foodAvoid": "",
       "specialNotes": "",
       "air": 1,
@@ -111,7 +120,7 @@
         {
           "from": "",
           "to": "",
-          "text": "부산 -> 후쿠오카, 1월 11일 (월), 에어부산 오전편",
+          "text": "부산 -> 후쿠오카, 1월 11일 (월), 에어부산 BX 0505",
           "dates": [
             "",
             ""
@@ -126,7 +135,7 @@
         {
           "from": "",
           "to": "",
-          "text": "후쿠오카 -> 부산, 1월 13일 (수), 에어부산 오후편",
+          "text": "후쿠오카 -> 부산, 1월 13일 (수), 에어부산 BX 0510",
           "dates": [
             "",
             ""
@@ -144,272 +153,99 @@
       {
         "day": 1,
         "dateLabel": "1/11(월)",
-        "themeTitle": "후쿠오카 입국 및 유후인 료칸 이동",
+        "themeTitle": "후쿠오카 입국 및 유후인 감성 료칸 이동",
         "mapStops": [
           {
             "order": 1,
             "name": "후쿠오카 공항",
-            "time": "09:30",
+            "time": "10:00",
             "lat": 33.5859,
             "lng": 130.4506,
             "note": "공항 도착 및 입국 심사"
           },
           {
             "order": 2,
-            "name": "유후인 긴린코 호수",
+            "name": "유후인",
             "time": "15:00",
-            "lat": 33.2676,
-            "lng": 131.3639,
-            "note": "유후인 산책 및 간식"
+            "lat": 33.2643,
+            "lng": 131.3567,
+            "note": "유후인 거리 산책 및 간식"
           },
           {
             "order": 3,
             "name": "유후인 오카에리 료칸",
-            "time": "17:30",
-            "lat": 33.2625,
-            "lng": 131.3562,
+            "time": "17:00",
+            "lat": 33.26,
+            "lng": 131.36,
             "note": "체크인 및 휴식"
           }
         ],
         "events": [
           {
-            "time": "08:00 ~ 09:10",
-            "badge": "✈️ 이동",
-            "title": "부산 출발 후쿠오카 도착",
-            "desc": "에어부산 오전편 탑승 및 후쿠오카 공항 이동",
+            "time": "08:30 ~ 10:00",
+            "badge": "🚆 이동",
+            "title": "부산 출발 및 후쿠오카 도착",
+            "desc": "에어부산 BX 0505편을 타고 후쿠오카 공항으로 이동합니다.",
             "transit": {
               "mode": "비행기",
-              "route": "김해공항 → 후쿠오카공항",
-              "duration": "약 1시간 10분",
-              "tip": "기내식 미포함으로 간단한 간식 준비"
+              "route": "김해국제공항 → 후쿠오카공항",
+              "duration": "약 55분",
+              "tip": "영유아 동반 탑승 서비스 우선 이용을 확인하세요."
             },
             "tips": [
-              "영유아 동반 입국 심사 패스트트랙 확인"
+              "기내에서 아이가 칭얼거리지 않도록 장난감을 준비하세요."
             ],
-            "areaName": "후쿠오카 공항",
-            "basePoint": "후쿠오카 공항",
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
             "mustCuisine": "",
             "places": []
           },
           {
-            "time": "09:10 ~ 10:30",
+            "time": "10:00 ~ 12:00",
             "badge": "🍽️ 식당",
-            "title": "공항 근처 아침 식사",
-            "desc": "아이와 함께 먹기 좋은 부드러운 우동",
+            "title": "공항 근처 가벼운 아침 식사",
+            "desc": "후쿠오카 공항 인근에서 트렌디한 브런치와 우동을 즐깁니다.",
             "transit": {
               "mode": "도보",
-              "route": "후쿠오카 공항 도착 로비 → 공항 식당가",
-              "duration": "약 15분",
-              "tip": "이동 전 가볍게 식사 해결"
+              "route": "후쿠오카공항 터미널",
+              "duration": "약 20분",
+              "tip": "유모차 이동이 편리한 식당을 선택합니다."
             },
             "tips": [
-              "유아용 의자 구비 여부 확인"
+              "아이가 먹기 좋은 부드러운 면 요리를 선택하세요."
             ],
-            "areaName": "후쿠오카 공항",
-            "basePoint": "후쿠오카 공항",
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
             "mustCuisine": "우동",
             "places": [
               {
-                "name": "마키노우동 공항점",
-                "localName": "마키노우동 공항점",
-                "localArea": "2-chōme-4-30 Higashihirao, Hakata Ward, Fukuoka",
+                "name": "니시무라 스시",
+                "localName": "니시무라 스시",
+                "localArea": "Fukuoka, Hakata Ward, Shimousui, 767-1 空港 国内線ターミナルビル ３F",
                 "branch": "",
-                "areaKo": "하카타구",
+                "areaKo": "하카타",
                 "tag": "식당",
                 "known": true,
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.5835045,
-                "lng": 130.4570315,
-                "groundedMapsUri": "https://maps.google.com/?cid=4605552942591107844&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "마키노우동 공항점",
-                "groundedMapsPlaceId": "ChIJWRzTsxCQQTURBONlAQA26j8",
+                "lat": 33.5968422,
+                "lng": 130.44795489999998,
+                "groundedMapsUri": "https://maps.google.com/?cid=1711124221532261054&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "니시무라 스시",
+                "groundedMapsPlaceId": "ChIJ_22bPgiRQTURvkr_3mkivxc",
+                "dbPrimaryType": "sushi_restaurant",
                 "groundedVerified": true,
-                "desc": "공항 인근에서 빠르게 즐길 수 있는 전통 있는 우동 맛집입니다.",
-                "tip": "면의 익힘 정도를 선택할 수 있습니다.",
-                "distance": "도보 약 10분",
-                "cuisine": "우동",
-                "mapQuery": "마키노우동 공항점 2-chōme-4-30 Higashihirao, Hakata Ward, Fukuoka"
-              },
-              {
-                "name": "하카타 야리우동 벳테이",
-                "localName": "하카타 야리우동 벳테이",
-                "localArea": "Fukuoka, Hakata Ward, Shimousui, 767-1 国内線ターミナルビル 3F",
-                "branch": "",
-                "areaKo": "하카타구",
-                "tag": "식당",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.598586499999996,
-                "lng": 130.44774519999999,
-                "groundedMapsUri": "https://maps.google.com/?cid=2310746009395611593&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "하카타 야리우동 벳테이",
-                "groundedMapsPlaceId": "ChIJRdFojSCQQTURyUctsEBrESA",
-                "groundedVerified": true,
-                "desc": "독특한 우엉 튀김이 올라간 대표 우동을 맛볼 수 있는 곳입니다.",
-                "tip": "공항 터미널 내에 있어 이동이 편리합니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "우동",
-                "mapQuery": "하카타 야리우동 벳테이 Fukuoka, Hakata Ward, Shimousui, 767-1 国内線ターミナルビル 3F"
-              },
-              {
-                "name": "스타벅스커피 하카타노모리점",
-                "localName": "스타벅스커피 하카타노모리점",
-                "localArea": "1-chōme-71-9 Higashihirao, Hakata Ward, Fukuoka",
-                "branch": "",
-                "areaKo": "하카타구",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.5894566,
-                "lng": 130.45795680000003,
-                "groundedMapsUri": "https://maps.google.com/?cid=6335775516877559960&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "스타벅스커피 하카타노모리점",
-                "groundedMapsPlaceId": "ChIJeyKEFByQQTURmJgapEMy7Vc",
-                "groundedVerified": true,
-                "desc": "자연 친화적인 분위기에서 여유롭게 커피를 즐길 수 있는 카페입니다.",
-                "tip": "아이와 함께 산책하기 좋은 주변 환경을 갖추고 있습니다.",
-                "distance": "도보 약 8분",
-                "cuisine": "커피숍",
-                "mapQuery": "스타벅스커피 하카타노모리점 1-chōme-71-9 Higashihirao, Hakata Ward, Fukuoka"
-              }
-            ]
-          },
-          {
-            "time": "10:30 ~ 11:30",
-            "badge": "☕ 카페",
-            "title": "오전 간식 타임",
-            "desc": "비행 피로를 풀기 위한 음료 및 빵 간식",
-            "transit": {
-              "mode": "도보",
-              "route": "공항 식당가 → 공항 내 카페",
-              "duration": "약 10분",
-              "tip": "아이 간식 보충"
-            },
-            "tips": [
-              "아이 음료 및 물 섭취 필수"
-            ],
-            "areaName": "후쿠오카 공항",
-            "basePoint": "후쿠오카 공항",
-            "mustCuisine": "",
-            "places": [
-              {
-                "name": "스타벅스커피 하카타노모리점",
-                "localName": "스타벅스커피 하카타노모리점",
-                "localArea": "1-chōme-71-9 Higashihirao, Hakata Ward, Fukuoka",
-                "branch": "",
-                "areaKo": "하카타",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.5894566,
-                "lng": 130.45795680000003,
-                "groundedMapsUri": "https://maps.google.com/?cid=6335775516877559960&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "스타벅스커피 하카타노모리점",
-                "groundedMapsPlaceId": "ChIJeyKEFByQQTURmJgapEMy7Vc",
-                "groundedVerified": true,
-                "desc": "공항 인근에서 여유롭게 커피를 즐길 수 있는 매장입니다.",
-                "tip": "가볍게 들러 휴식하기 좋습니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "커피숍/커피 전문점",
-                "mapQuery": "스타벅스커피 하카타노모리점 1-chōme-71-9 Higashihirao, Hakata Ward, Fukuoka"
-              },
-              {
-                "name": "코메다 커피",
-                "localName": "코메다 커피",
-                "localArea": "1-chōme-16-20 Higashinaka, Hakata Ward, Fukuoka",
-                "branch": "",
-                "areaKo": "하카타",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.575837899999996,
-                "lng": 130.4430893,
-                "groundedMapsUri": "https://maps.google.com/?cid=9457276946622882830&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "코메다 커피",
-                "groundedMapsPlaceId": "ChIJhUwiXEeQQTURDqTysUb_PoM",
-                "groundedVerified": true,
-                "desc": "편안한 분위기에서 다양한 음료를 맛볼 수 있는 카페입니다.",
+                "desc": "공항 근처에서 신선한 초밥을 즐길 수 있는 맛집입니다.",
                 "tip": "아이와 함께 방문하기 좋습니다.",
-                "distance": "도보 약 10분",
-                "cuisine": "카페",
-                "mapQuery": "코메다 커피 1-chōme-16-20 Higashinaka, Hakata Ward, Fukuoka"
-              }
-            ]
-          },
-          {
-            "time": "12:00 ~ 13:30",
-            "badge": "🚗 이동",
-            "title": "렌터카 인수 및 유후인 이동",
-            "desc": "공항 렌터카 셔틀 이용 후 차량 인수, 유후인으로 고속도로 이동",
-            "transit": {
-              "mode": "자차",
-              "route": "후쿠오카 공항 렌터카 셔틀승강장 → 오이타 고속도로 → 유후인",
-              "duration": "약 1시간 30분",
-              "tip": "카시트 장착 상태 최종 확인"
-            },
-            "tips": [
-              "ETC 카드 정상 삽입 확인"
-            ],
-            "areaName": "후쿠오카 공항",
-            "basePoint": "후쿠오카 공항",
-            "mustCuisine": "",
-            "places": []
-          },
-          {
-            "time": "12:30 ~ 13:30",
-            "badge": "🍽️ 식당",
-            "title": "이동 중 점심 식사",
-            "desc": "규슈 고속도로 휴게소에서 가벼운 현지식 점심",
-            "transit": {
-              "mode": "자차",
-              "route": "고속도로 휴게소",
-              "duration": "약 30분",
-              "tip": "휴게소 주차 편리"
-            },
-            "tips": [
-              "아이가 먹기 편한 메뉴 선택"
-            ],
-            "areaName": "야마구치/오이타 고속도로",
-            "basePoint": "고속도로 휴게소",
-            "mustCuisine": "",
-            "places": [
-              {
-                "name": "효탄 노 카이텐 스시",
-                "localName": "효탄 노 카이텐 스시",
-                "localArea": "Fukuoka, Chuo Ward, Tenjin, 2-chōme−11−3 ソラリアステージ専門店街 B2F",
-                "branch": "",
-                "areaKo": "텐진",
-                "tag": "식당",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.5897505,
-                "lng": 130.3989819,
-                "groundedMapsUri": "https://maps.google.com/?cid=3329538142405645785&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "효탄 노 카이텐 스시",
-                "groundedMapsPlaceId": "ChIJK35BlvCRQTUR2dUzxEzlNC4",
-                "groundedVerified": true,
-                "desc": "신선한 재료로 만든 스시를 회전식으로 즐길 수 있는 인기 맛집입니다.",
-                "tip": "웨이팅이 있을 수 있으니 조금 서두르세요.",
-                "distance": "도보 약 5분",
-                "cuisine": "스시/초밥집",
-                "mapQuery": "효탄 노 카이텐 스시 Fukuoka, Chuo Ward, Tenjin, 2-chōme−11−3 ソラリアステージ専門店街 B2F"
+                "distance": "도보 약 15분",
+                "cuisine": "스시",
+                "mapQuery": "니시무라 스시 Fukuoka, Hakata Ward, Shimousui, 767-1 空港 国内線ターミナルビル ３F"
               },
               {
-                "name": "마키노우동 하카타버스터미널점",
-                "localName": "마키노우동 하카타버스터미널점",
-                "localArea": "Fukuoka, Hakata Ward, Hakataekichūōgai, 2−1 Ｂ１Ｆ",
+                "name": "스시 사카바",
+                "localName": "스시 사카바(마잉구점)",
+                "localArea": "Fukuoka, Hakata Ward, Hakataekichūōgai, 1−1 １ 博多 マイング横丁",
                 "branch": "",
                 "areaKo": "하카타",
                 "tag": "식당",
@@ -417,17 +253,18 @@
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.5916384,
-                "lng": 130.419984,
-                "groundedMapsUri": "https://maps.google.com/?cid=10009881410028058926&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "마키노우동 하카타버스터미널점",
-                "groundedMapsPlaceId": "ChIJtTPCpMWRQTURLjmCmBs-6oo",
+                "lat": 33.5906683,
+                "lng": 130.4207178,
+                "groundedMapsUri": "https://maps.google.com/?cid=14599265820375716946&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "스시 사카바(마잉구점)",
+                "groundedMapsPlaceId": "ChIJbTpEtZGRQTURUhT_1OkCm8o",
+                "dbPrimaryType": "sushi_restaurant",
                 "groundedVerified": true,
-                "desc": "부드러운 면발과 진한 국물이 매력적인 대표 우동 전문점입니다.",
-                "tip": "취향에 맞게 면의 익힘 정도를 선택할 수 있습니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "일본 음식점",
-                "mapQuery": "마키노우동 하카타버스터미널점 Fukuoka, Hakata Ward, Hakataekichūōgai, 2−1 Ｂ１Ｆ"
+                "desc": "다양한 종류의 스시를 가볍게 맛볼 수 있습니다.",
+                "tip": "마잉구 상가 내에 위치해 찾기 쉽습니다.",
+                "distance": "도보 약 20분",
+                "cuisine": "스시",
+                "mapQuery": "스시 사카바(마잉구점) Fukuoka, Hakata Ward, Hakataekichūōgai, 1−1 １ 博多 マイング横丁"
               },
               {
                 "name": "후글렌 후쿠오카",
@@ -445,179 +282,339 @@
                 "groundedMapsUri": "https://maps.google.com/?cid=6073354343233127960&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
                 "groundedMapsTitle": "후글렌 후쿠오카",
                 "groundedMapsPlaceId": "ChIJKX39tuWRQTURGIZ835jjSFQ",
+                "dbPrimaryType": "coffee_shop",
                 "groundedVerified": true,
-                "desc": "향긋한 커피와 편안한 분위기를 즐길 수 있는 유명 카페입니다.",
-                "tip": "시그니처 드립커피를 맛보세요.",
-                "distance": "도보 약 5분",
-                "cuisine": "커피숍/커피 전문점",
+                "desc": "북유럽풍의 감성적인 인테리어가 돋보이는 카페입니다.",
+                "tip": "스페셜티 커피를 맛보세요.",
+                "distance": "도보 약 10분",
+                "cuisine": "커피",
                 "mapQuery": "후글렌 후쿠오카 Fukuoka, Hakata Ward, Hakataekihigashi, 1-chōme−18−33 博多イーストテラス １階"
               }
             ]
           },
           {
-            "time": "15:00 ~ 17:00",
-            "badge": "🪂 액티비티",
-            "title": "유후인 거리 산책 및 간식",
-            "desc": "유후인 거리 구경 및 유명 간식 맛보기",
-            "transit": {
-              "mode": "자차",
-              "route": "유후인 IC → 유후인 상점가 주차장",
-              "duration": "약 20분",
-              "tip": "거리 내 보행자 주의"
-            },
-            "tips": [
-              "유모차 대여 또는 휴대용 유모차 활용"
-            ],
-            "areaName": "유후인",
-            "basePoint": "유후인 긴린코 호수",
-            "mustCuisine": "",
-            "places": [
-              {
-                "name": "스누피차야 유후인점",
-                "localName": "스누피차야 유후인점",
-                "localArea": "1540-2 Yufuinchō Kawakami, Yufu",
-                "branch": "",
-                "areaKo": "유후인",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.2665748,
-                "lng": 131.36561709999998,
-                "groundedMapsUri": "https://maps.google.com/?cid=11720794233405121057&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "스누피차야 유후인점",
-                "groundedMapsPlaceId": "ChIJg8kh-H6uRjURISKPf0GgqKI",
-                "groundedVerified": true,
-                "desc": "귀여운 스누피 테마의 음료와 디저트를 즐길 수 있습니다.",
-                "tip": "인기가 많아 대기가 발생할 수 있습니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "카페",
-                "mapQuery": "스누피차야 유후인점 1540-2 Yufuinchō Kawakami, Yufu"
-              },
-              {
-                "name": "유후인 미르히",
-                "localName": "유후인 미르히",
-                "localArea": "3015-1 Yufuinchō Kawakami, Yufu",
-                "branch": "",
-                "areaKo": "유후인",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.2662305,
-                "lng": 131.3615926,
-                "groundedMapsUri": "https://maps.google.com/?cid=9729263317818336382&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "유후인 미르히",
-                "groundedMapsPlaceId": "ChIJM8C0UX-uRjURfuTMkHBJBYc",
-                "groundedVerified": true,
-                "desc": "부드러운 치즈케이크가 유명한 인기 디저트 가게입니다.",
-                "tip": "테이크아웃해 가며 먹기 좋습니다.",
-                "distance": "도보 약 8분",
-                "cuisine": "디저트",
-                "mapQuery": "유후인 미르히 3015-1 Yufuinchō Kawakami, Yufu"
-              }
-            ]
-          },
-          {
-            "time": "15:30 ~ 16:00",
+            "time": "12:00 ~ 13:00",
             "badge": "☕ 카페",
-            "title": "오후 간식 (유후인 디저트)",
-            "desc": "유후인 명물 롤케이크 및 따뜻한 차",
+            "title": "모닝 커피 타임",
+            "desc": "이국적인 감성의 로컬 카페에서 커피를 마십니다.",
             "transit": {
               "mode": "도보",
-              "route": "유후인 상점가 도보 이동",
+              "route": "식당 → 인근 카페",
               "duration": "약 10분",
-              "tip": "아이와 함께 잠시 휴식"
+              "tip": "테이크아웃도 좋습니다."
             },
             "tips": [
-              "당 충전 및 휴식 시간"
+              "디카페인 음료가 있는지 확인하세요."
             ],
-            "areaName": "유후인",
-            "basePoint": "유후인 긴린코 호수",
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
             "mustCuisine": "",
             "places": [
               {
-                "name": "비스피크",
-                "localName": "비스피크",
-                "localArea": "3040-2 Yufuinchō Kawakami, Yufu",
+                "name": "후르츠가든 신선",
+                "localName": "후르츠가든 신선",
+                "localArea": "Fukuoka, Hakata Ward, Hakataekichūōgai, 1−1 博多デイトス１Ｆ いっぴん通り",
                 "branch": "",
-                "areaKo": "유후인",
+                "areaKo": "하카타",
                 "tag": "카페",
                 "known": true,
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.2653853,
-                "lng": 131.35938439999998,
-                "groundedMapsUri": "https://maps.google.com/?cid=18030939770517066194&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "비스피크",
-                "groundedMapsPlaceId": "ChIJO7RnQNetRjUR0hEidDDEOvo",
+                "lat": 33.589809599999995,
+                "lng": 130.4209814,
+                "groundedMapsUri": "https://maps.google.com/?cid=9204330764051472854&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "후르츠가든 신선",
+                "groundedMapsPlaceId": "ChIJSWyUTj6RQTUR1uF8MhBavH8",
+                "dbPrimaryType": "cafe",
                 "groundedVerified": true,
-                "desc": "부드러운 롤케이크로 유명한 명소입니다.",
-                "tip": "오후에는 품절될 수 있으니 서두르세요.",
-                "distance": "도보 약 10분",
-                "cuisine": "케이크",
-                "mapQuery": "비스피크 3040-2 Yufuinchō Kawakami, Yufu"
+                "desc": "신선한 과일과 디저트를 즐길 수 있는 곳입니다.",
+                "tip": "가볍게 당을 충전하기 좋습니다.",
+                "distance": "도보 약 20분",
+                "cuisine": "디저트",
+                "mapQuery": "후르츠가든 신선 Fukuoka, Hakata Ward, Hakataekichūōgai, 1−1 博多デイトス１Ｆ いっぴん通り"
               },
               {
-                "name": "미피모리노 키친&베이커리",
-                "localName": "미피모리노 키친&베이커리",
-                "localArea": "1503-8 Yufuinchō Kawakami, Yufu",
+                "name": "BOUL'ANGE",
+                "localName": "BOUL'ANGE",
+                "localArea": "Fukuoka, Hakata Ward, Hakata Ekimae, 2-chōme−20−1 大博多ビル １Ｆ",
                 "branch": "",
-                "areaKo": "유후인",
+                "areaKo": "하카타",
                 "tag": "카페",
                 "known": true,
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.267188,
-                "lng": 131.3656948,
-                "groundedMapsUri": "https://maps.google.com/?cid=17618548799155950761&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "미피모리노 키친&베이커리",
-                "groundedMapsPlaceId": "ChIJMVihsxitRjURqVSTJ8mogfQ",
+                "lat": 33.592555,
+                "lng": 130.41569099999998,
+                "groundedMapsUri": "https://maps.google.com/?cid=13731092236704411488&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "BOUL'ANGE",
+                "groundedMapsPlaceId": "ChIJu_ygu2uRQTURYO_jiqOjjr4",
+                "dbPrimaryType": "bakery",
                 "groundedVerified": true,
-                "desc": "귀여운 미피 캐릭터 빵과 베이커리를 판매합니다.",
-                "tip": "아이와 함께 방문하기 좋습니다.",
-                "distance": "도보 약 3분",
-                "cuisine": "제과점",
-                "mapQuery": "미피모리노 키친&베이커리 1503-8 Yufuinchō Kawakami, Yufu"
+                "desc": "고소한 빵 냄새가 가득한 인기 베이커리 카페입니다.",
+                "tip": "크루아상이 특히 유명합니다.",
+                "distance": "도보 약 25분",
+                "cuisine": "베이커리",
+                "mapQuery": "BOUL'ANGE Fukuoka, Hakata Ward, Hakata Ekimae, 2-chōme−20−1 大博多ビル １Ｆ"
               }
             ]
           },
           {
-            "time": "17:30 ~ 20:00",
-            "badge": "🏨 숙소",
-            "title": "유후인 오카에리 료칸 체크인 및 휴식",
-            "desc": "료칸 입실 및 온천욕, 객실 휴식",
+            "time": "12:00 ~ 15:00",
+            "badge": "🚆 이동",
+            "title": "렌터카 인수 및 유후인 이동",
+            "desc": "공항에서 렌터카를 인수하고 유후인으로 안전하게 이동합니다.",
             "transit": {
               "mode": "자차",
-              "route": "유후인 상점가 → 유후인 오카에리 료칸",
-              "duration": "약 10분",
-              "tip": "좁은 골목길 서행 운전"
+              "route": "후쿠오카공항 → 유후인 오카에리 료칸",
+              "duration": "약 1시간 30분",
+              "tip": "유아용 카시트 장착 상태를 꼭 확인하세요."
             },
             "tips": [
-              "체크인 시 유아용 유카타 확인"
+              "고속도로 주행 시 안전 운전에 유의하세요."
             ],
             "areaName": "유후인",
-            "basePoint": "유후인 오카에리 료칸",
+            "basePoint": "유후인",
             "mustCuisine": "",
             "places": []
           },
           {
-            "time": "18:30 ~ 19:30",
-            "badge": "🍽️ 식당",
-            "title": "료칸 근처 저녁 식사",
-            "desc": "유후인 시내 가이세키풍 로컬 식당에서 저녁",
+            "time": "15:00 ~ 17:00",
+            "badge": "🪂 액티비티",
+            "title": "유후인 거리 산책 및 간식",
+            "desc": "유후인 아기자기한 상점가를 구경하고 유명 디저트 간식을 맛봅니다.",
             "transit": {
-              "mode": "자차",
-              "route": "오카에리 료칸 → 유후인 시내 식당",
-              "duration": "약 10분",
-              "tip": "주차 공간 사전 확인"
+              "mode": "도보",
+              "route": "유후인 거리",
+              "duration": "자유 산책",
+              "tip": "길이 좁을 수 있어 유모차 이용 시 주의하세요."
             },
             "tips": [
-              "아이 동반 식사 친화적인 곳으로 선택"
+              "아이가 좋아하는 달콤한 디저트를 맛보세요."
+            ],
+            "areaName": "유후인",
+            "basePoint": "유후인",
+            "mustCuisine": "",
+            "places": [
+              {
+                "name": "미르히 도넛 앤 카페",
+                "localName": "미르히 도넛 앤 카페",
+                "localArea": "Yufu, Yufuinchō Kawakita, 井出ノ口5−26",
+                "branch": "",
+                "areaKo": "유후인",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.262919,
+                "lng": 131.3559075,
+                "groundedMapsUri": "https://maps.google.com/?cid=6426208188855989503&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "미르히 도넛 앤 카페",
+                "groundedMapsPlaceId": "ChIJPZKwHNqtRjUR_7R33Ux6Llk",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "부드러운 치즈케이크와 도넛이 유명한 핫플입니다.",
+                "tip": "간식으로 가볍게 즐기기 좋습니다.",
+                "distance": "도보 약 5분",
+                "cuisine": "디저트",
+                "mapQuery": "미르히 도넛 앤 카페 Yufu, Yufuinchō Kawakita, 井出ノ口5−26"
+              },
+              {
+                "name": "바람의언덕",
+                "localName": "바람의언덕",
+                "localArea": "2485-3 Yufuinchō Kawakami, Yufu",
+                "branch": "",
+                "areaKo": "유후인",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2606815,
+                "lng": 131.3653505,
+                "groundedMapsUri": "https://maps.google.com/?cid=16212611044760458390&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "바람의언덕",
+                "groundedMapsPlaceId": "ChIJxw3qWhWvRjURlpSF3NjD_uA",
+                "dbPrimaryType": "coffee_shop",
+                "groundedVerified": true,
+                "desc": "유후인의 자연 경관을 감상하며 차 한 잔의 여유를 즐길 수 있습니다.",
+                "tip": "창가 자리에 앉아 경치를 감상해보세요.",
+                "distance": "도보 약 10분",
+                "cuisine": "커피",
+                "mapQuery": "바람의언덕 2485-3 Yufuinchō Kawakami, Yufu"
+              }
+            ]
+          },
+          {
+            "time": "17:00 ~ 19:00",
+            "badge": "🍽️ 식당",
+            "title": "유후인 야끼니꾸 저녁 식사",
+            "desc": "엄선된 고기를 즐길 수 있는 감성적인 야끼니꾸 전문점에서 저녁을 먹습니다.",
+            "transit": {
+              "mode": "자차",
+              "route": "유후인 거리 → 야끼니꾸 식당",
+              "duration": "약 10분",
+              "tip": "유아 의자가 구비되어 있는지 확인하세요."
+            },
+            "tips": [
+              "아이와 함께 안전하게 고기를 구워 드세요."
+            ],
+            "areaName": "유후인",
+            "basePoint": "유후인",
+            "mustCuisine": "야끼니꾸",
+            "places": [
+              {
+                "name": "시치린스미비야키 케에슈우안",
+                "localName": "시치린스미비야키 케에슈우안",
+                "localArea": "1542-1 Yufuinchō Kawakami, Yufu",
+                "branch": "",
+                "areaKo": "유후인",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2663369,
+                "lng": 131.3656636,
+                "groundedMapsUri": "https://maps.google.com/?cid=17222401395703310925&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "시치린스미비야키 케에슈우안",
+                "groundedMapsPlaceId": "ChIJ6c6fwXutRjURTWoWOtJCAu8",
+                "dbPrimaryType": "yakiniku_restaurant",
+                "groundedVerified": true,
+                "desc": "화로에 직접 구워 먹는 맛있는 야끼니꾸 전문점입니다.",
+                "tip": "고기 질이 매우 훌륭합니다.",
+                "distance": "도보 약 10분",
+                "cuisine": "야끼니꾸",
+                "mapQuery": "시치린스미비야키 케에슈우안 1542-1 Yufuinchō Kawakami, Yufu"
+              },
+              {
+                "name": "코하루우동",
+                "localName": "코하루우동",
+                "localArea": "1476 Yufuinchō Kawakami, Yufu",
+                "branch": "",
+                "areaKo": "유후인",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2682928,
+                "lng": 131.3657847,
+                "groundedMapsUri": "https://maps.google.com/?cid=3433518372218333921&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "코하루우동",
+                "groundedMapsPlaceId": "ChIJAYTkBX6uRjUR4erZmcROpi8",
+                "dbPrimaryType": "japanese_restaurant",
+                "groundedVerified": true,
+                "desc": "따뜻하고 진한 국물의 우동을 맛볼 수 있는 곳입니다.",
+                "tip": "아이와 함께 먹기 좋은 메뉴가 많습니다.",
+                "distance": "도보 약 12분",
+                "cuisine": "우동",
+                "mapQuery": "코하루우동 1476 Yufuinchō Kawakami, Yufu"
+              },
+              {
+                "name": "유후 커피",
+                "localName": "유후 커피 Yufu Coffee",
+                "localArea": "1524-27 Yufuinchō Kawakami, Yufu",
+                "branch": "",
+                "areaKo": "유후인",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2671142,
+                "lng": 131.364186,
+                "groundedMapsUri": "https://maps.google.com/?cid=194042227782067069&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "유후 커피 Yufu Coffee",
+                "groundedMapsPlaceId": "ChIJlWONB_2vRjURfSNgymBgsQI",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "아늑한 분위기에서 핸드드립 커피를 즐길 수 있는 카페입니다.",
+                "tip": "식후 산책길에 들러보기 좋습니다.",
+                "distance": "도보 약 8분",
+                "cuisine": "커피",
+                "mapQuery": "유후 커피 Yufu Coffee 1524-27 Yufuinchō Kawakami, Yufu"
+              }
+            ]
+          },
+          {
+            "time": "19:00 ~ 20:00",
+            "badge": "☕ 카페",
+            "title": "저녁 산책 후 감성 카페",
+            "desc": "유후인의 고요한 밤 분위기를 느끼며 따뜻한 차를 마십니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당 → 카페",
+              "duration": "약 5분",
+              "tip": "밤에는 쌀쌀하니 아이 체온 조절에 유의하세요."
+            },
+            "tips": [
+              "따뜻한 말차나 허브티를 추천합니다."
+            ],
+            "areaName": "유후인",
+            "basePoint": "유후인",
+            "mustCuisine": "",
+            "places": [
+              {
+                "name": "Duo",
+                "localName": "Duo",
+                "localArea": "1159-1 Yufuinchō Kawakami, Yufu",
+                "branch": "",
+                "areaKo": "유후인",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2686512,
+                "lng": 131.3657134,
+                "groundedMapsUri": "https://maps.google.com/?cid=16786416799581490331&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "Duo",
+                "groundedMapsPlaceId": "ChIJF3qXA36uRjURm0y0FiRV9eg",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "조용하고 감성적인 분위기의 휴식처 같은 카페입니다.",
+                "tip": "저녁 산책 후 피로를 풀기 좋습니다.",
+                "distance": "도보 약 10분",
+                "cuisine": "카페",
+                "mapQuery": "Duo 1159-1 Yufuinchō Kawakami, Yufu"
+              },
+              {
+                "name": "카페 라 루슈",
+                "localName": "카페 라 루슈",
+                "localArea": "Yufu, Yufuinchō Kawakami, 1592-1 CAFE LA RUCHE 2Ｆ",
+                "branch": "",
+                "areaKo": "",
+                "tag": "카페",
+                "known": true,
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.267373299999996,
+                "lng": 131.3688473,
+                "groundedMapsUri": "https://maps.google.com/?cid=4021657092509322010&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "카페 라 루슈",
+                "groundedMapsPlaceId": "ChIJ8RYhfIeuRjURGstyZ9HLzzc",
+                "groundedVerified": true,
+                "desc": "카페 · 실제 등록 매장입니다.",
+                "mapQuery": "카페 라 루슈 Yufu, Yufuinchō Kawakami, 1592-1 CAFE LA RUCHE 2Ｆ"
+              }
+            ]
+          },
+          {
+            "time": "20:00 ~",
+            "badge": "🏨 숙소",
+            "title": "유후인 오카에리 료칸 체크인 및 휴식",
+            "desc": "전통 료칸에 체크인하여 온천을 즐기고 편안한 밤을 보냅니다.",
+            "transit": {
+              "mode": "자차",
+              "route": "카페 → 유후인 오카에리 료칸",
+              "duration": "약 10분",
+              "tip": "체크인 수속을 진행합니다."
+            },
+            "tips": [
+              "온천 이용 시 아기 피부에 무리가 가지 않도록 미지근한 온도를 유지하세요."
             ],
             "areaName": "유후인",
             "basePoint": "유후인 오카에리 료칸",
@@ -629,125 +626,116 @@
       {
         "day": 2,
         "dateLabel": "1/12(화)",
-        "themeTitle": "사파리 관람 및 벳푸 점심 후 텐진 이동 쇼핑",
+        "themeTitle": "사파리 관람 및 벳푸 점심, 텐진 쇼핑과 스시",
         "mapStops": [
           {
             "order": 1,
-            "name": "유후인 오카에리 료칸",
+            "name": "유후인",
             "time": "09:00",
-            "lat": 33.2625,
-            "lng": 131.3562,
-            "note": "조식 및 체크아웃"
+            "lat": 33.2643,
+            "lng": 131.3567,
+            "note": "료칸 조식 및 체크아웃"
           },
           {
             "order": 2,
-            "name": "아프리카 사파리",
+            "name": "미지정",
             "time": "10:00",
-            "lat": 33.3644,
-            "lng": 131.4289,
-            "note": "정글버스 사파리 관람"
+            "lat": 33.45,
+            "lng": 131.4,
+            "note": "사파리 관람"
           },
           {
             "order": 3,
             "name": "벳푸",
-            "time": "12:30",
+            "time": "12:00",
             "lat": 33.2847,
-            "lng": 131.5003,
+            "lng": 131.5034,
             "note": "점심 식사"
           },
           {
             "order": 4,
             "name": "텐진",
             "time": "17:00",
-            "lat": 33.5917,
-            "lng": 130.3989,
-            "note": "쇼핑 및 스시 저녁"
+            "lat": 33.5902,
+            "lng": 130.3988,
+            "note": "쇼핑 및 스시 맛집"
           }
         ],
         "events": [
           {
-            "time": "08:00 ~ 09:00",
+            "time": "08:00 ~ 09:30",
             "badge": "🍽️ 식당",
-            "title": "료칸 아침 식사",
-            "desc": "오카에리 료칸 포함 조식 즐기기",
+            "title": "료칸 조식 식사",
+            "desc": "오카에리 료칸에서 정갈한 일본 가정식 조식을 즐깁니다.",
             "transit": {
               "mode": "도보",
-              "route": "객실 → 료칸 다이닝룸",
-              "duration": "약 5분",
-              "tip": "여유로운 아침 식사"
+              "route": "객실 → 료칸 다이닝",
+              "duration": "약 2분",
+              "tip": "숙소 포함 사항입니다."
             },
             "tips": [
-              "아이 전용 식기 요청"
+              "아이와 함께 편안하게 식사하세요."
             ],
             "areaName": "유후인",
             "basePoint": "유후인 오카에리 료칸",
             "mustCuisine": "",
-            "mealIncluded": true,
             "places": []
           },
           {
-            "time": "09:00 ~ 10:00",
+            "time": "09:30 ~ 10:00",
             "badge": "☕ 카페",
-            "title": "체크아웃 전 오전 간식",
-            "desc": "가벼운 과일 및 음료로 오전 간식",
+            "title": "체크아웃 전 모닝 커피",
+            "desc": "료칸 로비에서 여유로운 커피 타임을 가집니다.",
             "transit": {
               "mode": "도보",
-              "route": "료칸 객실 내",
-              "duration": "약 5분",
-              "tip": "이동 전 수분 보충"
+              "route": "다이닝 → 로비",
+              "duration": "약 2분",
+              "tip": "체크아웃 준비를 합니다."
             },
             "tips": [
-              "아이 컨디션 체크"
+              "짐을 빠짐없이 챙기세요."
             ],
             "areaName": "유후인",
             "basePoint": "유후인 오카에리 료칸",
             "mustCuisine": "",
             "places": [
               {
-                "name": "스누피차야 유후인점",
-                "localName": "스누피차야 유후인점",
-                "localArea": "1540-2 Yufuinchō Kawakami, Yufu",
+                "name": "사보 텐조사지키",
+                "localName": "사보 텐조사지키",
+                "localArea": "2633-1 Yufuinchō Kawakami, Yufu",
                 "branch": "",
-                "areaKo": "유후인",
+                "areaKo": "",
                 "tag": "카페",
                 "known": true,
-                "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.2665748,
-                "lng": 131.36561709999998,
-                "groundedMapsUri": "https://maps.google.com/?cid=11720794233405121057&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "스누피차야 유후인점",
-                "groundedMapsPlaceId": "ChIJg8kh-H6uRjURISKPf0GgqKI",
+                "lat": 33.2660745,
+                "lng": 131.3683461,
+                "groundedMapsUri": "https://maps.google.com/?cid=6405790038134942369&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "사보 텐조사지키",
+                "groundedMapsPlaceId": "ChIJwdevqH2uRjURoerEsBnw5Vg",
                 "groundedVerified": true,
-                "desc": "귀여운 스누피 테마의 디저트와 음료를 즐길 수 있는 인기 카페입니다.",
-                "tip": "캐릭터 포토존에서 기념사진을 남겨보세요.",
-                "distance": "도보 약 5분",
-                "cuisine": "카페",
-                "mapQuery": "스누피차야 유후인점 1540-2 Yufuinchō Kawakami, Yufu"
+                "desc": "카페 · 실제 등록 매장입니다.",
+                "mapQuery": "사보 텐조사지키 2633-1 Yufuinchō Kawakami, Yufu"
               },
               {
-                "name": "유후인 미르히",
-                "localName": "유후인 미르히",
-                "localArea": "3015-1 Yufuinchō Kawakami, Yufu",
+                "name": "니코도넛",
+                "localName": "니코도넛",
+                "localArea": "3056-13 Yufuinchō Kawakami, Yufu",
                 "branch": "",
-                "areaKo": "유후인",
+                "areaKo": "",
                 "tag": "카페",
                 "known": true,
-                "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.2662305,
-                "lng": 131.3615926,
-                "groundedMapsUri": "https://maps.google.com/?cid=9729263317818336382&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "유후인 미르히",
-                "groundedMapsPlaceId": "ChIJM8C0UX-uRjURfuTMkHBJBYc",
+                "lat": 33.263978,
+                "lng": 131.3572527,
+                "groundedMapsUri": "https://maps.google.com/?cid=864562552275123597&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "니코도넛",
+                "groundedMapsPlaceId": "ChIJVVVoQNetRjURjb12hg-L_ws",
                 "groundedVerified": true,
-                "desc": "부드러운 치즈케이크와 푸딩으로 유명한 디저트 가게입니다.",
-                "tip": "차가운 푸딩과 따뜻한 치즈케이크를 함께 맛보세요.",
-                "distance": "도보 약 7분",
-                "cuisine": "디저트 전문점",
-                "mapQuery": "유후인 미르히 3015-1 Yufuinchō Kawakami, Yufu"
+                "desc": "카페 · 실제 등록 매장입니다.",
+                "mapQuery": "니코도넛 3056-13 Yufuinchō Kawakami, Yufu"
               }
             ]
           },
@@ -755,86 +743,43 @@
             "time": "10:00 ~ 12:00",
             "badge": "🪂 액티비티",
             "title": "사파리 관람",
-            "desc": "규슈 아프리카 사파리에서 정글버스 탑승 및 동물 먹이주기 체험",
+            "desc": "아이와 함께 동물들을 가까이서 볼 수 있는 사파리 체험을 즐깁니다.",
             "transit": {
               "mode": "자차",
-              "route": "유후인 오카에리 료칸 → 아프리카 사파리",
+              "route": "유후인 오카에리 료칸 → 사파리 파크",
               "duration": "약 40분",
-              "tip": "구불길 운전 주의"
+              "tip": "정글버스 탑승 시 아이가 매우 좋아합니다."
             },
             "tips": [
-              "정글버스 티켓 현장 또는 사전 예매 확인"
+              "따뜻한 외투를 입혀주세요."
             ],
-            "areaName": "벳푸/아사지",
-            "basePoint": "아프리카 사파리",
+            "areaName": "미지정",
+            "basePoint": "미지정",
             "mustCuisine": "",
             "places": []
           },
           {
-            "time": "12:00 ~ 12:30",
-            "badge": "☕ 카페",
-            "title": "사파리 관람 후 오전/오후 간식",
-            "desc": "사파리 내 매점에서 아이 간식 섭취",
-            "transit": {
-              "mode": "도보",
-              "route": "사파리 출구 → 매점 휴게 공간",
-              "duration": "약 5분",
-              "tip": "에너지 충전"
-            },
-            "tips": [
-              "간단한 스낵과 음료 제공"
-            ],
-            "areaName": "벳푸/아사지",
-            "basePoint": "아프리카 사파리",
-            "mustCuisine": "",
-            "places": [
-              {
-                "name": "카페 델 솔",
-                "localName": "카페 델 솔",
-                "localArea": "Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階",
-                "branch": "",
-                "areaKo": "다이묘",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.5876681,
-                "lng": 130.3964211,
-                "groundedMapsUri": "https://maps.google.com/?cid=4976088290286782093&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "카페 델 솔",
-                "groundedMapsPlaceId": "ChIJMbdaxIWRQTURjUaGge-dDkU",
-                "groundedVerified": true,
-                "desc": "부드러운 팬케이크와 음료를 즐길 수 있는 인기 카페입니다.",
-                "tip": "아이와 함께 방문하기 좋은 아늑한 분위기입니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "카페",
-                "mapQuery": "카페 델 솔 Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階"
-              }
-            ]
-          },
-          {
-            "time": "12:30 ~ 15:00",
+            "time": "12:00 ~ 15:00",
             "badge": "🍽️ 식당",
             "title": "벳푸 지역 점심 식사",
-            "desc": "벳푸 온천 지역에서 따뜻하고 부드러운 우동 정식",
+            "desc": "벳푸의 신선한 해산물과 로컬 특선 요리로 맛있는 점심을 먹습니다.",
             "transit": {
               "mode": "자차",
-              "route": "아프리카 사파리 → 벳푸 시내",
+              "route": "사파리 파크 → 벳푸 시내 식당",
               "duration": "약 30분",
-              "tip": "내리막길 안전운전"
+              "tip": "주차 공간이 넓은 곳을 이용하세요."
             },
             "tips": [
-              "아이 친화적인 현지 우동 맛집 방문"
+              "아이 식사가 가능한 메뉴를 확인하세요."
             ],
             "areaName": "벳푸",
             "basePoint": "벳푸",
-            "mustCuisine": "우동",
+            "mustCuisine": "",
             "places": [
               {
-                "name": "Jinde",
-                "localName": "Jinde",
-                "localArea": "8-9 Ekimaechō, Beppu",
+                "name": "토요츠네 본점",
+                "localName": "토요츠네 본점",
+                "localArea": "2-chōme-12-24 Kitahama, Beppu",
                 "branch": "",
                 "areaKo": "벳푸",
                 "tag": "식당",
@@ -842,22 +787,23 @@
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.278903,
-                "lng": 131.502317,
-                "groundedMapsUri": "https://maps.google.com/?cid=16388377389926115759&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "Jinde",
-                "groundedMapsPlaceId": "ChIJffCDTN2mRjURr-mWI2g2b-M",
+                "lat": 33.279755,
+                "lng": 131.5070402,
+                "groundedMapsUri": "https://maps.google.com/?cid=17677600129212735337&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "토요츠네 본점",
+                "groundedMapsPlaceId": "ChIJy025jtumRjURad8fV6hzU_U",
+                "dbPrimaryType": "japanese_restaurant",
                 "groundedVerified": true,
-                "desc": "인기 높은 현지 우동 전문점입니다.",
-                "tip": "대기 시간을 피하려면 조금 일찍 방문하세요.",
-                "distance": "도보 약 5분",
-                "cuisine": "우동",
-                "mapQuery": "Jinde 8-9 Ekimaechō, Beppu"
+                "desc": "바삭하고 푸짐한 텐동으로 유명한 벳푸의 오랜 전통 맛집입니다.",
+                "tip": "점심 피크 타임에는 웨이팅이 있을 수 있어 조금 서두르는 것이 좋습니다.",
+                "distance": "도보 약 6분",
+                "cuisine": "일본 음식점",
+                "mapQuery": "토요츠네 본점 2-chōme-12-24 Kitahama, Beppu"
               },
               {
-                "name": "세이키치우동",
-                "localName": "세이키치우동",
-                "localArea": "Beppu, 小倉4−2",
+                "name": "大衆焼肉 もっちゃん",
+                "localName": "大衆焼肉 もっちゃん",
+                "localArea": "Beppu, Ekimaechō, 13−16 1階西側",
                 "branch": "",
                 "areaKo": "벳푸",
                 "tag": "식당",
@@ -865,22 +811,23 @@
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.3089212,
-                "lng": 131.4636972,
-                "groundedMapsUri": "https://maps.google.com/?cid=2464594794397462185&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "세이키치우동",
-                "groundedMapsPlaceId": "ChIJMSaNesunRjURqW5WU-j_MyI",
+                "lat": 33.279002,
+                "lng": 131.502221,
+                "groundedMapsUri": "https://maps.google.com/?cid=17026172247527837225&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "大衆焼肉 もっちゃん",
+                "groundedMapsPlaceId": "ChIJr9Ux0qCnRjURKc6CWnMdSew",
+                "dbPrimaryType": "yakiniku_restaurant",
                 "groundedVerified": true,
-                "desc": "정통 일본식 우동을 맛볼 수 있는 곳입니다.",
-                "tip": "따뜻한 국물 요리를 추천합니다.",
-                "distance": "도보 약 10분",
-                "cuisine": "우동",
-                "mapQuery": "세이키치우동 Beppu, 小倉4−2"
+                "desc": "아이와 함께 방문하기 좋은 아늑한 분위기의 현지인 추천 야키니쿠 맛집입니다.",
+                "tip": "신선한 고기를 가성비 좋게 즐길 수 있습니다.",
+                "distance": "도보 약 6분",
+                "cuisine": "야키니쿠 전문식당",
+                "mapQuery": "大衆焼肉 もっちゃん Beppu, Ekimaechō, 13−16 1階西側"
               },
               {
-                "name": "토모나가팡야",
-                "localName": "토모나가팡야",
-                "localArea": "2-29 Chiyomachi, Beppu",
+                "name": "cafe SHU",
+                "localName": "cafe SHU",
+                "localArea": "19-15 Kusunokimachi, Beppu",
                 "branch": "",
                 "areaKo": "벳푸",
                 "tag": "카페",
@@ -888,52 +835,121 @@
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.2745879,
-                "lng": 131.504148,
-                "groundedMapsUri": "https://maps.google.com/?cid=4605794428648913857&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "토모나가팡야",
-                "groundedMapsPlaceId": "ChIJ9496tsOmRjURwXsXXKER6z8",
+                "lat": 33.275658199999995,
+                "lng": 131.50670829999999,
+                "groundedMapsUri": "https://maps.google.com/?cid=1245844197513001865&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "cafe SHU",
+                "groundedMapsPlaceId": "ChIJXUrIyXWnRjURiXs-ZrIgShE",
+                "dbPrimaryType": "cafe",
                 "groundedVerified": true,
-                "desc": "현지인들에게 사랑받는 인기 베이커리 카페입니다.",
-                "tip": "다양한 빵과 함께 가벼운 휴식을 즐기세요.",
-                "distance": "도보 약 8분",
-                "cuisine": "제과점",
-                "mapQuery": "토모나가팡야 2-29 Chiyomachi, Beppu"
+                "desc": "따뜻하고 아기자기한 감성이 느껴지는 벳푸의 로컬 카페입니다.",
+                "tip": "식사 후 가볍게 차 한잔하며 쉬어가기 좋습니다.",
+                "distance": "도보 약 10분",
+                "cuisine": "카페",
+                "mapQuery": "cafe SHU 19-15 Kusunokimachi, Beppu"
               }
             ]
           },
           {
-            "time": "15:00 ~ 17:00",
-            "badge": "🚗 이동",
-            "title": "후쿠오카 텐진으로 이동",
-            "desc": "벳푸에서 고속도로를 이용하여 후쿠오카 텐진으로 이동",
+            "time": "15:00 ~ 16:00",
+            "badge": "☕ 카페",
+            "title": "벳푸 오션뷰 감성 카페",
+            "desc": "바다가 보이는 트렌디한 카페에서 달콤한 디저트와 음료를 즐깁니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "점심 식당 → 카페",
+              "duration": "약 5분",
+              "tip": "유모차 반입이 가능합니다."
+            },
+            "tips": [
+              "아이용 유기농 주스가 있는지 확인하세요."
+            ],
+            "areaName": "벳푸",
+            "basePoint": "벳푸",
+            "mustCuisine": "",
+            "places": [
+              {
+                "name": "LA ARADA",
+                "localName": "LA ARADA(3 CEDARS COFFEE) ラ・アラダ(スリーシダーズコーヒー)",
+                "localArea": "1-chōme-10-1 Kitahama, Beppu",
+                "branch": "",
+                "areaKo": "벳푸",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2788098,
+                "lng": 131.5045597,
+                "groundedMapsUri": "https://maps.google.com/?cid=15684172829644276575&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "LA ARADA(3 CEDARS COFFEE) ラ・アラダ(スリーシダーズコーヒー)",
+                "groundedMapsPlaceId": "ChIJWbPzCgCnRjURX8PHGhdgqdk",
+                "dbPrimaryType": "coffee_shop",
+                "groundedVerified": true,
+                "desc": "탁 트인 바다 전망을 감상하며 향긋한 커피를 즐길 수 있는 오션뷰 카페입니다.",
+                "tip": "창가 자리에 앉아 여유로운 풍경을 만끽해 보세요.",
+                "distance": "도보 약 6분",
+                "cuisine": "커피숍/커피 전문점",
+                "mapQuery": "LA ARADA(3 CEDARS COFFEE) ラ・アラダ(スリーシダーズコーヒー) 1-chōme-10-1 Kitahama, Beppu"
+              },
+              {
+                "name": "茶房湯治人",
+                "localName": "茶房湯治人",
+                "localArea": "16-10 Nakashimachō, Beppu",
+                "branch": "",
+                "areaKo": "벳푸",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.2755826,
+                "lng": 131.4920799,
+                "groundedMapsUri": "https://maps.google.com/?cid=4287736877351029155&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "茶房湯治人",
+                "groundedMapsPlaceId": "ChIJyVNkXwCnRjURo8nZ-PgZgTs",
+                "dbPrimaryType": "coffee_shop",
+                "groundedVerified": true,
+                "desc": "온천 마을의 고즈넉한 정취를 고스란히 담은 감성 찻집입니다.",
+                "tip": "조용한 분위기에서 전통 차를 즐기기 제격입니다.",
+                "distance": "도보 약 14분",
+                "cuisine": "커피숍/커피 전문점",
+                "mapQuery": "茶房湯治人 16-10 Nakashimachō, Beppu"
+              }
+            ]
+          },
+          {
+            "time": "16:00 ~ 17:00",
+            "badge": "🚆 이동",
+            "title": "렌터카 반납 및 후쿠오카 이동",
+            "desc": "텐진 지역으로 이동하여 렌터카를 반납합니다.",
             "transit": {
               "mode": "자차",
-              "route": "벳푸 IC → 규슈고속도로 → 텐진",
+              "route": "벳푸 → 텐진 렌터카 반납 지점",
               "duration": "약 1시간 40분",
-              "tip": "운전자 교대 및 휴식 고려"
+              "tip": "반납 시간(16:00) 준수를 위해 여유 있게 출발하세요."
             },
             "tips": [
-              "아이 낮잠 시간과 연계"
+              "차량 내 분실물이 없는지 꼼꼼히 확인하세요."
             ],
-            "areaName": "벳푸",
-            "basePoint": "벳푸",
+            "areaName": "텐진",
+            "basePoint": "텐진",
             "mustCuisine": "",
             "places": []
           },
           {
-            "time": "17:00 ~ 19:00",
+            "time": "17:00 ~ 20:00",
             "badge": "🪂 액티비티",
-            "title": "텐진 쇼핑 및 거리 구경",
-            "desc": "니시테츠 그랜드 호텔 체크인 후 텐진 지하가 및 백화점 쇼핑",
+            "title": "텐진 쇼핑",
+            "desc": "텐진 중심가에서 다양한 상점과 쇼핑몰을 구경합니다.",
             "transit": {
               "mode": "도보",
-              "route": "니시테츠 그랜드 호텔 → 텐진 상점가",
+              "route": "렌터카 반납지 → 텐진 쇼핑가",
               "duration": "약 10분",
-              "tip": "유모차 이동 용이한 지하가 활용"
+              "tip": "대형 쇼핑몰 내 유모차 대여소를 활용하세요."
             },
             "tips": [
-              "아이 용품 및 기념품 위주 쇼핑"
+              "아이 용품이나 간식을 미리 구입해 두세요."
             ],
             "areaName": "텐진",
             "basePoint": "텐진",
@@ -941,84 +957,18 @@
             "places": []
           },
           {
-            "time": "17:30 ~ 18:00",
-            "badge": "☕ 카페",
-            "title": "쇼핑 중 오후 간식 타임",
-            "desc": "텐진 백화점 내 카페에서 음료와 디저트",
-            "transit": {
-              "mode": "도보",
-              "route": "텐진 상점가 내 카페",
-              "duration": "약 5분",
-              "tip": "잠시 휴식"
-            },
-            "tips": [
-              "아이 간식 제공"
-            ],
-            "areaName": "텐진",
-            "basePoint": "텐진",
-            "mustCuisine": "",
-            "places": [
-              {
-                "name": "캐널시티 하카타",
-                "localName": "캐널시티 하카타",
-                "localArea": "1-chōme-2-2 Sumiyoshi, Hakata Ward, Fukuoka",
-                "branch": "",
-                "areaKo": "하카타",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.5896305,
-                "lng": 130.41094780000003,
-                "groundedMapsUri": "https://maps.google.com/?cid=16207815243977726417&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "캐널시티 하카타",
-                "groundedMapsPlaceId": "ChIJYcOBiZWRQTUR0Rl0ehe67eA",
-                "groundedVerified": true,
-                "desc": "다양한 상점과 분수 쇼를 즐길 수 있는 복합 쇼핑몰입니다.",
-                "tip": "분수 쇼 시간을 미리 확인하고 방문하세요.",
-                "distance": "도보 약 5분",
-                "cuisine": "쇼핑몰",
-                "mapQuery": "캐널시티 하카타 1-chōme-2-2 Sumiyoshi, Hakata Ward, Fukuoka"
-              },
-              {
-                "name": "파르코 텐진 후쿠오카",
-                "localName": "파르코 텐진 후쿠오카",
-                "localArea": "2-chōme-11-1 Tenjin, Chuo Ward, Fukuoka",
-                "branch": "",
-                "areaKo": "텐진",
-                "tag": "카페",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.5907445,
-                "lng": 130.39866519999998,
-                "groundedMapsUri": "https://maps.google.com/?cid=5083421680458460640&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "파르코 텐진 후쿠오카",
-                "groundedMapsPlaceId": "ChIJVVUVAI-RQTUR4O0-0xXxi0Y",
-                "groundedVerified": true,
-                "desc": "쇼핑과 맛집을 동시에 즐길 수 있는 대형 백화점입니다.",
-                "tip": "식사 시간에는 대기가 길 수 있습니다.",
-                "distance": "도보 약 3분",
-                "cuisine": "쇼핑몰",
-                "mapQuery": "파르코 텐진 후쿠오카 2-chōme-11-1 Tenjin, Chuo Ward, Fukuoka"
-              }
-            ]
-          },
-          {
-            "time": "19:00 ~ 21:00",
+            "time": "20:00 ~ 21:30",
             "badge": "🍽️ 식당",
-            "title": "스시 맛집 저녁 식사",
-            "desc": "텐진 지역 현지인 추천 스시 맛집에서 신선한 초밥 식사",
+            "title": "저녁 스시 맛집",
+            "desc": "현지에서 가장 인기 있는 신선한 스시 전문점에서 저녁 식사를 합니다.",
             "transit": {
               "mode": "도보",
-              "route": "텐진 쇼핑가 → 스시 전문점",
-              "duration": "약 10분",
-              "tip": "사전 예약 또는 대기 시간 확인"
+              "route": "쇼핑가 → 스시 맛집",
+              "duration": "약 5분",
+              "tip": "아이를 위한 계란초밥이나 우동을 함께 주문하세요."
             },
             "tips": [
-              "아이를 위한 계란초밥 및 우동 함께 주문"
+              "와사비가 들어가지 않은 어린이 메뉴를 요청하세요."
             ],
             "areaName": "텐진",
             "basePoint": "텐진",
@@ -1037,20 +987,21 @@
                 "placesVerified": true,
                 "lat": 33.589633899999995,
                 "lng": 130.3986846,
-                "groundedMapsUri": "https://maps.google.com/?cid=1941832127262034526&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+                "groundedMapsUri": "https://maps.google.com/?cid=1941832127262034526&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
                 "groundedMapsTitle": "효탄 스시",
                 "groundedMapsPlaceId": "ChIJp8rFoo-RQTURXgrlDgjG8ho",
+                "dbPrimaryType": "sushi_restaurant",
                 "groundedVerified": true,
-                "desc": "현지인과 관광객 모두에게 인기 있는 신선한 스시 전문점입니다.",
-                "tip": "웨이팅이 길 수 있으니 조금 일찍 방문하세요.",
-                "distance": "도보 약 5분",
+                "desc": "신선한 제철 재료로 만든 훌륭한 스시를 맛볼 수 있는 텐진의 대표 맛집입니다.",
+                "tip": "한국인 여행객들에게 인기가 높아 대기가 길 수 있습니다.",
+                "distance": "도보 약 1분",
                 "cuisine": "스시/초밥집",
                 "mapQuery": "효탄 스시 2-chōme-10-20 Tenjin, Chuo Ward, Fukuoka"
               },
               {
-                "name": "스시로 오야후코도리점",
-                "localName": "스시로 오야후코도리점",
-                "localArea": "Fukuoka, Chuo Ward, Maizuru, 1-chōme−1−3 リクルート天神ビル 1F",
+                "name": "겐카이마루 텐진",
+                "localName": "겐카이마루 텐진(스시)",
+                "localArea": "3-chōme-16-21 Tenjin, Chuo Ward, Fukuoka",
                 "branch": "",
                 "areaKo": "텐진",
                 "tag": "식당",
@@ -1058,22 +1009,23 @@
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.5915982,
-                "lng": 130.3950681,
-                "groundedMapsUri": "https://maps.google.com/?cid=4503002190982606925&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "스시로 오야후코도리점",
-                "groundedMapsPlaceId": "ChIJh_lDKImRQTURTfBSgKLgfT4",
+                "lat": 33.5933431,
+                "lng": 130.3975519,
+                "groundedMapsUri": "https://maps.google.com/?cid=12599223456137443763&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "겐카이마루 텐진(스시)",
+                "groundedMapsPlaceId": "ChIJP14kg46RQTURs3nX1Ppu2a4",
+                "dbPrimaryType": "sushi_restaurant",
                 "groundedVerified": true,
-                "desc": "다양한 스시를 합리적인 가격에 즐길 수 있는 회전초밥 전문점입니다.",
-                "tip": "터치스크린으로 간편하게 주문할 수 있습니다.",
-                "distance": "도보 약 7분",
+                "desc": "다양한 종류의 신선한 초밥을 합리적인 가격에 즐길 수 있는 곳입니다.",
+                "tip": "아이와 함께 편안하게 방문하기 좋습니다.",
+                "distance": "도보 약 3분",
                 "cuisine": "스시/초밥집",
-                "mapQuery": "스시로 오야후코도리점 Fukuoka, Chuo Ward, Maizuru, 1-chōme−1−3 リクルート天神ビル 1F"
+                "mapQuery": "겐카이마루 텐진(스시) 3-chōme-16-21 Tenjin, Chuo Ward, Fukuoka"
               },
               {
-                "name": "미나 텐진",
-                "localName": "미나 텐진",
-                "localArea": "4-chōme-3-8 Tenjin, Chuo Ward, Fukuoka",
+                "name": "카페 델 솔",
+                "localName": "카페 델 솔",
+                "localArea": "Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階",
                 "branch": "",
                 "areaKo": "텐진",
                 "tag": "카페",
@@ -1081,112 +1033,62 @@
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.5927599,
-                "lng": 130.3985129,
-                "groundedMapsUri": "https://maps.google.com/?cid=18036947488806088742&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "미나 텐진",
-                "groundedMapsPlaceId": "ChIJtSPre46RQTURJjCpXi0cUPo",
+                "lat": 33.5876681,
+                "lng": 130.3964211,
+                "groundedMapsUri": "https://maps.google.com/?cid=4976088290286782093&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "카페 델 솔",
+                "groundedMapsPlaceId": "ChIJMbdaxIWRQTURjUaGge-dDkU",
+                "dbPrimaryType": "cafe",
                 "groundedVerified": true,
-                "desc": "쇼핑하기 좋은 대형 쇼핑몰입니다.",
-                "tip": "가볍게 둘러보기 좋습니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "쇼핑몰",
-                "mapQuery": "미나 텐진 4-chōme-3-8 Tenjin, Chuo Ward, Fukuoka"
+                "desc": "입에서 살살 녹는 폭신한 팬케이크와 달콤한 디저트로 유명한 인기 카페입니다.",
+                "tip": "당 충전이 필요할 때 방문하기 좋습니다.",
+                "distance": "도보 약 3분",
+                "cuisine": "카페",
+                "mapQuery": "카페 델 솔 Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階"
               }
             ]
-          }
-        ]
-      },
-      {
-        "day": 3,
-        "dateLabel": "1/13(수)",
-        "themeTitle": "라라포트 장난감 미술관 관람 및 부산 귀국",
-        "mapStops": [
-          {
-            "order": 1,
-            "name": "니시테츠 그랜드 호텔",
-            "time": "09:30",
-            "lat": 33.5917,
-            "lng": 130.3989,
-            "note": "체크아웃"
           },
           {
-            "order": 2,
-            "name": "라라포트 후쿠오카",
-            "time": "10:00",
-            "lat": 33.5539,
-            "lng": 130.4397,
-            "note": "장난감 미술관 관람"
-          },
-          {
-            "order": 3,
-            "name": "후쿠오카 공항",
-            "time": "12:30",
-            "lat": 33.5859,
-            "lng": 130.4506,
-            "note": "렌터카 반납 및 출국 수속"
-          }
-        ],
-        "events": [
-          {
-            "time": "08:00 ~ 09:00",
-            "badge": "🍽️ 식당",
-            "title": "호텔 조식",
-            "desc": "니시테츠 그랜드 호텔 내 조식 뷔페",
-            "transit": {
-              "mode": "도보",
-              "route": "객실 → 호텔 식당",
-              "duration": "약 5분",
-              "tip": "든든한 아침 식사"
-            },
-            "tips": [
-              "아이 선호 메뉴 위주로 식사"
-            ],
-            "areaName": "텐진",
-            "basePoint": "니시테츠 그랜드 호텔",
-            "mustCuisine": "",
-            "places": []
-          },
-          {
-            "time": "09:00 ~ 09:30",
+            "time": "21:30 ~ 22:00",
             "badge": "☕ 카페",
-            "title": "오전 간식 타임",
-            "desc": "체크아웃 전 가벼운 우유와 쿠키 간식",
+            "title": "나이트 디저트 카페",
+            "desc": "늦은 시간까지 운영하는 감성 카페에서 하루를 마무리합니다.",
             "transit": {
               "mode": "도보",
-              "route": "호텔 객실 내",
+              "route": "스시 맛집 → 카페",
               "duration": "약 5분",
-              "tip": "출발 전 휴식"
+              "tip": "조용하고 아늑한 분위기의 카페를 선택하세요."
             },
             "tips": [
-              "아이 컨디션 정돈"
+              "카페인에 민감하다면 허브티를 마셔보세요."
             ],
             "areaName": "텐진",
-            "basePoint": "니시테츠 그랜드 호텔",
+            "basePoint": "텐진",
             "mustCuisine": "",
             "places": [
               {
-                "name": "아임도넛",
-                "localName": "아임도넛",
-                "localArea": "Fukuoka, Chuo Ward, Watanabedōri, 5-chōme−24−30 東カン福岡第一ビル 1階",
+                "name": "텐진 타바네노시 찻집",
+                "localName": "텐진 타바네노시 찻집",
+                "localArea": "Fukuoka, Chuo Ward, Daimyō, 1-chōme−1−17 美和ビル 1F(A号室",
                 "branch": "",
-                "areaKo": "와타나베도리",
+                "areaKo": "텐진",
                 "tag": "카페",
                 "known": true,
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.5883778,
-                "lng": 130.40233469999998,
-                "groundedMapsUri": "https://maps.google.com/?cid=918517573977431702&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "아임도넛",
-                "groundedMapsPlaceId": "ChIJvwetbD-RQTURlt7g9N06vww",
+                "lat": 33.585946,
+                "lng": 130.3955603,
+                "groundedMapsUri": "https://maps.google.com/?cid=1828320330722469563&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "텐진 타바네노시 찻집",
+                "groundedMapsPlaceId": "ChIJk1hfCQCRQTURu2ZWaKd_Xxk",
+                "dbPrimaryType": "dessert_shop",
                 "groundedVerified": true,
-                "desc": "아이와 함께 방문하기 좋은 인기 도넛 전문점입니다.",
-                "tip": "포장 후 근처 공원에서 즐기기 좋습니다.",
-                "distance": "도보 약 10분",
-                "cuisine": "도넛",
-                "mapQuery": "아임도넛 Fukuoka, Chuo Ward, Watanabedōri, 5-chōme−24−30 東カン福岡第一ビル 1階"
+                "desc": "트렌디한 감성과 정갈한 디저트가 조화로운 텐진의 핫플레이스입니다.",
+                "tip": "늦은 시간 감성적인 분위기에서 디저트를 즐기기 좋습니다.",
+                "distance": "도보 약 5분",
+                "cuisine": "디저트 전문점",
+                "mapQuery": "텐진 타바네노시 찻집 Fukuoka, Chuo Ward, Daimyō, 1-chōme−1−17 美和ビル 1F(A号室"
               },
               {
                 "name": "블루보틀 후쿠오카 텐진점",
@@ -1201,53 +1103,285 @@
                 "placesVerified": true,
                 "lat": 33.5874109,
                 "lng": 130.39970979999998,
-                "groundedMapsUri": "https://maps.google.com/?cid=18163898032218220777&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+                "groundedMapsUri": "https://maps.google.com/?cid=18163898032218220777&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
                 "groundedMapsTitle": "블루보틀 후쿠오카 텐진점",
                 "groundedMapsPlaceId": "ChIJkxg5WGKRQTUR6ajIGgYhE_w",
+                "dbPrimaryType": "coffee_shop",
                 "groundedVerified": true,
-                "desc": "고소한 라떼와 깔끔한 분위기를 즐길 수 있는 카페입니다.",
-                "tip": "야외 좌석에서 여유를 만끽해 보세요.",
-                "distance": "도보 약 12분",
-                "cuisine": "커피",
+                "desc": "깔끔하고 세련된 인테리어 속에서 깊은 풍미의 스페셜티 커피를 맛볼 수 있습니다.",
+                "tip": "시그니처 라떼를 추천합니다.",
+                "distance": "도보 약 3분",
+                "cuisine": "커피숍/커피 전문점",
                 "mapQuery": "블루보틀 후쿠오카 텐진점 Fukuoka, Chuo Ward, Tenjin, 2-chōme−2−20 警固神社社務所ビル 1階⁠"
+              }
+            ]
+          },
+          {
+            "time": "22:00 ~",
+            "badge": "🏨 숙소",
+            "title": "니시테츠 그랜드 호텔 체크인",
+            "desc": "텐진에 위치한 호텔에 체크인하여 편안한 휴식을 취합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "카페 → 니시테츠 그랜드 호텔",
+              "duration": "약 5분",
+              "tip": "체크인 수속을 신속하게 진행합니다."
+            },
+            "tips": [
+              "내일 일정에 대비해 일찍 잠자리에 드세요."
+            ],
+            "areaName": "텐진",
+            "basePoint": "니시테츠 그랜드 호텔",
+            "mustCuisine": "",
+            "places": []
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "dateLabel": "1/13(수)",
+        "themeTitle": "라라포트 장난감 미술관 체험 및 귀국",
+        "mapStops": [
+          {
+            "order": 1,
+            "name": "텐진",
+            "time": "09:00",
+            "lat": 33.5902,
+            "lng": 130.3988,
+            "note": "호텔 조식 및 체크아웃"
+          },
+          {
+            "order": 2,
+            "name": "라라포트",
+            "time": "10:00",
+            "lat": 33.5512,
+            "lng": 130.4394,
+            "note": "장난감 미술관 관람"
+          },
+          {
+            "order": 3,
+            "name": "후쿠오카 공항",
+            "time": "14:00",
+            "lat": 33.5859,
+            "lng": 130.4506,
+            "note": "공항 이동 및 귀국"
+          }
+        ],
+        "events": [
+          {
+            "time": "08:30 ~ 09:30",
+            "badge": "🍽️ 식당",
+            "title": "호텔 주변 트렌디 아침 식사",
+            "desc": "텐진 중심가의 핫한 베이커리 카페에서 맛있는 빵과 커피로 아침을 시작합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "니시테츠 그랜드 호텔 → 브런치 카페",
+              "duration": "약 5분",
+              "tip": "유모차 이동이 편리합니다."
+            },
+            "tips": [
+              "아이와 함께 먹기 좋은 페이스트리를 추천합니다."
+            ],
+            "areaName": "텐진",
+            "basePoint": "니시테츠 그랜드 호텔",
+            "mustCuisine": "",
+            "places": []
+          },
+          {
+            "time": "09:30 ~ 10:00",
+            "badge": "☕ 카페",
+            "title": "출발 전 마지막 모닝 커피",
+            "desc": "여유로운 테이크아웃 커피와 함께 이동을 준비합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "브런치 카페 → 호텔 로비",
+              "duration": "약 5분",
+              "tip": "체크아웃을 완료합니다."
+            },
+            "tips": [
+              "짐을 차에 싣거나 코인로커에 보관하세요."
+            ],
+            "areaName": "텐진",
+            "basePoint": "니시테츠 그랜드 호텔",
+            "mustCuisine": "",
+            "places": [
+              {
+                "name": "Cafe+82",
+                "localName": "Cafe+82",
+                "localArea": "1-chōme-2-7 Hirao, Chuo Ward, Fukuoka",
+                "branch": "",
+                "areaKo": "텐진",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.5805116,
+                "lng": 130.4013436,
+                "groundedMapsUri": "https://maps.google.com/?cid=217874840486263678&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "Cafe+82",
+                "groundedMapsPlaceId": "ChIJYcggVXKRQTURfrutWAMMBgM",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "아기자기한 소품과 감각적인 인테리어가 돋보이는 트렌디한 카페입니다.",
+                "tip": "여행 마지막 날 아침을 산뜻하게 시작하기 좋습니다.",
+                "distance": "도보 약 10분",
+                "cuisine": "카페",
+                "mapQuery": "Cafe+82 1-chōme-2-7 Hirao, Chuo Ward, Fukuoka"
+              },
+              {
+                "name": "네시ガン",
+                "localName": "ネシガン",
+                "localArea": "Fukuoka, Chuo Ward, Watanabedōri, 5-chōme−15−35 1階 CIELO",
+                "branch": "",
+                "areaKo": "텐진",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.5867059,
+                "lng": 130.4040182,
+                "groundedMapsUri": "https://maps.google.com/?cid=3811470649469678165&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "ネシガン",
+                "groundedMapsPlaceId": "ChIJccvhm06RQTURVbJ3lVwQ5TQ",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "현지인들도 즐겨 찾는 아늑하고 편안한 분위기의 로컬 카페입니다.",
+                "tip": "향긋한 모닝 커피 한 잔의 여유를 즐겨보세요.",
+                "distance": "도보 약 5분",
+                "cuisine": "카페",
+                "mapQuery": "ネシガン Fukuoka, Chuo Ward, Watanabedōri, 5-chōme−15−35 1階 CIELO"
               }
             ]
           },
           {
             "time": "10:00 ~ 12:00",
             "badge": "🪂 액티비티",
-            "title": "라라포트 장난감 미술관 관람",
-            "desc": "후쿠오카 라라포트 내 후쿠오카 장난감 미술관에서 아이와 함께 체험",
+            "title": "라라포트 장난감 미술관",
+            "desc": "아이들이 열광하는 장난감 미술관에서 다양한 체험과 놀이를 즐깁니다.",
             "transit": {
-              "mode": "자차",
+              "mode": "버스",
               "route": "텐진 → 라라포트 후쿠오카",
-              "duration": "약 25분",
-              "tip": "주차장 진입 시 안내 표지판 확인"
+              "duration": "약 30분",
+              "tip": "대중교통 이용 시 환승 구간을 미리 확인하세요."
             },
             "tips": [
-              "실내 놀이 공간으로 영유아에게 최적"
+              "아이 양말을 꼭 챙겨가세요."
             ],
             "areaName": "라라포트",
-            "basePoint": "라라포트 후쿠오카",
+            "basePoint": "라라포트",
             "mustCuisine": "",
             "places": []
           },
           {
-            "time": "11:30 ~ 12:00",
-            "badge": "☕ 카페",
-            "title": "오후 간식 (라라포트 내)",
-            "desc": "미술관 관람 후 시원한 음료와 간식",
+            "time": "12:00 ~ 13:30",
+            "badge": "🍽️ 식당",
+            "title": "라라포트 푸드코트 점심 식사",
+            "desc": "다양한 맛집이 모여 있는 라라포트에서 아이와 함께 편하게 점심을 먹습니다.",
             "transit": {
               "mode": "도보",
-              "route": "미술관 → 라라포트 카페",
-              "duration": "약 5분",
-              "tip": "이동 전 당 보충"
+              "route": "장난감 미술관 → 라라포트 푸드코트",
+              "duration": "약 3분",
+              "tip": "유아용 의자와 식기가 잘 갖추어져 있습니다."
             },
             "tips": [
-              "아이 수분 섭취"
+              "아이의 취향에 맞는 메뉴를 쉽게 고를 수 있습니다."
             ],
             "areaName": "라라포트",
-            "basePoint": "라라포트 후쿠오카",
+            "basePoint": "라라포트",
+            "mustCuisine": "",
+            "places": [
+              {
+                "name": "미츠보시 라라포트점",
+                "localName": "미츠보시 라라포트점",
+                "localArea": "Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 フードコート ３階",
+                "branch": "",
+                "areaKo": "하카타구",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.564548699999996,
+                "lng": 130.4398173,
+                "groundedMapsUri": "https://maps.google.com/?cid=1491158747403244114&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "미츠보시 라라포트점",
+                "groundedMapsPlaceId": "ChIJFxfedPmRQTURUtKv8vqosRQ",
+                "dbPrimaryType": "restaurant",
+                "groundedVerified": true,
+                "desc": "아이와 함께 다양한 메뉴를 취향껏 골라 먹기 좋은 라라포트 푸드코트 내 인기 매장입니다.",
+                "tip": "좌석이 넓어 유모차 동반에 편리합니다.",
+                "distance": "도보 약 5분",
+                "cuisine": "푸드코트",
+                "mapQuery": "미츠보시 라라포트점 Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 フードコート ３階"
+              },
+              {
+                "name": "규마루 클래식 라라포트 후쿠오카점",
+                "localName": "규마루 클래식 라라포트 후쿠오카점",
+                "localArea": "6-chōme-23-1 Naka, Hakata Ward, Fukuoka",
+                "branch": "",
+                "areaKo": "하카타구",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.565704,
+                "lng": 130.4400938,
+                "groundedMapsUri": "https://maps.google.com/?cid=12055363666427366540&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "규마루 클래식 라라포트 후쿠오카점",
+                "groundedMapsPlaceId": "ChIJLfgC4_aRQTURjMyN72FBTac",
+                "dbPrimaryType": "western_restaurant",
+                "groundedVerified": true,
+                "desc": "육즙 가득한 함박스테이크를 즐길 수 있어 아이와 방문하기 좋은 로컬 레스토랑입니다.",
+                "tip": "아이들이 좋아하는 부드러운 식감이 특징입니다.",
+                "distance": "도보 약 5분",
+                "cuisine": "서양음식",
+                "mapQuery": "규마루 클래식 라라포트 후쿠오카점 6-chōme-23-1 Naka, Hakata Ward, Fukuoka"
+              },
+              {
+                "name": "쿠라시키 커피 라라포트 후쿠오카점",
+                "localName": "쿠라시키 커피 라라포트 후쿠오카점",
+                "localArea": "Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 ららぽーと福岡店 ２F",
+                "branch": "",
+                "areaKo": "하카타구",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.5654351,
+                "lng": 130.4392629,
+                "groundedMapsUri": "https://maps.google.com/?cid=4142568962115004201&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "쿠라시키 커피 라라포트 후쿠오카점",
+                "groundedMapsPlaceId": "ChIJHz99zmiRQTURKWds1IVcfTk",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "쇼핑 중 편안하게 휴식을 취하며 맛있는 커피와 디저트를 즐길 수 있는 감성 카페입니다.",
+                "tip": "사이폰 커피와 달콤한 디저트가 유명합니다.",
+                "distance": "도보 약 5분",
+                "cuisine": "카페",
+                "mapQuery": "쿠라시키 커피 라라포트 후쿠오카점 Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 ららぽーと福岡店 ２F"
+              }
+            ]
+          },
+          {
+            "time": "13:30 ~ 14:00",
+            "badge": "☕ 카페",
+            "title": "쇼핑몰 내 감성 디저트 카페",
+            "desc": "귀국 전 달콤한 디저트와 함께 휴식을 취합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "푸드코트 → 카페",
+              "duration": "약 3분",
+              "tip": "테이크아웃도 가능합니다."
+            },
+            "tips": [
+              "아이스크림이나 푸딩을 추천합니다."
+            ],
+            "areaName": "라라포트",
+            "basePoint": "라라포트",
             "mustCuisine": "",
             "places": [
               {
@@ -1255,7 +1389,7 @@
                 "localName": "Kokonoe Coffee Ohashi",
                 "localArea": "Fukuoka, Minami Ward, Ōhashi, 2-chōme−2−1 マルイビル 101",
                 "branch": "",
-                "areaKo": "오하시",
+                "areaKo": "미나미구",
                 "tag": "카페",
                 "known": true,
                 "flags": [],
@@ -1266,116 +1400,186 @@
                 "groundedMapsUri": "https://maps.google.com/?cid=9543115497980554084&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
                 "groundedMapsTitle": "Kokonoe Coffee Ohashi",
                 "groundedMapsPlaceId": "ChIJw630kvORQTURZOun2_v0b4Q",
+                "dbPrimaryType": "cafe",
                 "groundedVerified": true,
-                "desc": "아이와 함께 방문하기 좋은 아늑한 분위기의 카페입니다.",
-                "tip": "편안하게 휴식을 취하기 좋습니다.",
-                "distance": "도보 약 5분",
+                "desc": "아늑한 분위기 속에서 향긋한 커피와 디저트를 즐길 수 있는 트렌디한 로컬 카페입니다.",
+                "tip": "아이와 함께 차분하게 쉬어가기 좋습니다.",
+                "distance": "도보 약 15분",
                 "cuisine": "카페",
                 "mapQuery": "Kokonoe Coffee Ohashi Fukuoka, Minami Ward, Ōhashi, 2-chōme−2−1 マルイビル 101"
-              }
-            ]
-          },
-          {
-            "time": "12:00 ~ 12:30",
-            "badge": "🍽️ 식당",
-            "title": "라라포트 푸드코트 점심",
-            "desc": "라라포트 내에서 가볍고 빠르게 즐기는 우동 점심",
-            "transit": {
-              "mode": "도보",
-              "route": "카페 → 라라포트 푸드코트",
-              "duration": "약 5분",
-              "tip": "다양한 메뉴 선택 가능"
-            },
-            "tips": [
-              "아이가 먹기 좋은 부드러운 우동 선택"
-            ],
-            "areaName": "라라포트",
-            "basePoint": "라라포트 후쿠오카",
-            "mustCuisine": "우동",
-            "places": [
-              {
-                "name": "우마야 라라포트 후쿠오카점",
-                "localName": "우마야 라라포트 후쿠오카점",
-                "localArea": "6-chōme-23 Naka, Hakata Ward, Fukuoka",
-                "branch": "",
-                "areaKo": "하카타구",
-                "tag": "식당",
-                "known": true,
-                "flags": [],
-                "chain": false,
-                "placesVerified": true,
-                "lat": 33.565244899999996,
-                "lng": 130.4404915,
-                "groundedMapsUri": "https://maps.google.com/?cid=6209787680828249034&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-                "groundedMapsTitle": "우마야 라라포트 후쿠오카점",
-                "groundedMapsPlaceId": "ChIJCSR5uRWRQTURylNdrv6YLVY",
-                "groundedVerified": true,
-                "desc": "라라포트 내에 위치하여 접근성이 좋은 일식당입니다.",
-                "tip": "아이와 함께 방문하기 편리합니다.",
-                "distance": "도보 약 5분",
-                "cuisine": "일본 음식점",
-                "mapQuery": "우마야 라라포트 후쿠오카점 6-chōme-23 Naka, Hakata Ward, Fukuoka"
               },
               {
-                "name": "TOHO CINEMAS LaLaport FUKUOKA",
-                "localName": "TOHO CINEMAS LaLaport FUKUOKA",
-                "localArea": "6-chōme-23-1 Naka, Hakata Ward, Fukuoka",
+                "name": "부쿠카베이커리",
+                "localName": "부쿠카베이커리",
+                "localArea": "1-chōme-19-31 Shiobaru, Minami Ward, Fukuoka",
                 "branch": "",
-                "areaKo": "하카타구",
+                "areaKo": "미나미구",
                 "tag": "카페",
                 "known": true,
                 "flags": [],
                 "chain": false,
                 "placesVerified": true,
-                "lat": 33.5651185,
-                "lng": 130.441617,
-                "groundedMapsUri": "https://maps.google.com/?cid=11574962859538368506&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-                "groundedMapsTitle": "TOHO CINEMAS LaLaport FUKUOKA",
-                "groundedMapsPlaceId": "ChIJ14bBR1CRQTUR-scf22SHoqA",
+                "lat": 33.566153,
+                "lng": 130.4281459,
+                "groundedMapsUri": "https://maps.google.com/?cid=5056504935976896311&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+                "groundedMapsTitle": "부쿠카베이커리",
+                "groundedMapsPlaceId": "ChIJC0242YyRQTURN4fp4XJQLEY",
+                "dbPrimaryType": "bakery",
                 "groundedVerified": true,
-                "desc": "라라포트 내에 위치한 영화관 겸 휴식 공간입니다.",
-                "tip": "식사 후 가볍게 둘러보기 좋습니다.",
-                "distance": "도보 약 3분",
-                "cuisine": "영화관",
-                "mapQuery": "TOHO CINEMAS LaLaport FUKUOKA 6-chōme-23-1 Naka, Hakata Ward, Fukuoka"
+                "desc": "매일 구워내는 신선한 빵과 달콤한 베이커리를 맛볼 수 있는 인기 베이커리 카페입니다.",
+                "tip": "포장해서 가볍게 간식으로 즐기기 좋습니다.",
+                "distance": "도보 약 15분",
+                "cuisine": "제과점",
+                "mapQuery": "부쿠카베이커리 1-chōme-19-31 Shiobaru, Minami Ward, Fukuoka"
               }
             ]
           },
           {
-            "time": "12:30 ~ 13:00",
-            "badge": "🚗 이동",
-            "title": "공항으로 이동 및 렌터카 반납",
-            "desc": "후쿠오카 공항 인근 주유소 주유 후 렌터카 반납",
+            "time": "14:00 ~ 15:00",
+            "badge": "🚆 이동",
+            "title": "후쿠오카 공항 이동",
+            "desc": "공항으로 이동하여 귀국 수속을 준비합니다.",
             "transit": {
-              "mode": "자차",
-              "route": "라라포트 후쿠오카 → 공항 주유소 → 렌터카 지점",
-              "duration": "약 20분",
-              "tip": "반납 시간(16:00 이전) 여유 있게 도착"
+              "mode": "버스",
+              "route": "라라포트 후쿠오카 → 후쿠오카공항",
+              "duration": "약 30분",
+              "tip": "시간 여유를 두고 이동하세요."
             },
             "tips": [
-              "차량 내 소지품 분실 주의"
+              "면세점 쇼핑 시간을 고려하세요."
             ],
-            "areaName": "후쿠오카 공항",
-            "basePoint": "후쿠오카 공항",
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
             "mustCuisine": "",
             "places": []
           },
           {
-            "time": "13:00 ~ 14:00",
-            "badge": "✈️ 이동",
-            "title": "공항 체크인 및 출국 수속",
-            "desc": "에어부산 오후편 탑승수속 및 보안검색 통과",
+            "time": "15:00 ~ 16:30",
+            "badge": "🍽️ 식당",
+            "title": "공항 내 가벼운 저녁 식사",
+            "desc": "출국 전 공항 식당가에서 따뜻한 우동이나 라멘으로 저녁을 해결합니다.",
             "transit": {
               "mode": "도보",
-              "route": "렌터카 셔틀버스 → 후쿠오카 공항 국제선 청사",
-              "duration": "약 15분",
-              "tip": "면세점 구경 및 탑승구 대기"
+              "route": "공항 로비 → 공항 식당가",
+              "duration": "약 5분",
+              "tip": "탑승구 근처 식당을 이용하세요."
             },
             "tips": [
-              "영유아 동반 우선 탑승 활용"
+              "비행기 탑승 전 아이 화장실을 미리 다녀오게 하세요."
             ],
-            "areaName": "후쿠오카 공항",
-            "basePoint": "후쿠오카 공항",
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
+            "mustCuisine": "우동",
+            "places": [
+              {
+                "name": "스시 니시무라",
+                "localName": "스시 니시무라",
+                "localArea": "Fukuoka, Hakata Ward, Sumiyoshi, 2-chōme−11−13-1 NJKミュトス 2階",
+                "branch": "",
+                "areaKo": "하카타",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.5861528,
+                "lng": 130.41244939999999,
+                "groundedMapsUri": "https://maps.google.com/?cid=11993762584979393223&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "스시 니시무라",
+                "groundedMapsPlaceId": "ChIJ36JQAACRQTURx0oRfoZncqY",
+                "dbPrimaryType": "sushi_restaurant",
+                "groundedVerified": true,
+                "desc": "귀국 전 마지막으로 맛있는 스시를 즐길 수 있는 곳입니다.",
+                "tip": "신선한 재료가 일품입니다.",
+                "distance": "도보 약 15분",
+                "cuisine": "스시",
+                "mapQuery": "스시 니시무라 Fukuoka, Hakata Ward, Sumiyoshi, 2-chōme−11−13-1 NJKミュトス 2階"
+              },
+              {
+                "name": "스시 사카이",
+                "localName": "스시 사카이",
+                "localArea": "Fukuoka, Chuo Ward, Nishinakasu, 3−20 LANEラウンドビル 2F",
+                "branch": "",
+                "areaKo": "하카타",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.5910589,
+                "lng": 130.405508,
+                "groundedMapsUri": "https://maps.google.com/?cid=11638968252987502177&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "스시 사카이",
+                "groundedMapsPlaceId": "ChIJ17cQ-ZORQTURYW5ez_XrhaE",
+                "dbPrimaryType": "sushi_restaurant",
+                "groundedVerified": true,
+                "desc": "정갈한 초밥을 맛볼 수 있는 품격 있는 스시야입니다.",
+                "tip": "여유로운 식사가 가능합니다.",
+                "distance": "도보 약 20분",
+                "cuisine": "스시",
+                "mapQuery": "스시 사카이 Fukuoka, Chuo Ward, Nishinakasu, 3−20 LANEラウンドビル 2F"
+              },
+              {
+                "name": "화이트글래스커피 후쿠오카점",
+                "localName": "화이트글래스커피 후쿠오카점",
+                "localArea": "Fukuoka, Hakata Ward, Hakata Ekimae, 3-chōme−16−3 三州博多駅前ビル 1F 福岡ビジョナリーアーツ",
+                "branch": "",
+                "areaKo": "하카타",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 33.5889106,
+                "lng": 130.41341459999998,
+                "groundedMapsUri": "https://maps.google.com/?cid=9512069438978863008&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+                "groundedMapsTitle": "화이트글래스커피 후쿠오카점",
+                "groundedMapsPlaceId": "ChIJoVJ-WL6RQTURoC8v9cGoAYQ",
+                "dbPrimaryType": "cafe",
+                "groundedVerified": true,
+                "desc": "세련된 인테리어와 맛있는 커피로 유명한 감성 카페입니다.",
+                "tip": "출국 전 휴식하기 좋습니다.",
+                "distance": "도보 약 15분",
+                "cuisine": "커피",
+                "mapQuery": "화이트글래스커피 후쿠오카점 Fukuoka, Hakata Ward, Hakata Ekimae, 3-chōme−16−3 三州博多駅前ビル 1F 福岡ビジョナリーアーツ"
+              }
+            ]
+          },
+          {
+            "time": "16:30 ~ 17:00",
+            "badge": "☕ 카페",
+            "title": "탑승 전 공항 라운지 카페",
+            "desc": "비행기 탑승을 기다리며 마지막 커피 한 잔을 마십니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당가 → 탑승구 대기실",
+              "duration": "약 5분",
+              "tip": "면세구역 내 카페를 이용합니다."
+            },
+            "tips": [
+              "탑승 시간에 늦지 않도록 주의하세요."
+            ],
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
+            "mustCuisine": "",
+            "places": []
+          },
+          {
+            "time": "17:00 ~ 18:00",
+            "badge": "🚆 이동",
+            "title": "후쿠오카 출발 및 부산 도착",
+            "desc": "에어부산 BX 0510편을 타고 안전하게 부산으로 귀국합니다.",
+            "transit": {
+              "mode": "비행기",
+              "route": "후쿠오카공항 → 김해국제공항",
+              "duration": "약 55분",
+              "tip": "입국 수속 후 망미역으로 이동합니다."
+            },
+            "tips": [
+              "즐거운 여행의 추억을 정리하세요."
+            ],
+            "areaName": "후쿠오카공항",
+            "basePoint": "후쿠오카공항",
             "mustCuisine": "",
             "places": []
           }
@@ -1404,18 +1608,19 @@
               "placesVerified": true,
               "lat": 33.2626935,
               "lng": 131.3571642,
-              "groundedMapsUri": "https://maps.google.com/?cid=7372235413184669089&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+              "groundedMapsUri": "https://maps.google.com/?cid=7372235413184669089&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
               "groundedMapsTitle": "Sushi Yufuin",
               "groundedMapsPlaceId": "ChIJOw2_R6OtRjURoWVtawxxT2Y",
+              "dbPrimaryType": "japanese_restaurant",
               "groundedVerified": true,
-              "desc": "신선한 재료로 만든 스시를 맛볼 수 있는 곳입니다.",
+              "desc": "신선한 재료로 만든 초밥을 즐길 수 있는 곳입니다.",
               "tip": "아이와 함께 방문하기 좋습니다.",
-              "distance": "도보 약 10분",
-              "cuisine": "스시",
+              "distance": "도보 약 3분",
+              "cuisine": "일본 음식점",
               "mapQuery": "Sushi Yufuin 2922-1 Yufuinchō Kawakami, Yufu"
             },
             {
-              "name": "시타츠즈미 키라쿠",
+              "name": "기라쿠",
               "localName": "舌つづみ僖楽",
               "localArea": "3733 Yufuinchō Kawakami, Yufu",
               "branch": "",
@@ -1430,19 +1635,20 @@
               "groundedMapsUri": "https://maps.google.com/?cid=1871021326130987023&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
               "groundedMapsTitle": "舌つづみ僖楽",
               "groundedMapsPlaceId": "ChIJQ0zJJ9qtRjURD8A3p_sz9xk",
+              "dbPrimaryType": "sushi_restaurant",
               "groundedVerified": true,
-              "desc": "정갈한 초밥을 즐길 수 있는 전문점입니다.",
-              "tip": "선호하는 스시를 편안하게 즐겨보세요.",
-              "distance": "도보 약 12분",
-              "cuisine": "스시",
+              "desc": "정갈한 스시를 맛볼 수 있는 현지 로컬 맛집입니다.",
+              "tip": "식사 시간보다 조금 일찍 가세요.",
+              "distance": "도보 약 3분",
+              "cuisine": "스시/초밥집",
               "mapQuery": "舌つづみ僖楽 3733 Yufuinchō Kawakami, Yufu"
             }
           ],
           "cafe": [
             {
-              "name": "유후인 플로랄빌리지",
-              "localName": "유후인 플로랄빌리지",
-              "localArea": "1503-3 Yufuinchō Kawakami, Yufu",
+              "name": "니코도넛",
+              "localName": "니코도넛",
+              "localArea": "3056-13 Yufuinchō Kawakami, Yufu",
               "branch": "",
               "areaKo": "유후인",
               "tag": "cafe",
@@ -1450,21 +1656,22 @@
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2674871,
-              "lng": 131.36553569999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=2696757303103107704&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "유후인 플로랄빌리지",
-              "groundedMapsPlaceId": "ChIJWax-bn6uRjUReLLmqHrObCU",
+              "lat": 33.263978,
+              "lng": 131.3572527,
+              "groundedMapsUri": "https://maps.google.com/?cid=864562552275123597&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "니코도넛",
+              "groundedMapsPlaceId": "ChIJVVVoQNetRjURjb12hg-L_ws",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "동화 속 마을 같은 아기자기한 풍경을 자랑하는 곳입니다.",
-              "tip": "아이와 산책하며 사진 찍기 좋습니다.",
-              "distance": "도보 약 10분",
-              "mapQuery": "유후인 플로랄빌리지 1503-3 Yufuinchō Kawakami, Yufu"
+              "desc": "아기자기한 분위기에서 도넛과 음료를 즐길 수 있는 카페입니다.",
+              "tip": "아이들이 좋아하는 간식용으로 좋습니다.",
+              "distance": "도보 약 1분",
+              "mapQuery": "니코도넛 3056-13 Yufuinchō Kawakami, Yufu"
             },
             {
-              "name": "스누피차야 유후인점",
-              "localName": "스누피차야 유후인점",
-              "localArea": "1540-2 Yufuinchō Kawakami, Yufu",
+              "name": "바람의언덕",
+              "localName": "바람의언덕",
+              "localArea": "2485-3 Yufuinchō Kawakami, Yufu",
               "branch": "",
               "areaKo": "유후인",
               "tag": "cafe",
@@ -1472,16 +1679,17 @@
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2665748,
-              "lng": 131.36561709999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=11720794233405121057&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "스누피차야 유후인점",
-              "groundedMapsPlaceId": "ChIJg8kh-H6uRjURISKPf0GgqKI",
+              "lat": 33.2606815,
+              "lng": 131.3653505,
+              "groundedMapsUri": "https://maps.google.com/?cid=16212611044760458390&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "바람의언덕",
+              "groundedMapsPlaceId": "ChIJxw3qWhWvRjURlpSF3NjD_uA",
+              "dbPrimaryType": "coffee_shop",
               "groundedVerified": true,
-              "desc": "귀여운 스누피 테마와 다양한 디저트를 만날 수 있습니다.",
-              "tip": "아이가 좋아하는 캐릭터 메뉴를 즐겨보세요.",
-              "distance": "도보 약 15분",
-              "mapQuery": "스누피차야 유후인점 1540-2 Yufuinchō Kawakami, Yufu"
+              "desc": "경치가 아름다운 곳에서 여유롭게 차 한잔하기 좋은 곳입니다.",
+              "tip": "산책 겸 방문하기 좋습니다.",
+              "distance": "도보 약 11분",
+              "mapQuery": "바람의언덕 2485-3 Yufuinchō Kawakami, Yufu"
             }
           ],
           "bar": [],
@@ -1512,84 +1720,88 @@
               "placesVerified": true,
               "lat": 33.589633899999995,
               "lng": 130.3986846,
-              "groundedMapsUri": "https://maps.google.com/?cid=1941832127262034526&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+              "groundedMapsUri": "https://maps.google.com/?cid=1941832127262034526&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
               "groundedMapsTitle": "효탄 스시",
               "groundedMapsPlaceId": "ChIJp8rFoo-RQTURXgrlDgjG8ho",
+              "dbPrimaryType": "sushi_restaurant",
               "groundedVerified": true,
-              "desc": "신선한 재료로 만든 맛있는 초밥을 맛볼 수 있는 유명 스시 전문점입니다.",
-              "tip": "대기가 길 수 있으니 조금 서두르는 것이 좋습니다.",
-              "distance": "도보 약 10분",
+              "desc": "현지인과 여행객 모두에게 사랑받는 인기 초밥 전문점입니다.",
+              "tip": "대기 시간이 있을 수 있습니다.",
+              "distance": "도보 약 5분",
               "cuisine": "스시/초밥집",
               "mapQuery": "효탄 스시 2-chōme-10-20 Tenjin, Chuo Ward, Fukuoka"
             },
             {
-              "name": "만다우동 텐진",
-              "localName": "만다우동 텐진",
-              "localArea": "Fukuoka, Chuo Ward, Tenjin, 1-chōme−11−1 ONE FUKUOKA BLDG B2F",
+              "name": "야타로 우동",
+              "localName": "야타로 우동",
+              "localArea": "5-chōme-1-18 Watanabedōri, Chuo Ward, Fukuoka",
               "branch": "",
-              "areaKo": "텐진",
+              "areaKo": "와타나베도리",
               "tag": "food",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.591008099999996,
-              "lng": 130.3997905,
-              "groundedMapsUri": "https://maps.google.com/?cid=3003860866724612999&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "만다우동 텐진",
-              "groundedMapsPlaceId": "ChIJ4dOM6d-RQTURh0vRC4vbryk",
+              "lat": 33.5891146,
+              "lng": 130.4040382,
+              "groundedMapsUri": "https://maps.google.com/?cid=9723435691804107909&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "야타로 우동",
+              "groundedMapsPlaceId": "ChIJrfdTGpGRQTURhaRWpj6V8IY",
+              "dbPrimaryType": "japanese_restaurant",
               "groundedVerified": true,
-              "desc": "아이와 함께 방문하기 좋은 부드럽고 깊은 맛의 우동을 제공합니다.",
-              "tip": "점심 시간에 방문하기 좋습니다.",
+              "desc": "부드러운 면발과 진한 국물의 우동을 맛볼 수 있는 곳입니다.",
+              "tip": "아이와 함께 가볍게 먹기 좋습니다.",
               "distance": "도보 약 8분",
               "cuisine": "일본 음식점",
-              "mapQuery": "만다우동 텐진 Fukuoka, Chuo Ward, Tenjin, 1-chōme−11−1 ONE FUKUOKA BLDG B2F"
+              "mapQuery": "야타로 우동 5-chōme-1-18 Watanabedōri, Chuo Ward, Fukuoka"
             }
           ],
           "cafe": [
             {
-              "name": "캐널시티 하카타",
-              "localName": "캐널시티 하카타",
-              "localArea": "1-chōme-2-2 Sumiyoshi, Hakata Ward, Fukuoka",
+              "name": "Cafe+82",
+              "localName": "Cafe+82",
+              "localArea": "1-chōme-2-7 Hirao, Chuo Ward, Fukuoka",
               "branch": "",
-              "areaKo": "스미요시",
+              "areaKo": "히라오",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5896305,
-              "lng": 130.41094780000003,
-              "groundedMapsUri": "https://maps.google.com/?cid=16207815243977726417&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "캐널시티 하카타",
-              "groundedMapsPlaceId": "ChIJYcOBiZWRQTUR0Rl0ehe67eA",
+              "lat": 33.5805116,
+              "lng": 130.4013436,
+              "groundedMapsUri": "https://maps.google.com/?cid=217874840486263678&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "Cafe+82",
+              "groundedMapsPlaceId": "ChIJYcggVXKRQTURfrutWAMMBgM",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "다양한 상점과 볼거리가 가득한 복합 쇼핑 공간입니다.",
-              "tip": "분수 쇼 시간에 맞춰 방문해 보세요.",
-              "distance": "도보 약 15분",
-              "mapQuery": "캐널시티 하카타 1-chōme-2-2 Sumiyoshi, Hakata Ward, Fukuoka"
+              "desc": "트렌디한 감성이 가득한 요즘 뜨는 핫플 카페입니다.",
+              "tip": "사진이 예쁘게 나오는 공간입니다.",
+              "distance": "도보 약 10분",
+              "mapQuery": "Cafe+82 1-chōme-2-7 Hirao, Chuo Ward, Fukuoka"
             },
             {
-              "name": "파르코 텐진 후쿠오카",
-              "localName": "파르코 텐진 후쿠오카",
-              "localArea": "2-chōme-11-1 Tenjin, Chuo Ward, Fukuoka",
+              "name": "카페 델 솔",
+              "localName": "카페 델 솔",
+              "localArea": "Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階",
               "branch": "",
-              "areaKo": "텐진",
+              "areaKo": "다이묘",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5907445,
-              "lng": 130.39866519999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=5083421680458460640&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "파르코 텐진 후쿠오카",
-              "groundedMapsPlaceId": "ChIJVVUVAI-RQTUR4O0-0xXxi0Y",
+              "lat": 33.5876681,
+              "lng": 130.3964211,
+              "groundedMapsUri": "https://maps.google.com/?cid=4976088290286782093&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "카페 델 솔",
+              "groundedMapsPlaceId": "ChIJMbdaxIWRQTURjUaGge-dDkU",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "쇼핑과 디저트를 동시에 즐길 수 있는 인기 쇼핑몰입니다.",
-              "tip": "다양한 브랜드 매장이 입점해 있습니다.",
-              "distance": "도보 약 10분",
-              "mapQuery": "파르코 텐진 후쿠오카 2-chōme-11-1 Tenjin, Chuo Ward, Fukuoka"
+              "desc": "부드러운 팬케이크와 맛있는 커피가 있는 인기 카페입니다.",
+              "tip": "디저트 메뉴를 추천합니다.",
+              "distance": "도보 약 7분",
+              "mapQuery": "카페 델 솔 Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階"
             }
           ],
           "bar": [],
@@ -1608,30 +1820,7 @@
         "categories": {
           "food": [
             {
-              "name": "Sushi Yufuin",
-              "localName": "Sushi Yufuin",
-              "localArea": "2922-1 Yufuinchō Kawakami, Yufu",
-              "branch": "",
-              "areaKo": "유후인",
-              "tag": "food",
-              "known": true,
-              "flags": [],
-              "chain": false,
-              "placesVerified": true,
-              "lat": 33.2626935,
-              "lng": 131.3571642,
-              "groundedMapsUri": "https://maps.google.com/?cid=7372235413184669089&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "Sushi Yufuin",
-              "groundedMapsPlaceId": "ChIJOw2_R6OtRjURoWVtawxxT2Y",
-              "groundedVerified": true,
-              "desc": "신선한 재료로 만든 스시를 맛볼 수 있는 곳입니다.",
-              "tip": "인기가 많아 방문 전 예약이 좋습니다.",
-              "distance": "도보 약 5분",
-              "cuisine": "일본 음식점",
-              "mapQuery": "Sushi Yufuin 2922-1 Yufuinchō Kawakami, Yufu"
-            },
-            {
-              "name": "고기우동 이노우에 유후인점",
+              "name": "고기우동 이노우에",
               "localName": "고기우동 이노우에 유후인점",
               "localArea": "3052-3 Yufuinchō Kawakami, Yufu",
               "branch": "",
@@ -1646,19 +1835,44 @@
               "groundedMapsUri": "https://maps.google.com/?cid=7477683377981577794&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
               "groundedMapsTitle": "고기우동 이노우에 유후인점",
               "groundedMapsPlaceId": "ChIJLzlLEACtRjURQlpv72kRxmc",
+              "dbPrimaryType": "japanese_restaurant",
               "groundedVerified": true,
-              "desc": "따뜻한 국물과 고기가 어우러진 우동을 즐길 수 있습니다.",
-              "tip": "가볍게 한 끼 식사하기 좋습니다.",
-              "distance": "도보 약 10분",
+              "desc": "따뜻하고 진한 국물의 고기우동을 즐길 수 있는 맛집입니다.",
+              "tip": "아이와 함께 먹기 좋은 메뉴입니다.",
+              "distance": "도보 약 2분",
               "cuisine": "일본 음식점",
               "mapQuery": "고기우동 이노우에 유후인점 3052-3 Yufuinchō Kawakami, Yufu"
+            },
+            {
+              "name": "유후마부시 신",
+              "localName": "유후마부시 신",
+              "localArea": "5-3 Yufuinchō Kawakita, Yufu",
+              "branch": "",
+              "areaKo": "유후인",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 33.2629646,
+              "lng": 131.3556746,
+              "groundedMapsUri": "https://maps.google.com/?cid=4272000750359788915&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "유후마부시 신",
+              "groundedMapsPlaceId": "ChIJy4bzG9qtRjURc71lZQwySTs",
+              "dbPrimaryType": "japanese_restaurant",
+              "groundedVerified": true,
+              "desc": "고소한 솥밥 요리를 다양하게 즐길 수 있는 유명 식당입니다.",
+              "tip": "든든한 한 끼 식사로 좋습니다.",
+              "distance": "도보 약 3분",
+              "cuisine": "일본 음식점",
+              "mapQuery": "유후마부시 신 5-3 Yufuinchō Kawakita, Yufu"
             }
           ],
           "cafe": [
             {
-              "name": "유후인 플로랄빌리지",
-              "localName": "유후인 플로랄빌리지",
-              "localArea": "1503-3 Yufuinchō Kawakami, Yufu",
+              "name": "미르히 도넛 앤 카페",
+              "localName": "미르히 도넛 앤 카페",
+              "localArea": "Yufu, Yufuinchō Kawakita, 井出ノ口5−26",
               "branch": "",
               "areaKo": "유후인",
               "tag": "cafe",
@@ -1666,21 +1880,22 @@
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2674871,
-              "lng": 131.36553569999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=2696757303103107704&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "유후인 플로랄빌리지",
-              "groundedMapsPlaceId": "ChIJWax-bn6uRjUReLLmqHrObCU",
+              "lat": 33.262919,
+              "lng": 131.3559075,
+              "groundedMapsUri": "https://maps.google.com/?cid=6426208188855989503&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "미르히 도넛 앤 카페",
+              "groundedMapsPlaceId": "ChIJPZKwHNqtRjUR_7R33Ux6Llk",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "동화 속 마을 같은 아기자기한 풍경을 감상할 수 있습니다.",
-              "tip": "산책하며 사진 찍기 좋습니다.",
-              "distance": "도보 약 5분",
-              "mapQuery": "유후인 플로랄빌리지 1503-3 Yufuinchō Kawakami, Yufu"
+              "desc": "부드러운 치즈케이크와 도넛으로 유명한 디저트 카페입니다.",
+              "tip": "간식용으로 포장하기 좋습니다.",
+              "distance": "도보 약 3분",
+              "mapQuery": "미르히 도넛 앤 카페 Yufu, Yufuinchō Kawakita, 井出ノ口5−26"
             },
             {
-              "name": "스누피차야 유후인점",
-              "localName": "스누피차야 유후인점",
-              "localArea": "1540-2 Yufuinchō Kawakami, Yufu",
+              "name": "니코도넛",
+              "localName": "니코도넛",
+              "localArea": "3056-13 Yufuinchō Kawakami, Yufu",
               "branch": "",
               "areaKo": "유후인",
               "tag": "cafe",
@@ -1688,16 +1903,17 @@
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2665748,
-              "lng": 131.36561709999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=11720794233405121057&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "스누피차야 유후인점",
-              "groundedMapsPlaceId": "ChIJg8kh-H6uRjURISKPf0GgqKI",
+              "lat": 33.263978,
+              "lng": 131.3572527,
+              "groundedMapsUri": "https://maps.google.com/?cid=864562552275123597&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "니코도넛",
+              "groundedMapsPlaceId": "ChIJVVVoQNetRjURjb12hg-L_ws",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "귀여운 스누피 테마의 디저트와 음료를 판매합니다.",
-              "tip": "아이가 방문하기 특히 좋습니다.",
-              "distance": "도보 약 8분",
-              "mapQuery": "스누피차야 유후인점 1540-2 Yufuinchō Kawakami, Yufu"
+              "desc": "건강한 재료로 만든 도넛을 맛볼 수 있는 아담한 카페입니다.",
+              "tip": "가볍게 들러 휴식하기 좋습니다.",
+              "distance": "도보 약 1분",
+              "mapQuery": "니코도넛 3056-13 Yufuinchō Kawakami, Yufu"
             }
           ],
           "bar": [],
@@ -1716,98 +1932,102 @@
         "categories": {
           "food": [
             {
-              "name": "Jinde",
-              "localName": "Jinde",
-              "localArea": "8-9 Ekimaechō, Beppu",
+              "name": "토요츠네 본점",
+              "localName": "토요츠네 본점",
+              "localArea": "2-chōme-12-24 Kitahama, Beppu",
               "branch": "",
-              "areaKo": "벳푸역 앞",
+              "areaKo": "기타하마",
               "tag": "food",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.278903,
-              "lng": 131.502317,
-              "groundedMapsUri": "https://maps.google.com/?cid=16388377389926115759&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "Jinde",
-              "groundedMapsPlaceId": "ChIJffCDTN2mRjURr-mWI2g2b-M",
+              "lat": 33.279755,
+              "lng": 131.5070402,
+              "groundedMapsUri": "https://maps.google.com/?cid=17677600129212735337&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "토요츠네 본점",
+              "groundedMapsPlaceId": "ChIJy025jtumRjURad8fV6hzU_U",
+              "dbPrimaryType": "japanese_restaurant",
               "groundedVerified": true,
-              "desc": "선호하는 스시와 우동을 즐길 수 있는 인기 맛집입니다.",
-              "tip": "식사 시간보다 조금 일찍 방문하는 것이 좋습니다.",
-              "distance": "도보 약 3분",
+              "desc": "바삭하고 푸짐한 텐동을 맛볼 수 있는 벳푸의 대표 노포 맛집입니다.",
+              "tip": "웨이팅이 있을 수 있으니 조금 이른 시간에 방문하세요.",
+              "distance": "도보 약 10분",
               "cuisine": "일본 음식점",
-              "mapQuery": "Jinde 8-9 Ekimaechō, Beppu"
+              "mapQuery": "토요츠네 본점 2-chōme-12-24 Kitahama, Beppu"
             },
             {
-              "name": "陽のいろ",
-              "localName": "陽のいろ",
-              "localArea": "2-15 Kusunokimachi, Beppu",
+              "name": "야키니꾸 아라타",
+              "localName": "야키니꾸 아라타",
+              "localArea": "2-chōme-1-23 Kitahama, Beppu",
               "branch": "",
-              "areaKo": "쿠스노키마치",
+              "areaKo": "기타하마",
               "tag": "food",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2759114,
-              "lng": 131.5037176,
-              "groundedMapsUri": "https://maps.google.com/?cid=9913796025275281168&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "陽のいろ",
-              "groundedMapsPlaceId": "ChIJjRNtKY2nRjUREG82nvXglIk",
+              "lat": 33.2794771,
+              "lng": 131.5038907,
+              "groundedMapsUri": "https://maps.google.com/?cid=4098731191825109938&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "야키니꾸 아라타",
+              "groundedMapsPlaceId": "ChIJWS-R4dymRjURspOMjk2e4Tg",
+              "dbPrimaryType": "yakiniku_restaurant",
               "groundedVerified": true,
-              "desc": "아이와 함께 방문하기 좋은 정갈한 현지 음식점입니다.",
-              "tip": "현장 상황에 따라 대기가 있을 수 있습니다.",
-              "distance": "도보 약 12분",
-              "cuisine": "일본 음식점",
-              "mapQuery": "陽のいろ 2-15 Kusunokimachi, Beppu"
+              "desc": "아이와 함께 방문해 신선한 고기를 즐기기 좋은 아늑한 야키니쿠 전문점입니다.",
+              "tip": "다양한 부위를 골고루 맛볼 수 있는 세트를 추천합니다.",
+              "distance": "도보 약 6분",
+              "cuisine": "야키니쿠 전문식당",
+              "mapQuery": "야키니꾸 아라타 2-chōme-1-23 Kitahama, Beppu"
             }
           ],
           "cafe": [
             {
-              "name": "토모나가팡야",
-              "localName": "토모나가팡야",
-              "localArea": "2-29 Chiyomachi, Beppu",
+              "name": "cafe SHU",
+              "localName": "cafe SHU",
+              "localArea": "19-15 Kusunokimachi, Beppu",
               "branch": "",
-              "areaKo": "지요마치",
+              "areaKo": "쿠스노키마치",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2745879,
-              "lng": 131.504148,
-              "groundedMapsUri": "https://maps.google.com/?cid=4605794428648913857&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "토모나가팡야",
-              "groundedMapsPlaceId": "ChIJ9496tsOmRjURwXsXXKER6z8",
+              "lat": 33.275658199999995,
+              "lng": 131.50670829999999,
+              "groundedMapsUri": "https://maps.google.com/?cid=1245844197513001865&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "cafe SHU",
+              "groundedMapsPlaceId": "ChIJXUrIyXWnRjURiXs-ZrIgShE",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "현지인들에게 사랑받는 전통 있는 베이커리입니다.",
-              "tip": "아이와 함께 먹기 좋은 빵을 포장하기 좋습니다.",
-              "distance": "도보 약 15분",
-              "cuisine": "제과점",
-              "mapQuery": "토모나가팡야 2-29 Chiyomachi, Beppu"
+              "desc": "여행 중 여유롭게 휴식을 취하기 좋은 감성 가득한 로컬 카페입니다.",
+              "tip": "따뜻한 드립 커피와 함께 가벼운 디저트를 즐겨보세요.",
+              "distance": "도보 약 11분",
+              "cuisine": "커피숍",
+              "mapQuery": "cafe SHU 19-15 Kusunokimachi, Beppu"
             },
             {
-              "name": "스타벅스 벳부공원점",
-              "localName": "스타벅스 벳부공원점",
-              "localArea": "Beppu, Nishinoguchichō, 3−2780-28 別府公園東駐車場",
+              "name": "LA ARADA",
+              "localName": "LA ARADA(3 CEDARS COFFEE) ラ・アラダ(スリーシダーズコーヒー)",
+              "localArea": "1-chōme-10-1 Kitahama, Beppu",
               "branch": "",
-              "areaKo": "벳푸공원",
+              "areaKo": "기타하마",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.2814154,
-              "lng": 131.49378529999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=1670912249700169848&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "스타벅스 벳부공원점",
-              "groundedMapsPlaceId": "ChIJH_vZJsynRjUReDg6ltZFMBc",
+              "lat": 33.2788098,
+              "lng": 131.5045597,
+              "groundedMapsUri": "https://maps.google.com/?cid=15684172829644276575&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "LA ARADA(3 CEDARS COFFEE) ラ・アラダ(スリーシダーズコーヒー)",
+              "groundedMapsPlaceId": "ChIJWbPzCgCnRjURX8PHGhdgqdk",
+              "dbPrimaryType": "coffee_shop",
               "groundedVerified": true,
-              "desc": "탁 트인 공원 뷰를 즐기며 휴식하기 좋은 카페입니다.",
-              "tip": "테이크아웃해서 공원을 산책하기 좋습니다.",
-              "distance": "도보 약 20분",
-              "cuisine": "커피숍/커피 전문점",
-              "mapQuery": "스타벅스 벳부공원점 Beppu, Nishinoguchichō, 3−2780-28 別府公園東駐車場"
+              "desc": "세련된 분위기 속에서 향긋한 스페셜티 커피를 맛볼 수 있는 곳입니다.",
+              "tip": "테이크아웃해서 기타하마 해변을 산책하기 좋습니다.",
+              "distance": "도보 약 7분",
+              "cuisine": "커피숍",
+              "mapQuery": "LA ARADA(3 CEDARS COFFEE) ラ・アラダ(スリーシダーズコーヒー) 1-chōme-10-1 Kitahama, Beppu"
             }
           ],
           "bar": [],
@@ -1826,32 +2046,33 @@
         "categories": {
           "food": [
             {
-              "name": "효탄 스시",
-              "localName": "효탄 스시",
-              "localArea": "2-chōme-10-20 Tenjin, Chuo Ward, Fukuoka",
+              "name": "스시사카바 사시스 텐진점",
+              "localName": "스시사카바 사시스 텐진점",
+              "localArea": "Fukuoka, Chuo Ward, Imaizumi, 1-chōme−13−21 フィル・パーク福岡今泉 1階",
               "branch": "",
-              "areaKo": "텐진",
+              "areaKo": "이마이즈미",
               "tag": "food",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.589633899999995,
-              "lng": 130.3986846,
-              "groundedMapsUri": "https://maps.google.com/?cid=1941832127262034526&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "효탄 스시",
-              "groundedMapsPlaceId": "ChIJp8rFoo-RQTURXgrlDgjG8ho",
+              "lat": 33.5866579,
+              "lng": 130.3999967,
+              "groundedMapsUri": "https://maps.google.com/?cid=4279946394902354458&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "스시사카바 사시스 텐진점",
+              "groundedMapsPlaceId": "ChIJizlfSq6RQTURGlre7ZFsZTs",
+              "dbPrimaryType": "japanese_izakaya_restaurant",
               "groundedVerified": true,
-              "desc": "신선한 재료로 만든 초밥을 맛볼 수 있는 인기 스시 전문점입니다.",
-              "tip": "대기가 길 수 있으니 조금 일찍 방문하세요.",
-              "distance": "도보 약 5분",
-              "cuisine": "스시/초밥집",
-              "mapQuery": "효탄 스시 2-chōme-10-20 Tenjin, Chuo Ward, Fukuoka"
+              "desc": "신선한 해산물 요리와 트렌디한 분위기를 모두 잡은 인기 초밥 이자카야입니다.",
+              "tip": "다양한 시그니처 초밥 메뉴를 합리적인 가격에 즐겨보세요.",
+              "distance": "도보 약 4분",
+              "cuisine": "이자카야",
+              "mapQuery": "스시사카바 사시스 텐진점 Fukuoka, Chuo Ward, Imaizumi, 1-chōme−13−21 フィル・パーク福岡今泉 1階"
             },
             {
-              "name": "만다우동 텐진",
-              "localName": "만다우동 텐진",
-              "localArea": "Fukuoka, Chuo Ward, Tenjin, 1-chōme−11−1 ONE FUKUOKA BLDG B2F",
+              "name": "겐카이마루 텐진",
+              "localName": "겐카이마루 텐진(스시)",
+              "localArea": "3-chōme-16-21 Tenjin, Chuo Ward, Fukuoka",
               "branch": "",
               "areaKo": "텐진",
               "tag": "food",
@@ -1859,65 +2080,68 @@
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.591008099999996,
-              "lng": 130.3997905,
-              "groundedMapsUri": "https://maps.google.com/?cid=3003860866724612999&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "만다우동 텐진",
-              "groundedMapsPlaceId": "ChIJ4dOM6d-RQTURh0vRC4vbryk",
+              "lat": 33.5933431,
+              "lng": 130.3975519,
+              "groundedMapsUri": "https://maps.google.com/?cid=12599223456137443763&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "겐카이마루 텐진(스시)",
+              "groundedMapsPlaceId": "ChIJP14kg46RQTURs3nX1Ppu2a4",
+              "dbPrimaryType": "sushi_restaurant",
               "groundedVerified": true,
-              "desc": "쫄깃한 면발과 깊은 국물 맛이 일품인 우동 전문점입니다.",
-              "tip": "아이와 함께 방문하기 좋은 편안한 분위기입니다.",
-              "distance": "도보 약 3분",
-              "cuisine": "일본 음식점",
-              "mapQuery": "만다우동 텐진 Fukuoka, Chuo Ward, Tenjin, 1-chōme−11−1 ONE FUKUOKA BLDG B2F"
+              "desc": "퀄리티 높은 초밥을 편안한 분위기에서 즐길 수 있는 현지인 추천 맛집입니다.",
+              "tip": "아이와 함께 방문해도 부담 없이 다양한 스시를 맛볼 수 있습니다.",
+              "distance": "도보 약 4분",
+              "cuisine": "스시/초밥집",
+              "mapQuery": "겐카이마루 텐진(스시) 3-chōme-16-21 Tenjin, Chuo Ward, Fukuoka"
             }
           ],
           "cafe": [
             {
-              "name": "아임도넛",
-              "localName": "아임도넛",
-              "localArea": "Fukuoka, Chuo Ward, Watanabedōri, 5-chōme−24−30 東カン福岡第一ビル 1階",
+              "name": "카페 델 솔",
+              "localName": "카페 델 솔",
+              "localArea": "Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階",
               "branch": "",
-              "areaKo": "텐진",
+              "areaKo": "다이묘",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5883778,
-              "lng": 130.40233469999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=918517573977431702&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "아임도넛",
-              "groundedMapsPlaceId": "ChIJvwetbD-RQTURlt7g9N06vww",
+              "lat": 33.5876681,
+              "lng": 130.3964211,
+              "groundedMapsUri": "https://maps.google.com/?cid=4976088290286782093&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "카페 델 솔",
+              "groundedMapsPlaceId": "ChIJMbdaxIWRQTURjUaGge-dDkU",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "다양한 식감과 맛으로 유명한 인기 도넛 가게입니다.",
-              "tip": "간식으로 가볍게 즐기기 좋습니다.",
-              "distance": "도보 약 7분",
-              "cuisine": "도넛 전문점",
-              "mapQuery": "아임도넛 Fukuoka, Chuo Ward, Watanabedōri, 5-chōme−24−30 東カン福岡第一ビル 1階"
+              "desc": "입에서 살살 녹는 수 souffle 팬케이크로 유명한 텐진의 감성 카페입니다.",
+              "tip": "부드러운 팬케이크와 달콤한 음료의 조합을 추천합니다.",
+              "distance": "도보 약 4분",
+              "cuisine": "카페",
+              "mapQuery": "카페 델 솔 Fukuoka, Chuo Ward, Daimyō, 1-chōme−14−5 有光ビル 2階"
             },
             {
-              "name": "후루후루 하카타",
-              "localName": "후루후루 하카타",
-              "localArea": "9-3 Gionmachi, Hakata Ward, Fukuoka",
+              "name": "텐진 타바네노시 찻집",
+              "localName": "텐진 타바네노시 찻집",
+              "localArea": "Fukuoka, Chuo Ward, Daimyō, 1-chōme−1−17 美和ビル 1F(A号室",
               "branch": "",
-              "areaKo": "하카타",
+              "areaKo": "다이묘",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5898843,
-              "lng": 130.4125482,
-              "groundedMapsUri": "https://maps.google.com/?cid=2916074012331889391&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "후루후루 하카타",
-              "groundedMapsPlaceId": "ChIJCcxq-X2RQTUR71LKO935dyg",
+              "lat": 33.585946,
+              "lng": 130.3955603,
+              "groundedMapsUri": "https://maps.google.com/?cid=1828320330722469563&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "텐진 타바네노시 찻집",
+              "groundedMapsPlaceId": "ChIJk1hfCQCRQTURu2ZWaKd_Xxk",
+              "dbPrimaryType": "dessert_shop",
               "groundedVerified": true,
-              "desc": "고소한 빵 냄새가 가득한 지역 유명 제과점입니다.",
-              "tip": "다양한 종류의 빵을 맛볼 수 있습니다.",
-              "distance": "도보 약 15분",
-              "cuisine": "제과점",
-              "mapQuery": "후루후루 하카타 9-3 Gionmachi, Hakata Ward, Fukuoka"
+              "desc": "아기자기한 디저트와 맛있는 차를 즐길 수 있는 요즘 뜨는 핫플입니다.",
+              "tip": "시그니처 디저트는 조기 품절될 수 있으니 서두르세요.",
+              "distance": "도보 약 6분",
+              "cuisine": "디저트 전문점",
+              "mapQuery": "텐진 타바네노시 찻집 Fukuoka, Chuo Ward, Daimyō, 1-chōme−1−17 美和ビル 1F(A号室"
             }
           ],
           "bar": [],
@@ -1936,74 +2160,78 @@
         "categories": {
           "food": [
             {
-              "name": "스시로 하카타역 미나미점",
-              "localName": "스시로 하카타역 미나미점",
-              "localArea": "6-chōme-7-33 Hakataekiminami, Hakata Ward, Fukuoka",
+              "name": "미츠보시 라라포트점",
+              "localName": "미츠보시 라라포트점",
+              "localArea": "Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 フードコート ３階",
               "branch": "",
-              "areaKo": "하카타구",
+              "areaKo": "나카",
               "tag": "food",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.57825,
-              "lng": 130.43211399999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=10119084405997982613&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "스시로 하카타역 미나미점",
-              "groundedMapsPlaceId": "ChIJw-jAxEyQQTURlVO0b6c1bow",
+              "lat": 33.564548699999996,
+              "lng": 130.4398173,
+              "groundedMapsUri": "https://maps.google.com/?cid=1491158747403244114&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "미츠보시 라라포트점",
+              "groundedMapsPlaceId": "ChIJFxfedPmRQTURUtKv8vqosRQ",
+              "dbPrimaryType": "restaurant",
               "groundedVerified": true,
-              "desc": "신선한 스시를 아이와 함께 편하게 즐길 수 있는 인기 초밥 전문점입니다.",
-              "tip": "대기 시간이 길 수 있으니 미리 예약 앱을 확인하세요.",
-              "distance": "차량 약 10분",
-              "cuisine": "스시/초밥집",
-              "mapQuery": "스시로 하카타역 미나미점 6-chōme-7-33 Hakataekiminami, Hakata Ward, Fukuoka"
+              "desc": "라라포트 쇼핑몰 내에 위치해 쇼핑 중 방문하기 편리한 식당입니다.",
+              "tip": "다양한 메뉴가 준비되어 있어 온 가족이 함께 즐기기 좋습니다.",
+              "distance": "도보 약 15분",
+              "cuisine": "음식점",
+              "mapQuery": "미츠보시 라라포트점 Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 フードコート ３階"
             },
             {
-              "name": "우마야 라라포트 후쿠오카점",
-              "localName": "우마야 라라포트 후쿠오카점",
-              "localArea": "6-chōme-23 Naka, Hakata Ward, Fukuoka",
+              "name": "규마루 클래식 라라포트 후쿠오카점",
+              "localName": "규마루 클래식 라라포트 후쿠오카점",
+              "localArea": "6-chōme-23-1 Naka, Hakata Ward, Fukuoka",
               "branch": "",
-              "areaKo": "라라포트",
+              "areaKo": "나카",
               "tag": "food",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.565244899999996,
-              "lng": 130.4404915,
-              "groundedMapsUri": "https://maps.google.com/?cid=6209787680828249034&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "우마야 라라포트 후쿠오카점",
-              "groundedMapsPlaceId": "ChIJCSR5uRWRQTURylNdrv6YLVY",
+              "lat": 33.565704,
+              "lng": 130.4400938,
+              "groundedMapsUri": "https://maps.google.com/?cid=12055363666427366540&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "규마루 클래식 라라포트 후쿠오카점",
+              "groundedMapsPlaceId": "ChIJLfgC4_aRQTURjMyN72FBTac",
+              "dbPrimaryType": "western_restaurant",
               "groundedVerified": true,
-              "desc": "라라포트 내부에서 편안하게 정통 일본 요리를 맛볼 수 있는 곳입니다.",
-              "tip": "쇼핑 중 방문하기 좋은 최적의 위치에 있습니다.",
-              "distance": "도보 약 2분",
-              "cuisine": "일본 음식점",
-              "mapQuery": "우마야 라라포트 후쿠오카점 6-chōme-23 Naka, Hakata Ward, Fukuoka"
+              "desc": "육즙 가득한 함박스테이크로 유명한 인기 양식 전문 레스토랑입니다.",
+              "tip": "아이들이 좋아하는 부드러운 식감의 메뉴를 골라보세요.",
+              "distance": "도보 약 16분",
+              "cuisine": "서양음식전문점",
+              "mapQuery": "규마루 클래식 라라포트 후쿠오카점 6-chōme-23-1 Naka, Hakata Ward, Fukuoka"
             }
           ],
           "cafe": [
             {
-              "name": "Moff animal cafe LaLaport Fukuoka",
-              "localName": "Moff animal cafe LaLaport Fukuoka",
-              "localArea": "Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 ららぽーと福岡 4F",
+              "name": "부쿠카베이커리",
+              "localName": "부쿠카베이커리",
+              "localArea": "1-chōme-19-31 Shiobaru, Minami Ward, Fukuoka",
               "branch": "",
-              "areaKo": "라라포트",
+              "areaKo": "시오바루",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5654351,
-              "lng": 130.4392629,
-              "groundedMapsUri": "https://maps.google.com/?cid=2113086173352934733&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
-              "groundedMapsTitle": "Moff animal cafe LaLaport Fukuoka",
-              "groundedMapsPlaceId": "ChIJJWpwuKmRQTURTb191q0wUx0",
+              "lat": 33.566153,
+              "lng": 130.4281459,
+              "groundedMapsUri": "https://maps.google.com/?cid=5056504935976896311&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
+              "groundedMapsTitle": "부쿠카베이커리",
+              "groundedMapsPlaceId": "ChIJC0242YyRQTURN4fp4XJQLEY",
+              "dbPrimaryType": "bakery",
               "groundedVerified": true,
-              "desc": "다양한 동물들을 가까이서 만나며 아이와 교감할 수 있는 이색 카페입니다.",
-              "tip": "아이와 함께 방문해 귀여운 동물들을 관람해 보세요.",
-              "distance": "도보 약 3분",
-              "mapQuery": "Moff animal cafe LaLaport Fukuoka Fukuoka, Hakata Ward, Naka, 6-chōme−23−1 ららぽーと福岡 4F"
+              "desc": "고소한 빵 냄새가 가득한 감성 넘치는 동네 로컬 베이커리입니다.",
+              "tip": "갓 구운 빵을 포장해 가벼운 간식으로 즐겨보세요.",
+              "distance": "도보 약 20분",
+              "cuisine": "제과점",
+              "mapQuery": "부쿠카베이커리 1-chōme-19-31 Shiobaru, Minami Ward, Fukuoka"
             },
             {
               "name": "Kokonoe Coffee Ohashi",
@@ -2021,10 +2249,12 @@
               "groundedMapsUri": "https://maps.google.com/?cid=9543115497980554084&g_mp=Cilnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaE5lYXJieRACGAQgAA",
               "groundedMapsTitle": "Kokonoe Coffee Ohashi",
               "groundedMapsPlaceId": "ChIJw630kvORQTURZOun2_v0b4Q",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "향긋한 커피와 함께 여유로운 휴식을 즐길 수 있는 아늑한 카페입니다.",
-              "tip": "산책 후 가볍게 들러 커피 한 잔 즐기기 좋습니다.",
-              "distance": "차량 약 7분",
+              "desc": "차분하고 아늑한 분위기 속에서 정성스러운 커피를 맛볼 수 있는 카페입니다.",
+              "tip": "조용히 휴식을 취하며 커피 한 잔의 여유를 즐겨보세요.",
+              "distance": "도보 약 12분",
+              "cuisine": "커피숍",
               "mapQuery": "Kokonoe Coffee Ohashi Fukuoka, Minami Ward, Ōhashi, 2-chōme−2−1 マルイビル 101"
             }
           ],
@@ -2045,29 +2275,6 @@
         "categories": {
           "food": [
             {
-              "name": "츠키지 아오조라 산다이메",
-              "localName": "츠키지 아오조라 산다이메",
-              "localArea": "Fukuoka, Hakata Ward, Sumiyoshi, 1-chōme−2−22 キャナルシティ博多 グランドビル B1F",
-              "branch": "",
-              "areaKo": "스미요시",
-              "tag": "food",
-              "known": true,
-              "flags": [],
-              "chain": false,
-              "placesVerified": true,
-              "lat": 33.5897736,
-              "lng": 130.41063789999998,
-              "groundedMapsUri": "https://maps.google.com/?cid=3929550294091849471&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "츠키지 아오조라 산다이메",
-              "groundedMapsPlaceId": "ChIJTQU8mHGRQTUR_15gPiyRiDY",
-              "groundedVerified": true,
-              "desc": "신선한 재료로 만든 맛있는 초밥을 맛볼 수 있는 곳입니다.",
-              "tip": "아이와 함께 방문하기 좋습니다.",
-              "distance": "도보 약 5분",
-              "cuisine": "스시/초밥집",
-              "mapQuery": "츠키지 아오조라 산다이메 Fukuoka, Hakata Ward, Sumiyoshi, 1-chōme−2−22 キャナルシティ博多 グランドビル B1F"
-            },
-            {
               "name": "에비스야 우동 하카타스미요시텐",
               "localName": "에비스야 우동 하카타스미요시텐",
               "localArea": "Residence Hakata, 101 2-chōme-4-7 Sumiyoshi, Hakata Ward, Fukuoka",
@@ -2083,60 +2290,87 @@
               "groundedMapsUri": "https://maps.google.com/?cid=6385677833780650686&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
               "groundedMapsTitle": "에비스야 우동 하카타스미요시텐",
               "groundedMapsPlaceId": "ChIJAxxqc76RQTURvuKUNCh8nlg",
+              "dbPrimaryType": "japanese_restaurant",
               "groundedVerified": true,
-              "desc": "부드러운 면발과 깊은 국물 맛이 일품인 우동 전문점입니다.",
-              "tip": "대표 메뉴인 우동을 꼭 맛보세요.",
-              "distance": "도보 약 8분",
-              "cuisine": "일본 음식점",
+              "desc": "캐널시티 근처에 위치해 아이와 함께 방문하기 좋은 인기 우동 맛집입니다.",
+              "tip": "대표 메뉴인 갈비우동을 맛보세요.",
+              "distance": "도보 약 5분",
+              "cuisine": "우동",
               "mapQuery": "에비스야 우동 하카타스미요시텐 Residence Hakata, 101 2-chōme-4-7 Sumiyoshi, Hakata Ward, Fukuoka"
+            },
+            {
+              "name": "우오덴",
+              "localName": "우오덴",
+              "localArea": "Fukuoka, Chuo Ward, Nishinakasu, 4−17 であい橋ビル 1F",
+              "branch": "",
+              "areaKo": "나카스",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 33.5917452,
+              "lng": 130.4050992,
+              "groundedMapsUri": "https://maps.google.com/?cid=5329648831249614543&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "우오덴",
+              "groundedMapsPlaceId": "ChIJRWtUuzuRQTURz4Y11F-39kk",
+              "dbPrimaryType": "seafood_restaurant",
+              "groundedVerified": true,
+              "desc": "신선한 해산물과 비주얼이 뛰어난 덮밥을 즐길 수 있는 트렌디한 식당입니다.",
+              "tip": "식사 시간대에는 대기가 있을 수 있으니 조금 서두르세요.",
+              "distance": "도보 약 12분",
+              "cuisine": "해산물 요리",
+              "mapQuery": "우오덴 Fukuoka, Chuo Ward, Nishinakasu, 4−17 であい橋ビル 1F"
             }
           ],
           "cafe": [
             {
-              "name": "THE CITY BAKERY 캐ナルシティ博多",
-              "localName": "THE CITY BAKERY キャナルシティ博多",
-              "localArea": "Fukuoka, Hakata Ward, Sumiyoshi, 1-chōme−2−82 キャナルシティ博多 グランドビル B1階",
+              "name": "BOUL'ANGE",
+              "localName": "BOUL'ANGE",
+              "localArea": "Fukuoka, Hakata Ward, Hakata Ekimae, 2-chōme−20−1 大博多ビル １Ｆ",
               "branch": "",
-              "areaKo": "스미요시",
+              "areaKo": "하카타",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5900674,
-              "lng": 130.410665,
-              "groundedMapsUri": "https://maps.google.com/?cid=10175514464516561904&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "THE CITY BAKERY キャナルシティ博多",
-              "groundedMapsPlaceId": "ChIJkYQfcgCRQTUR8NtbSH6wNo0",
+              "lat": 33.592555,
+              "lng": 130.41569099999998,
+              "groundedMapsUri": "https://maps.google.com/?cid=13731092236704411488&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "BOUL'ANGE",
+              "groundedMapsPlaceId": "ChIJu_ygu2uRQTURYO_jiqOjjr4",
+              "dbPrimaryType": "bakery",
               "groundedVerified": true,
-              "desc": "다양한 베이커리와 커피를 즐길 수 있는 인기 카페입니다.",
-              "tip": "캐널시티 내에 있어 접근성이 좋습니다.",
-              "distance": "도보 약 2분",
-              "cuisine": "카페",
-              "mapQuery": "THE CITY BAKERY キャナルシティ博多 Fukuoka, Hakata Ward, Sumiyoshi, 1-chōme−2−82 キャナルシティ博多 グランドビル B1階"
+              "desc": "고소한 빵 냄새가 가득한 감각적인 분위기의 베이커리 카페입니다.",
+              "tip": "갓 구운 크루아상을 추천합니다.",
+              "distance": "도보 약 10분",
+              "cuisine": "베이커리 카페",
+              "mapQuery": "BOUL'ANGE Fukuoka, Hakata Ward, Hakata Ekimae, 2-chōme−20−1 大博多ビル １Ｆ"
             },
             {
-              "name": "카페 무지",
-              "localName": "카페 무지",
-              "localArea": "福岡市博多区住吉１－２－１ ノースビル, ３Ｆ, 2, Hakata Ward, Fukuoka",
+              "name": "화이트글래스커피 후쿠오카점",
+              "localName": "화이트글래스커피 후쿠오카점",
+              "localArea": "Fukuoka, Hakata Ward, Hakata Ekimae, 3-chōme−16−3 三州博多駅前ビル 1F 福岡ビジョナリーアーツ",
               "branch": "",
-              "areaKo": "스미요시",
+              "areaKo": "하카타",
               "tag": "cafe",
               "known": true,
               "flags": [],
               "chain": false,
               "placesVerified": true,
-              "lat": 33.5907146,
-              "lng": 130.4104786,
-              "groundedMapsUri": "https://maps.google.com/?cid=14435462935235171889&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
-              "groundedMapsTitle": "카페 무지",
-              "groundedMapsPlaceId": "ChIJNXVUf5WRQTURMZYCpw4RVcg",
+              "lat": 33.5889106,
+              "lng": 130.41341459999998,
+              "groundedMapsUri": "https://maps.google.com/?cid=9512069438978863008&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+              "groundedMapsTitle": "화이트글래스커피 후쿠오카점",
+              "groundedMapsPlaceId": "ChIJoVJ-WL6RQTURoC8v9cGoAYQ",
+              "dbPrimaryType": "cafe",
               "groundedVerified": true,
-              "desc": "편안한 분위기에서 휴식을 취할 수 있는 깔끔한 카페입니다.",
-              "tip": "쇼핑 중 쉬어가기 좋습니다.",
-              "distance": "도보 약 3분",
-              "cuisine": "카페",
-              "mapQuery": "카페 무지 福岡市博多区住吉１－２－１ ノースビル, ３Ｆ, 2, Hakata Ward, Fukuoka"
+              "desc": "깔끔하고 세련된 인테리어 속에서 수준 높은 커피를 맛볼 수 있는 곳입니다.",
+              "tip": "시그니처 라떼와 함께 여유로운 시간을 보내세요.",
+              "distance": "도보 약 12분",
+              "cuisine": "스페셜티 카페",
+              "mapQuery": "화이트글래스커피 후쿠오카점 Fukuoka, Hakata Ward, Hakata Ekimae, 3-chōme−16−3 三州博多駅前ビル 1F 福岡ビジョナリーアーツ"
             }
           ],
           "bar": [],
@@ -2152,13 +2386,13 @@
       "flights": [
         {
           "direction": "가는 편",
-          "detail": "부산(PUS) 08:00 -> 후쿠오카(FUK) 09:10, 에어부산 오전편",
-          "tip": "영유아 동반 우선 탑승 서비스 활용 및 위탁수하물 빠른 수령"
+          "detail": "부산 -> 후쿠오카, 1월 11일 (월), 에어부산 BX 0505",
+          "tip": "유모차 도보 이동 시 항공사 위탁 수하물 규정을 미리 확인하세요."
         },
         {
           "direction": "오는 편",
-          "detail": "후쿠오카(FUK) 14:00 -> 부산(PUS) 15:10, 에어부산 오후편",
-          "tip": "공항 면세점 구경 및 출국 심사 대기 시간 고려하여 공항 도착"
+          "detail": "후쿠오카 -> 부산, 1월 13일 (수), 에어부산 BX 0510",
+          "tip": "공항 면세점 대기 시간이 길 수 있으니 여유 있게 도착하세요."
         }
       ],
       "hotels": [
@@ -2166,41 +2400,41 @@
           "name": "유후인 오카에리 료칸",
           "dates": "2027-01-11 ~ 2027-01-12",
           "meals": "조식 포함, 석식 미포함",
-          "tip": "아이와 함께 온천욕을 즐기기 좋은 전통 료칸"
+          "tip": "아이와 함께 온천을 즐기기 좋은 전통 료칸입니다."
         },
         {
-          "name": "니시테츠 그랜드 호텔 (희망)",
+          "name": "니시테츠 그랜드 호텔 (희망 지역)",
           "dates": "2027-01-12 ~ 2027-01-13",
-          "meals": "미정",
-          "tip": "텐진 중심가에 위치하여 쇼핑과 맛집 탐방에 최적"
+          "meals": "조식 미포함",
+          "tip": "텐진 중심가에 위치해 쇼핑과 맛집 탐방에 최적입니다."
         }
       ],
       "transportSummary": [
-        "후쿠오카 공항 국제선 렌터카 수속 Counter에서 차량 인수",
-        "유후인 및 규슈 지역 고속도로 이용 시 ETC 카드 장착 필수",
-        "시내 이동 시 텐진 지역 공영 주차장 및 호텔 주차장 활용"
+        "렌터카는 2027-01-11 12:00부터 2027-01-12 16:00까지 이용합니다.",
+        "후쿠오카 시내 구간은 대중교통 및 도보 이동을 활용합니다.",
+        "카시트 장착 여부를 렌터카 인수 시 반드시 확인하세요."
       ],
       "budgetSummary": [
-        "현지 소액 결제용 엔화 현금 환전 (자판기, 소규모 상점용)",
-        "렌터카 비용 및 주유비, 톨게이트 비용 사전 산정",
-        "맛집 및 쇼핑 예산은 트래블로그 등 해외 결제 카드로 충전"
+        "소액의 현금(엔화)은 자판기 및 소규모 상점 이용을 위해 준비하세요.",
+        "대부분의 맛집과 쇼핑몰은 신용카드 결제가 가능합니다.",
+        "식비와 간식비는 넉넉하게 예산을 책정하는 것이 좋습니다."
       ]
     },
     "phrases": [
       {
-        "ko": "아이가 먹을 수 있는 매운맛 없는 요리가 있나요?",
-        "local": "子供が食べられる辛くない料理はありますか？",
-        "pron": "고도모가 타베라레루 카라쿠나이 료리와 아리마스카?"
+        "ko": "아이 식기 좀 더 주실 수 있나요?",
+        "local": "子供用の食器をもう少しいただけますか？",
+        "pron": "고도모요노 쇼키오 모오 스코시 이타다케마스카?"
       },
       {
-        "ko": "유아용 의자(체어)가 있나요?",
-        "local": "子供用の椅子はありますか？",
-        "pron": "고도모요-노 이스와 아리마스카?"
+        "ko": "와사비 빼주세요.",
+        "local": "ワサ비抜きでお願いします。",
+        "pron": "와사비누키데 오네가이시마스."
       },
       {
-        "ko": "계산서 부탁드립니다.",
-        "local": "お会計をお願いします。",
-        "pron": "오카이케오 오네가이시마스."
+        "ko": "유모차를 세워둘 곳이 어디인가요?",
+        "local": "ベビーカーを置く場所はどこですか？",
+        "pron": "베비카아오 오쿠 바쇼와 도코데스카?"
       }
     ],
     "checklistData": [
@@ -2217,62 +2451,92 @@
         "category": "영유아 동반 필수품",
         "items": [
           "기저귀 및 물티슈",
-          "분유 및 이유식 (여유분)",
+          "분유 및 이유서 (여유분)",
           "유아용 상비약 (해열제 등)",
           "아기띠 및 휴대용 유모차",
           "여벌 옷 및 방한용품"
         ]
       }
-    ]
+    ],
+    "dayOutline": [],
+    "progressiveGen": false
   },
   "wishlist": [],
   "checkedItems": [],
   "memoTags": [
     {
-      "id": "tag_meal",
-      "emoji": "icon:meal",
-      "label": "식사"
+      "id": "tag_dad",
+      "emoji": "👨",
+      "label": "아빠"
     },
     {
-      "id": "tag_cafe",
-      "emoji": "icon:cafe",
-      "label": "카페"
-    },
-    {
-      "id": "tag_bar",
-      "emoji": "icon:drink",
-      "label": "바"
+      "id": "tag_mom",
+      "emoji": "👩",
+      "label": "엄마"
     },
     {
       "id": "tag_snack",
-      "emoji": "icon:snack",
+      "emoji": "🍪",
       "label": "간식"
     },
     {
-      "id": "tag_shop",
-      "emoji": "icon:shop",
-      "label": "쇼핑"
+      "id": "tag_meal",
+      "emoji": "🍽️",
+      "label": "식사"
     },
     {
-      "id": "tag_gift",
-      "emoji": "icon:gift",
-      "label": "기념품"
+      "id": "tag_pack",
+      "emoji": "🎒",
+      "label": "준비물"
+    },
+    {
+      "id": "tag_shop",
+      "emoji": "🛍️",
+      "label": "쇼핑"
     }
   ],
-  "memos": [],
+  "memos": [
+    {
+      "id": "memo_demo_0",
+      "text": "사파리 갈 때 유모차에 아기 담요랑 여벌 옷 넣어 둘게. 물이랑 간식 부탁해!",
+      "tagIds": [
+        "tag_pack"
+      ],
+      "createdAt": "2027.01.12 07:05",
+      "edited": false
+    },
+    {
+      "id": "memo_demo_1",
+      "text": "내일은 벳푸에서 점심 먹고 렌터카 반납부터 하자. 텐진에서는 아기 의자 있는 스시집으로 골라 보자.",
+      "tagIds": [
+        "tag_meal"
+      ],
+      "createdAt": "2027.01.11 20:15",
+      "edited": false
+    },
+    {
+      "id": "memo_demo_2",
+      "text": "마지막 날 라라포트에서 장난감 미술관 보고 쇼핑하자. 공항 가는 시간은 넉넉히 잡아 두자.",
+      "tagIds": [
+        "tag_shop"
+      ],
+      "createdAt": "2027.01.11 13:10",
+      "edited": false
+    }
+  ],
   "bookings": [
     {
-      "id": "bk_flight_1797833223061",
+      "id": "bk_demo_0",
       "category": "flight",
       "title": "후쿠오카 왕복 항공편",
       "datetime": "2027-01-11 ~ 2027-01-13",
       "bookingCode": "",
       "url": "",
-      "detail": "가는 편: 부산 -> 후쿠오카, 1월 11일 (월), 에어부산 오전편\n오는 편: 후쿠오카 -> 부산, 1월 13일 (수), 에어부산 오후편",
+      "detail": "가는 편: 부산 -> 후쿠오카, 1월 11일 (월), 에어부산 BX 0505\n오는 편: 후쿠오카 -> 부산, 1월 13일 (수), 에어부산 BX 0510",
       "aiTip": "[가는 편] 영유아 동반 우선 탑승 서비스 활용 및 위탁수하물 빠른 수령\n[오는 편] 공항 면세점 구경 및 출국 심사 대기 시간 고려하여 공항 도착"
     },
     {
-      "id": "bk_rental_1797833223061",
+      "id": "bk_demo_1",
       "category": "rental",
       "title": "현지 렌터카 예약",
       "datetime": "2027-01-11 12:00 ~ 2027-01-12 16:00",
@@ -2282,7 +2546,7 @@
       "aiTip": ""
     },
     {
-      "id": "bk_hotel_1797833223061_0",
+      "id": "bk_demo_2",
       "category": "hotel",
       "title": "유후인 오카에리 료칸",
       "datetime": "2027-01-11 ~ 2027-01-12",
@@ -2294,23 +2558,73 @@
   ],
   "settlement": {
     "localCurrency": "JPY",
-    "exchangeRate": 9.2,
-    "usdRate": 1380,
+    "exchangeRate": 9,
+    "usdRate": 1400,
+    "rateFetchedDate": "",
+    "legacyMembersCleared": true,
     "members": [
       {
-        "id": "sample_international_fukuoka_m1",
-        "name": "아빠",
+        "id": "demo_a",
+        "name": "엄마",
         "kakaoLink": "",
         "bankAccount": ""
       },
       {
-        "id": "sample_international_fukuoka_m2",
-        "name": "엄마",
+        "id": "demo_b",
+        "name": "아빠",
         "kakaoLink": "",
         "bankAccount": ""
       }
     ],
-    "expenses": [],
-    "rateFetchedDate": "2027-01-01"
+    "expenses": [
+      {
+        "id": "exp_demo_0",
+        "title": "[예시] 사파리 입장권",
+        "amount": 5000,
+        "currency": "LOCAL",
+        "payerId": "demo_b",
+        "participantIds": [
+          "demo_a",
+          "demo_b"
+        ],
+        "date": "2027-01-12"
+      },
+      {
+        "id": "exp_demo_1",
+        "title": "[예시] 유후인 저녁 식사",
+        "amount": 6400,
+        "currency": "LOCAL",
+        "payerId": "demo_a",
+        "participantIds": [
+          "demo_a",
+          "demo_b"
+        ],
+        "date": "2027-01-11"
+      },
+      {
+        "id": "exp_demo_2",
+        "title": "[예시] 유후인 거리 간식",
+        "amount": 1200,
+        "currency": "LOCAL",
+        "payerId": "demo_a",
+        "participantIds": [
+          "demo_a",
+          "demo_b"
+        ],
+        "date": "2027-01-11"
+      },
+      {
+        "id": "exp_demo_3",
+        "title": "[예시] 렌터카 대여료",
+        "amount": 10500,
+        "currency": "LOCAL",
+        "payerId": "demo_b",
+        "participantIds": [
+          "demo_a",
+          "demo_b"
+        ],
+        "date": "2027-01-11"
+      }
+    ]
   }
 }

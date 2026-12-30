@@ -59,8 +59,11 @@ setupTripToolbars();
       const sampleBannerHtml = isSample ? `
         <div class="sample-preview-banner" role="region" aria-label="예시 체험 안내">
           <div class="sample-preview-text">
-            <strong>✨ AI 초안 그대로의 체험 예시입니다 (API 미사용 · 자동 저장 안 됨)</strong>
-            일정 수정, 찜, 메모, 정산 등을 자유롭게 눌러 보실 수 있어요. 체험 중 AI 추가 추천·번역·공유 기능은 비활성화됩니다.
+            <strong>${rec.mode==='domestic'?'강릉 · 출발 7일 전 | 일정 전체를 AI에 맡긴 예시':'후쿠오카 · 여행 2일차 | 날짜별로 희망 일정을 입력한 예시'}</strong>
+            ${rec.mode==='domestic'
+              ? '선호 음식에 ‘길감자’와 ‘감자크림탕수육’을 적었어요. 1일차 점심 후보에는 ‘강릉길감자’가 나왔지만, 감자크림탕수육을 파는 식당은 따로 추천되지 않았어요.'
+              : '1일차 유후인 간식, 2일차 사파리 관람과 텐진 쇼핑·스시, 3일차 라라포트 장난감 미술관 등 희망 일정 6개를 입력했어요. 오늘 일정부터 살펴보세요.'}
+            <small>일정과 추천은 실제 생성 결과예요. 여행 날짜는 체험용으로 조정했고 메모와 정산은 가상 예시예요. 체험 중에는 자동 저장과 AI 추가 추천·번역·공유가 꺼져요.</small>
           </div>
           <div class="sample-preview-actions">
             <button type="button" onclick="copySampleToMyTrips()" class="ux-button ux-primary">내 여행으로 복사</button>

@@ -4,7 +4,7 @@
       const { tags, memos } = ensureFamilyMemoData(rec);
 
       const totalBadge = document.getElementById('family-memo-total-badge');
-      if (totalBadge) totalBadge.textContent = `총 ${memos.length}개`;
+      if (totalBadge) totalBadge.textContent = `${isSampleTripId(rec.id)?'체험 예시 · ':''}총 ${memos.length}개`;
 
       const presetBox = document.getElementById('memo-emoji-presets');
       if (presetBox) {

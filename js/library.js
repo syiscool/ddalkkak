@@ -152,8 +152,8 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
     }
 
     const SAMPLE_GUIDE_META = {
-      domestic: { id: 'sample_domestic_gangneung', path: 'data/sample-domestic.json', label: '강릉 2박 3일 (국내)' },
-      international: { id: 'sample_international_fukuoka', path: 'data/sample-international.json', label: '후쿠오카 2박 3일 (해외)' }
+      domestic: { id: 'sample_domestic_gangneung', path: 'data/sample-domestic.json?v=101', label: '강릉 2박 3일 (국내)' },
+      international: { id: 'sample_international_fukuoka', path: 'data/sample-international.json?v=101', label: '후쿠오카 2박 3일 (해외)' }
     };
     const sampleGuideCache = new Map();
     let samplePreviewRecord = null;
@@ -185,6 +185,41 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
       }
     }
 
+    // Shift only the sample copy. A single pass avoids shifting overlapping dates twice.
+    function prepareSampleGuide(base, now=new Date()){
+      const today=localCoverDayKey(now);
+      const original=base.data.planInput.startDate;
+      const start=shiftIsoDate(today,base.mode==='domestic'?7:-1);
+      const shift=(Date.parse(start)-Date.parse(original))/86400000;
+      const labels=new Map();
+      const parts=iso=>{
+        const dt=new Date(iso+'T12:00:00Z');
+        return [dt.getUTCMonth()+1,dt.getUTCDate(),'일월화수목금토'[dt.getUTCDay()]];
+      };
+      for(const [i,day] of base.data.timelineDays.entries()){
+        const [m,d,w]=parts(shiftIsoDate(original,i));
+        const [mm,dd,ww]=parts(shiftIsoDate(start,i));
+        labels.set(day.dateLabel,mm+'/'+dd+'('+ww+')');
+        labels.set(m+'월 '+d+'일 ('+w+')',mm+'월 '+dd+'일 ('+ww+')');
+      }
+      function rewrite(value){
+        if(typeof value!=='string'||/^https?:/.test(value))return value;
+        return value.replace(/\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\([일월화수목금토]\)|\d{1,2}월 \d{1,2}일 \([일월화수목금토]\)/g,
+          token=>labels.get(token)||(/^\d{4}-/.test(token)?shiftIsoDate(token,shift):token));
+      }
+      const rec=JSON.parse(JSON.stringify(base),(_,v)=>rewrite(v));
+      rec.updatedAt=now.getTime();
+      for(const memo of rec.memos){
+        const iso=memo.createdAt.slice(0,10).replaceAll('.','-');
+        memo.createdAt=shiftIsoDate(iso,shift).replaceAll('-','.')+memo.createdAt.slice(10);
+      }
+      for(const ex of rec.settlement.expenses){
+        const [m,d]=parts(ex.date);
+        ex.date=m+'/'+d;
+      }
+      return rec;
+    }
+
     async function openSampleGuide(mode = 'domestic') {
       if (working || liveSharing || sampleGuideLoading) return;
       const spec = SAMPLE_GUIDE_META[mode === 'domestic' ? 'domestic' : 'international'];
@@ -202,11 +237,11 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
           baseData = await res.json();
           sampleGuideCache.set(spec.path, baseData);
         }
-        samplePreviewRecord = JSON.parse(JSON.stringify(baseData));
+        samplePreviewRecord = prepareSampleGuide(baseData);
         samplePreviewRecord.id = spec.id;
         currentTripId = samplePreviewRecord.id;
         currentTripData = samplePreviewRecord.data;
-        renderGuidebookView();
+        renderGuidebookView(samplePreviewRecord.mode==='international'?1:0);
         showToast(`👀 ${spec.label} 예시 체험 모드입니다. 자유롭게 수정해 보셔도 저장되거나 크레딧이 차감되지 않아요.`);
       } catch (e) {
         showToast('예시 가이드북을 열지 못했어요: ' + (typeof wizardError === 'function' ? wizardError(e) : (e.message || e)), true);
