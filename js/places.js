@@ -167,25 +167,28 @@ async function replaceSpotUnlocked(button){
    ui.show('다른 장소를 찾고 있습니다','원래 장소는 교체를 확정할 때까지 유지됩니다.');
    const areaLabel=ev?(ev.basePoint||ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].basePoint||visibleHubs(rec.data)[ref.a].hubName;
    const strictDomesticDb=canUseDomesticDb(key,p.mode);
-   const slotMust=ev?resolveSlotMustCuisine(rec.data,Number(ref.a)||0,ev,p):'';
+   const strictOverseasDb=!strictDomesticDb&&canUsePlacesDb(key,p.mode);
+   const slotMeta=ev?(typeof resolveSlotCuisineMeta==='function'?resolveSlotCuisineMeta(rec.data,Number(ref.a)||0,ev,p):{cuisine:resolveSlotMustCuisine(rec.data,Number(ref.a)||0,ev,p),strict:true}):{cuisine:'',strict:false};
+   const slotMust=slotMeta.strict?slotMeta.cuisine:'';
    const prefTerms=cat==='food'?parseFoodTerms(p.foodLike).slice(0,2):[];
    if(strictDomesticDb){
     const qLoc=buildPlacesLocationQuery(p.destination,areaLabel);
     const fKws=cat==='food'?(slotMust?[slotMust]:prefTerms):[];
     const styleInfo=resolveDiningStyles(p);
-    const dbRes=await fetchDomesticDbBatch([{key:'rep',location:qLoc,destination:p.destination,categories:[cat],foodKeywords:fKws,diningStyles:styleInfo.styles,strictFoodOnly:!!(cat==='food'&&slotMust)}]);
+    const repCoords=findCoordsForLocation(rec.data,areaLabel,day);
+    const dbRes=await fetchDomesticDbBatch([{key:'rep',location:qLoc,destination:p.destination,categories:[cat],foodKeywords:fKws,diningStyles:styleInfo.styles,strictFoodOnly:!!(cat==='food'&&slotMust),...(repCoords?{lat:repCoords.lat,lng:repCoords.lng}:{})}]);
     if(dbRes.ok){
      const existingIds=new Set(items.map(x=>x?.groundedMapsPlaceId).filter(Boolean));
      const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items)&&!(cat==='food'&&p.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid)));
      const {catalog,byPid}=compactDbCatalog(rawDb,22);
      if(catalog.length){
-      const curatePrompt='아래 [국내 실재 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}]}만 출력하라. '+(slotMust?'반드시 '+slotMust+'에 해당하는 매장만 선택하라. ':'')+'제외 음식은 무조건 제외하고 선호 음식(pref:true)과 상위 rank를 우선하라. DB에 없는 장소·지점명 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,...(slotMust?{mustCuisine:slotMust}:{})})+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
+      const curatePrompt='아래 [국내 실재 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"DB 상호명 그대로","areaKo":"구·동 또는 지역명","cuisine":"음식 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"차량 약 10분","flags":[]}]}만 출력하라. '+(slotMust?'반드시 '+slotMust+'에 해당하는 매장만 선택하라. ':'')+'제외 음식은 무조건 제외하고 선호 음식(pref:true)과 상위 rank를 우선하라. DB에 없는 장소·지점명 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,스타일:styleInfo.labels,선호:p.foodLike,제외:p.foodAvoid,...(slotMust?{mustCuisine:slotMust}:{})})+' [국내 실재 장소 DB] '+JSON.stringify(catalog);
       const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
       const hydrated=(Array.isArray(parsed?.items)?parsed.items:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,cat)).filter(Boolean);
       list=candidatePlaces(hydrated,p,cat,ev,items).slice(0,2);
      }
     }
-   }else if(canUsePlacesDb(key,p.mode)){
+   }else if(strictOverseasDb){
     const qLoc=buildPlacesLocationQuery(p.destination,areaLabel);
     const repCoords=findCoordsForLocation(rec.data,areaLabel,day);
     const childSafe=!!(p.guests?.infant>0||p.guests?.child>0||/영유아\s*[1-9]|아동\s*[1-9]/.test(p.guestText||'')||/아이와/.test(p.themes||''));
@@ -202,14 +205,14 @@ async function replaceSpotUnlocked(button){
      const rawDb=(dbRes.results?.rep||[]).filter(x=>x&&!existingIds.has(x.id)&&!overlapsSpot({name:x.name,localName:x.name},items)&&!(cat==='food'&&p.foodAvoid&&matchesFoodAvoid(x,p.foodAvoid)));
      const {catalog,byPid}=compactDbCatalog(rawDb,20);
      if(catalog.length){
-      const curatePrompt='아래 [실제 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}]}만 출력하라. '+(slotMust?'반드시 '+slotMust+'에 해당하는 매장만 선택하라. ':'')+'제외 음식은 무조건 제외하고 선호 음식과 상위 인기도(rank 작은 숫자)를 우선하라. DB에 없는 장소 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,선호:p.foodLike,제외:p.foodAvoid,...(slotMust?{mustCuisine:slotMust}:{})})+' [실제 장소 DB] '+JSON.stringify(catalog);
+      const curatePrompt='아래 [실제 장소 DB]에 있는 pid 중에서만 기존 장소('+old.name+')와 겹치지 않는 같은 업종('+cat+')의 대체 후보 최대 2곳을 골라 JSON {"items":[{"pid":"P0","name":"자연스러운 한글명","areaKo":"한글 동네명","cuisine":"요리 종류","desc":"한 문장 소개","tip":"짧은 팁","distance":"도보 약 5분","flags":[]}]}만 출력하라. '+(slotMust?'반드시 '+slotMust+'에 해당하는 매장만 선택하라. ':'')+'제외 음식은 무조건 제외하고 선호 음식과 상위 인기도(rank 작은 숫자)를 우선하라. DB에 없는 장소 절대 생성 금지, 별점·리뷰·영업시간 작성 금지. 조건 '+JSON.stringify({여행지:p.destination,지역:areaLabel,인원:p.guestText,테마:p.themes,스타일:styleInfo.labels,선호:p.foodLike,제외:p.foodAvoid,...(slotMust?{mustCuisine:slotMust}:{})})+' [실제 장소 DB] '+JSON.stringify(catalog);
       const parsed=await curateDbPlacesJson(key,curatePrompt,ui,p.mode);
       const hydrated=(Array.isArray(parsed?.items)?parsed.items:[]).map(pk=>hydrateDbPickedPlace(pk,byPid,cat)).filter(Boolean);
       list=candidatePlaces(hydrated,p,cat,ev,items).slice(0,2);
      }
     }
    }
-   if(!list.length&&!strictDomesticDb){
+   if(!list.length&&!strictDomesticDb&&!strictOverseasDb){
     const context={category:cat,day:day?.dateLabel,time:ev?.time,area:ev?(ev.areaName||day.themeTitle):visibleHubs(rec.data)[ref.a].hubName,point:ev?.basePoint||(!ev?visibleHubs(rec.data)[ref.a].basePoint:''),route:ev?.transit?.route};
     const raw=await callSelectedAiApi(selectedProvider,key,placeRules(p)+' 같은 지역, 같은 업종의 다른 후보 최대 2곳. 확신 없으면 빈 배열. JSON {"items":[]}만 응답. 조건 '+JSON.stringify(context),'items',p.mode);
     list=candidatePlaces(extractJsonFromText(raw,'items')?.items,p,cat,ev,items).slice(0,2);
@@ -504,13 +507,17 @@ function mealSlots(data,p){
  }
  return slots;
 }
-function restoreMeals(data,p,old){
+function restoreMeals(data,p,old,strictDbActive=false){
  const prior=mealSlots(old,placeProfile(old));
  for(const {e,info,request:q} of mealSlots(data,p)){
   const index=prior.findIndex(({info:b,request:r})=>q.day===r.day&&b.meal===info.meal&&
    (q.point&&diningName(q.point)===diningName(r.point)||!q.point&&!r.point&&q.area&&q.area===r.area)&&
    (q.title===r.title||q.time&&q.time===r.time));
-  if(index>=0)e.places=editClone(prior.splice(index,1)[0].e.places||[]);
+  if(index>=0){
+   const prev=editClone(prior.splice(index,1)[0].e.places||[]);
+   // 실재 DB 검증 모드에서는 과거 미검증(환각) 매장이 수정 후 되살아나지 않도록 검증 완료·수동 등록 장소만 유지
+   e.places=strictDbActive?prev.filter(x=>x&&(x.manualPlace===true||(x.placesVerified===true&&x.groundedMapsUri))):prev;
+  }
  }
 }
 const placeExample='{"name":"한국어 통용명","localName":"현지 상호","localArea":"현지 동네 또는 주소","areaKo":"한글 지역","known":true,"tag":"식당","cuisine":"요리 종류","desc":"","tip":"","distance":"","hours":""}';
@@ -875,14 +882,43 @@ async function recommendDining(data,p,key,ui,mode,target=null){
       return;
      }
      if(!error)error=err;
-     remaining.push(...batch[0].entry.jobs);
+     // AI 선별만 실패하고 검증된 Places DB 후보가 확보된 경우, 미검증 AI 대신 실존 DB 후보로 안전 보충
+     if(batch[0]?.rawPlaces?.length){
+      for(const {e,request:q} of batch[0].entry.jobs){
+       const list=e.places||=[];
+       for(const k of ['food','cafe']){
+        if(!q[k])continue;
+        const picks=selectUniquePicks([],batch[0].rawPlaces,k,e,list,q[k],false);
+        for(const x of picks){list.push({...x,tag:k==='food'?'식당':'카페'});markUsedSpot(x);added++}
+       }
+      }
+     }
     }
    };
    for(let bi=0;bi<diningBatches.length;bi++){
     if(fatalCurateStop)break;
     await runOvDiningBatch(diningBatches[bi],`${bi+1} / ${diningBatches.length}`);
    }
-   fallbackJobs=remaining;
+   if(!added&&!error){
+    if(dbRes.quotaExhausted){
+     const e=new Error('해외 장소 검증 한도(Places DB)에 도달해 미검증 추천을 중단했어요. 한도 초기화 후 다시 시도하거나 장소를 직접 추가해 주세요.');
+     e.diagnostic='해외 Places DB 한도 소진 · 환각 방지를 위해 미검증 추천 차단';
+     error=e;
+    }else if(dbRes.upstreamError?.message){
+     const e=new Error('Google Maps 해외 장소 검색에 실패했어요. 아래 상세 오류를 확인해 주세요.');
+     e.diagnostic='해외 Places DB · '+dbRes.upstreamError.message;
+     error=e;
+    }
+   }
+   // 해외 Places DB 활성 시에도 환각 원천 차단을 위해 미검증 2단계 AI 경로로 폴백하지 않음
+   fallbackJobs=[];
+  }else{
+   if(!error){
+    const e=new Error(dbRes.quotaExhausted?'해외 장소 검증 한도(Places DB)에 도달해 미검증 추천을 중단했어요.':'Google Maps 해외 장소 검색에 실패했어요. 잠시 후 다시 시도해 주세요.');
+    if(dbRes.upstreamError?.message)e.diagnostic='해외 Places DB · '+dbRes.upstreamError.message;
+    error=e;
+   }
+   fallbackJobs=[];
   }
  }
 
@@ -1156,7 +1192,6 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat,onlyHubIds=null){
       return;
      }
      if(!error)error=err;
-     remaining.push(batch[0].job);
     }
    };
    for(let bi=0;bi<hubBatches.length;bi++){
@@ -1164,7 +1199,8 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat,onlyHubIds=null){
     await runOvHubBatch(hubBatches[bi],`${bi+1} / ${hubBatches.length}`);
    }
   }
-  fallbackJobs=remaining;
+  // 해외 Places DB 활성 시 환각 원천 차단을 위해 미검증 2단계 AI 경로로 폴백하지 않음
+  fallbackJobs=[];
  }
 
  if(!fallbackJobs.length){
@@ -1204,6 +1240,11 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat,onlyHubIds=null){
 }
 async function refreshLists(rec,food,p,key,ui){
  const data=editClone(rec.data);
+ if(data.planInput&&typeof data.planInput==='object'){
+  if(Array.isArray(p.foodStyles))data.planInput.foodStyles=[...p.foodStyles];
+  if(typeof p.foodLike==='string')data.planInput.foodLike=p.foodLike;
+  if(typeof p.foodAvoid==='string')data.planInput.foodAvoid=p.foodAvoid;
+ }
  const result=await recommendPools(data,p,key,ui,food?'food':'place');
  if(result.error)ui.partialWarning=wizardError(result.error);
  return result.added?data:null;

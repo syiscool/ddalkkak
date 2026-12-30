@@ -504,7 +504,14 @@ async function runGuide(fast=false){
       if(!updating&&!(await checkOwnedTripLimit('새 여행을 만들려면')))return;
       const edit=updating,policy=edit?W('policy').value:'new',manual=!!edit&&policy==='save';
       const partial=policy==='food'||policy==='place';
-      const payload = partial?{...placeProfile(edit.record.data),mode:edit.record.mode,hotels:edit.record.data.planInput?.hotels||[]}:collectWizardPayload();
+      const payload = partial?{
+       ...placeProfile(edit.record.data),
+       mode:edit.record.mode,
+       hotels:edit.record.data.planInput?.hotels||[],
+       foodStyles:getSelectedChipValues('wiz-food-style-chips'),
+       foodLike:document.getElementById('wiz-food-like')?.value.trim()||'',
+       foodAvoid:document.getElementById('wiz-food-avoid')?.value.trim()||''
+      }:collectWizardPayload();
       if(!partial&&(!payload.destination||!payload.startDate||!payload.endDate||payload.endDate<payload.startDate)){goToWizardStep(1);alert('여행지와 여행 기간을 확인해 주세요.');return}
       if(!partial&&domesticTicketInvalid(payload)){goToWizardStep(2);showToast('교통편 출발·도착 일시와 여행 기간을 확인해 주세요.',true);return}
       if(!partial&&payload.rentalPickup&&payload.rentalReturn&&payload.rentalReturn<=payload.rentalPickup){goToWizardStep(2);showToast('렌터카 반납 일시는 인수 일시보다 늦어야 합니다.',true);return}
@@ -548,7 +555,7 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
  statusUI.show(label+' 추천을 찾고 있어요','기존 목록과 비교해 새 장소만 추가합니다.');
  const after=await refreshLists(rec,food,payload,apiKey,statusUI);
  if(!after){await statusUI.ask('기존 추천을 유지했어요','새로 추천할 수 있는 장소를 찾지 못했어요. 기존 정보는 그대로예요.',[['ok','확인']]);return}
- if(await statusUI.ask(label+' 추천을 추가할까요?',(statusUI.partialWarning||'')+' 현재 일정과 등록된 거점의 추천은 유지하고 새 장소만 추가해요. 다른 단계의 변경은 저장되지 않아요.'+(liveRead(LIVE_ROOMS)[rec.id]?' 가족에게도 반영돼요.':''),[['yes','추천 추가'],['no','취소']])!=='yes')return;
+ if(await statusUI.ask(label+' 추천을 추가할까요?',(statusUI.partialWarning||'')+' 현재 일정과 등록된 거점의 추천은 유지하고, 5단계 음식 취향을 반영해 새 장소만 추가해요. 1~4단계의 변경은 저장되지 않아요.'+(liveRead(LIVE_ROOMS)[rec.id]?' 가족에게도 반영돼요.':''),[['yes','추천 추가'],['no','취소']])!=='yes')return;
  statusUI.show('추천을 저장하고 있어요','기존 일정과 가족 기록을 유지합니다.');
  await saveSpot(rec,{group:food?'day':'hub'},null,after);
  recordUse();working=false;closeWizard();openSavedTrip(rec.id);
@@ -588,7 +595,7 @@ if(!manual){
   e.places=strictDbActive?[]:selectDay(e.places,payload,e);
  }
  if(prior){
-  restoreMeals(guideJson,payload,prior);
+  restoreMeals(guideJson,payload,prior,strictDbActive);
   for(const day of guideJson.timelineDays){
    const oldDay=prior.timelineDays.find(d=>d.dateLabel===day.dateLabel)||prior.timelineDays.find(d=>d.day===day.day);
    for(const e of day.events){const old=oldDay?.events?.find(x=>x.title===e.title&&x.time===e.time);if(!old)continue;const list=e.places||=[];for(const x of old.places||[])if(x.manualPlace&&!overlapsSpot(x,list))list.push(editClone(x));}
