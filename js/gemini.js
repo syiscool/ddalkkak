@@ -60,24 +60,106 @@ async function recoverBatch(parts,label,ui,run,compact=false,allowPrompt=true,no
   return recoverBatch(parts,label,ui,run,true,allowPrompt,noAutoRetry);
  }
 }
-async function requestSchedule(p,key,ui,prompt){
- const total=1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000;
+const PROGRESSIVE_THRESHOLD_DAYS = 6;
+const PROGRESSIVE_CHUNK_DAYS = 3;
+
+function tripPlannedTotalDays(p){
+ if(!p?.startDate||!p?.endDate)return 0;
+ const s=Date.parse(p.startDate),e=Date.parse(p.endDate);
+ if(!Number.isFinite(s)||!Number.isFinite(e)||e<s)return 0;
+ return 1+Math.round((e-s)/86400000);
+}
+
+function normalizeDayOutline(raw,totalDays){
+ if(!Array.isArray(raw))return [];
+ const out=[];
+ const seen=new Set();
+ for(const item of raw){
+  if(!item||typeof item!=='object')continue;
+  const d=Number(item.day);
+  const summary=String(item.summary||item.theme||item.title||'').trim().slice(0,120);
+  if(!Number.isSafeInteger(d)||d<1||(totalDays>0&&d>totalDays)||seen.has(d)||!summary)continue;
+  seen.add(d);
+  out.push({day:d,summary});
+ }
+ out.sort((a,b)=>a.day-b.day);
+ return out;
+}
+
+function progressiveGuideStatus(data){
+ const days=Array.isArray(data?.timelineDays)?data.timelineDays:[];
+ const totalDays=tripPlannedTotalDays(data?.planInput)||days.length;
+ const doneDays=days.length;
+ const active=!!(data?.progressiveGen===true&&totalDays>=PROGRESSIVE_THRESHOLD_DAYS&&doneDays>0&&doneDays<totalDays);
+ if(!active)return {incomplete:false,doneDays,totalDays,nextStart:0,nextEnd:0,remaining:0,nextRangeLabel:'',outlinePreview:''};
+ const nextStart=doneDays+1;
+ const nextEnd=Math.min(totalDays,doneDays+PROGRESSIVE_CHUNK_DAYS);
+ const remaining=totalDays-doneDays;
+ const nextRangeLabel=nextStart===nextEnd?`${nextStart}일차`:`${nextStart}~${nextEnd}일차`;
+ const outline=Array.isArray(data?.dayOutline)?data.dayOutline:[];
+ const outlinePreview=outline
+  .filter(o=>o&&Number(o.day)>=nextStart&&Number(o.day)<=nextEnd&&o.summary)
+  .map(o=>`Day ${o.day} ${o.summary}`)
+  .join(' · ')
+  .slice(0,160);
+ return {incomplete:true,doneDays,totalDays,nextStart,nextEnd,remaining,nextRangeLabel,outlinePreview};
+}
+
+function collectVisitedPlaceNames(days,maxCount=36){
+ const seen=new Set();
+ const names=[];
+ const push=raw=>{
+  const s=String(raw||'').trim();
+  if(!s||s.length<2||s.length>48)return;
+  const k=typeof diningName==='function'?diningName(s):s.toLowerCase();
+  if(!k||seen.has(k)||/^(체크인|체크아웃|아침|점심|저녁|간식|휴식|이동|출발|도착|공항|숙소|호텔)$/.test(s))return;
+  seen.add(k);
+  names.push(s);
+ };
+ for(const d of Array.isArray(days)?days:[]){
+  for(const ev of d?.events||[]){
+   if(ev?.basePoint)push(ev.basePoint);
+   for(const pl of ev?.places||[])if(pl?.name)push(pl.name);
+  }
+ }
+ return names.slice(0,maxCount);
+}
+
+async function requestSchedule(p,key,ui,prompt,opts={}){
+ const total=tripPlannedTotalDays(p);
  const dates=Array.from({length:total},(_,i)=>({day:i+1,date:new Date(Date.parse(p.startDate)+i*86400000).toISOString().slice(0,10)}));
- let guide;
+ const startDay=Math.max(1,Math.min(total,Number(opts.startDay||1)));
+ const endDay=Math.max(startDay,Math.min(total,Number(opts.endDay||total)));
+ const priorDays=Array.isArray(opts.priorDays)?opts.priorDays:[];
+ const existingOutline=normalizeDayOutline(opts.dayOutline,total);
+ const requestOutline=!!opts.requestOutline&&startDay===1&&endDay<total;
+ let guide={};
+ let collectedOutline=existingOutline;
  const days=[];
  async function run(part,compact){
   const start=part[0].day,end=part.at(-1).day;
-  const last=days.at(-1)?.events.at(-1);
+  const prevDay=days.length?days.at(-1):priorDays.at(-1);
+  const last=prevDay?.events?.at(-1);
   ui.show('일정을 만들고 있어요',start+'~'+end+'일차 / 전체 '+total+'일');
+  const outlinePrompt=requestOutline&&start===1
+   ?'\n[단계별 생성 · 전체 동선 뼈대 고정] 전체 '+total+'일 여행 중 이번에는 '+start+'~'+end+'일차 상세 timelineDays만 작성하되, 이후 일정을 이어 만들 때 동선·숙소·희망 방문지 배분이 흐트러지지 않도록 최상위 JSON에 "dayOutline":[{"day":1,"summary":"핵심 지역·테마·숙소 1줄 요약"}] 배열로 전체 1~'+total+'일치 1줄 개요를 빠짐없이 포함하세요.'
+   :(collectedOutline.length?'\n[전체 '+total+'일 동선 개요(반드시 준수)] '+JSON.stringify(collectedOutline)+'.':'');
+  const visitedList=start>1?collectVisitedPlaceNames([...priorDays,...days],36):[];
+  const visitedPrompt=visitedList.length?' 이미 앞선 일정(1~'+(start-1)+'일차)에 포함된 방문지·식당('+JSON.stringify(visitedList)+')은 숙소 복귀·공항/역 이동 외에는 중복 추천하지 마세요.':'';
   const scope='\n전체 여행 날짜 중 다음 날짜만, 아래 day 번호 순서 그대로 timelineDays에 작성: '+JSON.stringify(part)+
-   '. 여행 시작과 귀국은 전체 여행의 첫날과 마지막 날에만 적용. '+(last?'직전 일정 끝: '+JSON.stringify([last.title,last.basePoint])+'. ':'')+
-   (start>1?'tripMeta는 빈 객체, reservations, phrases, checklistData는 생략. ':'')+
-   (compact?'이벤트별 설명은 한 문장. tips 생략, 이동만 transit 작성. 긴 부가 설명 생략.':'');
+   '. 여행 시작과 귀국은 전체 여행의 첫날(Day 1)과 마지막 날(Day '+total+')에만 적용. '+(last?'직전 일정 끝(Day '+(prevDay?.day||start-1)+'): '+JSON.stringify([last.title,last.basePoint||last.areaName||''])+'. ':'')+
+   outlinePrompt+visitedPrompt+
+   (start>1?' tripMeta는 빈 객체, reservations, phrases, checklistData, dayOutline은 생략. ':'')+
+   (compact?' 이벤트별 설명은 한 문장. tips 생략, 이동만 transit 작성. 긴 부가 설명 생략.':'');
   const obj=await guideRequest(key,prompt+scope,'timeline',ui,p.mode);
   const list=obj.timelineDays;
   if(list.length!==part.length||list.some((d,i)=>Number(d.day)!==part[i].day))throw responseIssue('요청한 날짜와 일차가 맞지 않아요.');
   if(start===1&&!obj.tripMeta)throw responseIssue('여행 기본 정보가 누락됐어요.');
-  if(start===1)guide=obj;
+  if(start===1){
+   guide=obj;
+   const parsedOutline=normalizeDayOutline(obj.dayOutline,total);
+   if(parsedOutline.length)collectedOutline=parsedOutline;
+  }
   for(const [i,d] of list.entries()){
    const date=new Date(part[i].date+'T00:00:00Z');
    d.day=part[i].day;
@@ -86,8 +168,9 @@ async function requestSchedule(p,key,ui,prompt){
   }
   return list;
  }
- for(let i=0;i<total;i+=5)await recoverBatch(dates.slice(i,i+5),'일정',ui,run);
- return {...guide,timelineDays:days};
+ const sliceDates=dates.slice(startDay-1,endDay);
+ for(let i=0;i<sliceDates.length;i+=5)await recoverBatch(sliceDates.slice(i,i+5),'일정',ui,run);
+ return {...guide,timelineDays:days,...(collectedOutline.length?{dayOutline:collectedOutline}:{})};
 }
 async function requestRecommendations(key,ui,kind,instructions,requests,mode='international',allowPrompt=true){
  const dining=kind==='dining',field=dining?'items':'hubPlacesData';

@@ -840,8 +840,13 @@ async function openTimelineTimeDirect(dayIndex,eventIndex,slot){
       if (!days.length) return;
       if (currentDayIndex >= days.length) currentDayIndex = 0;
 
+      const prog = !isSamplePreviewActive() && typeof progressiveGuideStatus === 'function' ? progressiveGuideStatus(currentTripData) : { incomplete: false };
+      const showContinue = prog.incomplete && canEditGuide(currentTripId);
       const pillsEl = document.getElementById('day-selector-pills');
-      pillsEl.classList.toggle('short-date-strip',days.length<=5);
+      pillsEl.classList.toggle('short-date-strip',days.length+(showContinue?1:0)<=5);
+      const continuePillHtml = showContinue
+        ? `<button type="button" onclick="continueProgressiveTrip()" class="day-filter day-filter-continue" title="${prog.nextRangeLabel} 일정 이어서 만들기" aria-label="${prog.nextRangeLabel} 이어서 만들기"><span class="day-filter-full" aria-hidden="true">✨ ${prog.nextRangeLabel} 이어 만들기</span><span class="day-filter-compact" aria-hidden="true"><span>＋ ${prog.nextRangeLabel}</span><span class="day-filter-date">이어 만들기</span></span></button>`
+        : '';
       pillsEl.innerHTML = days.map((d, idx) => {
         const day=escapeHtml(String(d.day || idx + 1)),date=escapeHtml(d.dateLabel || ''),compact=escapeHtml(compactDayLabel(d.dateLabel));
         const label=day+'일차'+(date?' · '+date:'');
@@ -849,7 +854,7 @@ async function openTimelineTimeDirect(dayIndex,eventIndex,slot){
           <span class="day-filter-full" aria-hidden="true">Day ${day}${date?' · '+date:''}</span>
           <span class="day-filter-compact" aria-hidden="true"><span>${day}일차</span>${compact?`<span class="day-filter-date">${compact}</span>`:''}</span>
         </button>`;
-      }).join('');
+      }).join('') + continuePillHtml;
       requestAnimationFrame(revealSelectedDay);
 
       const dayObj = days[currentDayIndex];
@@ -947,7 +952,7 @@ const dining=diningInfo({...ev,places});
               </div>
             </div>
           </article>${betweenInsertHtml}`;
-      }).join('')+bottomInsertHtml;
+      }).join('')+bottomInsertHtml+(showContinue&&currentDayIndex===days.length-1?`<div class="progressive-bottom-cta"><div class="progressive-bottom-cta-text"><strong>${prog.doneDays}일차까지 일정 확인을 마치셨나요?</strong><span>1~${prog.doneDays}일차 수정 내용까지 반영해 <b>${prog.nextRangeLabel}</b> 일정을 자연스럽게 이어 만들어 드려요.</span></div><button type="button" onclick="continueProgressiveTrip()" class="ux-button ux-primary">✨ ${prog.nextRangeLabel} 이어서 만들기 (${prog.doneDays}/${prog.totalDays}일)</button></div>`:'');
     }
 
     function selectTimelineDay(idx) {

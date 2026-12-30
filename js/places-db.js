@@ -138,13 +138,8 @@
       return false;
     }
 
-    function resolveSlotMustCuisine(data, dayIndex, ev, p) {
-      const explicit = placeText(ev?.mustCuisine || '');
-      if (explicit && explicit.length <= 24 && !/^(없음|미정|현지식|로컬|맛집|식당|카페|일반)$/i.test(explicit)) {
-        return explicit;
-      }
+    function resolveSlotCuisineMeta(data, dayIndex, ev, p) {
       const reqs = extractAnchorFoodRequests(p);
-      if (!reqs.length) return '';
       const startMs = p?.startDate ? Date.parse(p.startDate + 'T00:00:00Z') : NaN;
       const dayIso = !Number.isNaN(startMs) ? new Date(startMs + dayIndex * 86400000).toISOString().slice(0, 10) : '';
       const evLocKey = normalizeGroundKey([ev?.basePoint, ev?.areaName, ev?.title].filter(Boolean).join(' '));
@@ -153,9 +148,22 @@
         const placeKey = normalizeGroundKey(req.place);
         const placeHit = placeKey && evLocKey && (evLocKey.includes(placeKey) || placeKey.includes(evLocKey));
         const timeHit = timeSlotMatchesEvent(req.timeSlot, ev?.time, ev?.title, ev?.badge);
-        if (placeHit || timeHit) return req.cuisine;
+        if (placeHit || timeHit) return { cuisine: req.cuisine, strict: true, source: 'user' };
       }
-      return '';
+      const explicit = placeText(ev?.mustCuisine || '');
+      if (explicit && explicit.length <= 24 && !/^(없음|미정|현지식|로컬|맛집|식당|카페|일반)$/i.test(explicit)) {
+        const expNorm = normalizeGroundKey(explicit);
+        const userAnchorText = !p?.autoAiAll && Array.isArray(p?.anchors)
+          ? normalizeGroundKey(p.anchors.map(a => `${a?.place || ''} ${a?.activity || ''}`).join(' '))
+          : '';
+        const fromUserAnchor = !!(expNorm && userAnchorText && userAnchorText.includes(expNorm));
+        return { cuisine: explicit, strict: fromUserAnchor, source: fromUserAnchor ? 'user' : 'ai' };
+      }
+      return { cuisine: '', strict: false, source: '' };
+    }
+
+    function resolveSlotMustCuisine(data, dayIndex, ev, p) {
+      return resolveSlotCuisineMeta(data, dayIndex, ev, p).cuisine;
     }
 
     function getAvoidGoogleTypes(foodAvoid, includeChildSafe = false) {
@@ -498,13 +506,15 @@
           ? [...new Set(q.diningStyles.map(s => String(s || '').trim().toLowerCase()).filter(Boolean))].sort()
           : [];
         const strictFoodOnly = !!q?.strictFoodOnly;
+        const lat = typeof q?.lat === 'number' && Number.isFinite(q.lat) ? q.lat : undefined;
+        const lng = typeof q?.lng === 'number' && Number.isFinite(q.lng) ? q.lng : undefined;
         if (!key || !location) continue;
-        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${diningStyles.join(',')}|${strictFoodOnly ? '1' : '0'}`;
+        const memKey = `${location.toLowerCase().replace(/\s+/g, ' ')}|${categories.join(',')}|${foodKeywords.join(',')}|${cafeKeywords.join(',')}|${diningStyles.join(',')}|${strictFoodOnly ? '1' : '0'}|${lat !== undefined ? lat.toFixed(2) : ''}|${lng !== undefined ? lng.toFixed(2) : ''}`;
         if (sessionDomesticDbCache.has(memKey)) {
           results[key] = sessionDomesticDbCache.get(memKey);
           cacheHits++;
         } else {
-          pending.push({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly, memKey });
+          pending.push({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly, lat, lng, memKey });
         }
       }
 
@@ -522,7 +532,7 @@
             method: 'POST',
             headers,
             body: JSON.stringify({
-              queries: slice.map(({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly }) => ({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly }))
+              queries: slice.map(({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly, lat, lng }) => ({ key, location, destination, categories, foodKeywords, cafeKeywords, diningStyles, strictFoodOnly, ...(lat !== undefined && lng !== undefined ? { lat, lng } : {}) }))
             })
           });
           const data = await res.json().catch(() => null);

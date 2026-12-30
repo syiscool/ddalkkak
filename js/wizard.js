@@ -23,7 +23,9 @@ function syncAirWrapPlacement(){
 }
 function tripStep(){
  const summary=document.getElementById('trip-recommend-summary');
- if(summary)summary.textContent=currentWizardMode==='domestic'?'국내 여행은 식당·카페·명소·체험·전시를 함께 추천해요. 국내 장소 검색에는 크레딧을 쓰지 않아요.':'국외 여행은 식당과 카페를 먼저 추천해요. 명소나 체험은 [장소]에서 추가로 추천받을 수 있어요. 추가 추천에는 크레딧이 사용돼요.';
+ const wizDays=typeof tripPlannedTotalDays==='function'?tripPlannedTotalDays({startDate:W('start-date')?.value,endDate:W('end-date')?.value}):0;
+ const progNote=wizDays>=PROGRESSIVE_THRESHOLD_DAYS&&(!updating||W('policy')?.value==='new')?' 6일 이상 장기 여행은 무료 AI 한도 보호를 위해 먼저 1~3일차를 완성해 보여드리고, 가이드북 안에서 3일씩 이어서 만들 수 있어요.':'';
+ if(summary)summary.textContent=(currentWizardMode==='domestic'?'국내 여행은 식당·카페·명소·체험·전시를 함께 추천해요. 국내 장소 검색에는 크레딧을 쓰지 않아요.':'국외 여행은 식당과 카페를 먼저 추천해요. 명소나 체험은 [장소]에서 추가로 추천받을 수 있어요. 추가 추천에는 크레딧이 사용돼요.')+progNote;
  const storage=document.getElementById('trip-save-summary');
  if(storage)storage.textContent=canUseCloudSync()?'다른 기기에서도 같은 구글 계정으로 로그인하면 저장한 여행을 볼 수 있어요.':'현재 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 여행이 사라질 수 있어요.';
 
@@ -145,7 +147,10 @@ function hydrate(r){
  if(p.hotels?.length){W('hotels-list').innerHTML='';for(const h of p.hotels)addHotelRow(h.name,h.checkIn,h.checkOut,h.breakfast,h.dinner,h.bookingCode,h.bookingUrl,h.areaOnly)}
  for(const k of ['air','train','bus','rent','stay'])choosePlan(k,p[k]??(k==='stay'&&p.hotels?.length?2:(k==='train'||k==='bus')&&(p.domesticTickets?.[k]?.out||p.domesticTickets?.[k]?.in)?1:0));
  if(p.anchors?.length){W('anchors-list').innerHTML='';for(const a of p.anchors)addAnchorRow(a.date,a.timeSlot,a.place,a.activity,a.place==='[AI 추천]')}
- for(const k of ['rhythm','pace'])document.querySelectorAll('[name=wiz-'+k+']').forEach(e=>{if(p[k])e.checked=e.value===p[k]});
+ for(const k of ['rhythm','pace']){
+  const rawVal=k==='pace'&&/^여유롭게/.test(String(p[k]||''))?'여유롭게 (충분한 휴식 · 느긋한 동선)':p[k];
+  document.querySelectorAll('[name=wiz-'+k+']').forEach(e=>{if(rawVal)e.checked=e.value===rawVal});
+ }
  W('anchors-auto-ai').checked=!!p.autoAiAll;toggleAnchorsAutoAi(!!p.autoAiAll);paintRental();
 }
 function collectWizardPayload(){

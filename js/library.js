@@ -426,7 +426,7 @@ document.addEventListener('visibilitychange',()=>refreshCovers());
       }
       coverObserver.disconnect();coverMinute=Math.floor(Date.now()/60000);coverDayKey=localCoverDayKey();
       grid.innerHTML=trips.map(t=>({t,c:coverState(t)})).sort((a,b)=>Number(!!b.c.active)-Number(!!a.c.active)).map(({t,c})=>{
-        const meta=t.data?.tripMeta||{},id=escapeHtml(t.id),role=guideShareRole(t.id),updatedLabel=formatTripUpdatedLabel(t);
+        const meta=t.data?.tripMeta||{},id=escapeHtml(t.id),role=guideShareRole(t.id),updatedLabel=formatTripUpdatedLabel(t),prog=typeof progressiveGuideStatus==='function'?progressiveGuideStatus(t.data):{incomplete:false};
         return `<article class="saved-book book78" data-share-role="${role}" data-trip-id="${id}" onclick="openSavedTrip(this.dataset.tripId)">
           <div class="cover78" data-city="${escapeHtml(coverQuery(t))}">${c.label?`<b class="${c.active?'on':''}">${c.label}</b>`:''}<small hidden onclick="event.stopPropagation()">Photo by <a target="_blank" rel="noopener noreferrer"></a> on <a href="https://unsplash.com/?utm_source=ddalkkak&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></small></div>
           <div style="position:relative">
@@ -434,6 +434,7 @@ document.addEventListener('visibilitychange',()=>refreshCovers());
             <span class="saved-book-kind">${escapeHtml(meta.countryFlag||(t.mode==='domestic'?'🇰🇷':'✈️'))} ${t.mode==='domestic'?'국내 여행':'국외 여행'}${shareRoleLabel(t.id)?' · '+shareRoleLabel(t.id):''}</span>
             <span class="saved-book-title">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</span>
             <span class="saved-book-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</span>
+            ${prog.incomplete?`<span class="saved-book-progress">✨ ${prog.doneDays}/${prog.totalDays}일 작성됨 · 열어서 ${prog.nextRangeLabel} 이어 만들기</span>`:''}
             ${updatedLabel?`<span class="saved-book-updated">${escapeHtml(updatedLabel)}</span>`:''}
           </button>
           ${tag82(t.id)}
@@ -454,7 +455,7 @@ document.addEventListener('visibilitychange',()=>refreshCovers());
 // Portable encrypted snapshots. Only guidebook data is exported; no account, API key, or live room state.
 const BACKUP_LIMIT=16*1024*1024;
 const BACKUP_FIELDS=['id','mode','createdAt','updatedAt','data','wishlist','checkedItems','memoTags','memos','bookings','settlement'];
-const BACKUP_DATA_FIELDS=['tripMeta','planInput','timelineDays','hubPlacesData','customPlaceCategories','reservations','phrases','checklistData'];
+const BACKUP_DATA_FIELDS=['tripMeta','planInput','timelineDays','hubPlacesData','customPlaceCategories','reservations','phrases','checklistData','dayOutline','progressiveGen'];
 function backupClean(value,depth=0){
  if(depth>50)throw Error('가이드북 데이터 형식이 올바르지 않습니다.');
  if(typeof value==='string')return value.replace(/AIza[0-9A-Za-z_-]{35}/g,'[API 키 제외]');

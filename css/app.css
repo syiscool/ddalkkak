@@ -881,6 +881,20 @@
     .sample-preview-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:none; }
     .sample-preview-actions .ux-button { min-height:38px; padding:6px 12px; font-size:13px; }
     #guide-view[data-sample-preview="true"] :is(button[onclick^="openTripEditor("],button[onclick^="openTripHistory("],button[onclick^="openGuidebookShare("],button[onclick^="shareCurrentTripWithFamily("],button[onclick^="duplicateTrip("],#live-leave-btn,.cloud82) { display:none!important; }
+    .progressive-gen-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; margin:0 0 14px; padding:13px 16px; border-radius:14px; background:linear-gradient(135deg, rgb(var(--theme-terracottaLight)) 0%, #FFFFFF 100%); border:1.5px solid var(--ux-accent-edge); color:rgb(var(--theme-navy)); }
+    .progressive-gen-banner.is-readonly { background:rgb(var(--theme-ivory)); border-style:dashed; }
+    .progressive-gen-text { flex:1 1 280px; min-width:0; font-size:13px; line-height:1.55; }
+    .progressive-gen-text strong { display:block; font-size:14.5px; color:rgb(var(--theme-terracotta)); margin-bottom:3px; }
+    .progressive-gen-outline { display:block; margin-top:5px; font-size:12px; color:var(--ux-muted); line-height:1.45; }
+    .progressive-gen-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:none; }
+    .progressive-gen-actions .ux-button { min-height:42px; padding:8px 14px; font-size:13.5px; white-space:nowrap; }
+    body button.day-filter-continue { border-style:dashed!important; border-color:rgb(var(--theme-terracotta) / .65)!important; background:rgb(var(--theme-terracottaLight) / .75)!important; color:rgb(var(--theme-terracotta))!important; font-weight:800!important; }
+    body button.day-filter-continue:hover { background:rgb(var(--theme-terracotta))!important; border-color:rgb(var(--theme-terracotta))!important; color:#fff!important; }
+    .progressive-bottom-cta { margin-top:18px; padding:16px 18px; border-radius:16px; border:1.5px dashed var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .55); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 16px; }
+    .progressive-bottom-cta-text { flex:1 1 260px; min-width:0; font-size:13px; line-height:1.55; color:rgb(var(--theme-navy)); }
+    .progressive-bottom-cta-text strong { display:block; font-size:14.5px; color:rgb(var(--theme-terracotta)); margin-bottom:2px; }
+    .progressive-bottom-cta .ux-button { min-height:44px; padding:9px 16px; white-space:nowrap; }
+    .saved-book-progress { display:inline-block; margin-top:4px; padding:2px 8px; border-radius:999px; background:rgb(var(--theme-terracottaLight)); color:rgb(var(--theme-terracotta)); font-size:12px; font-weight:750; width:fit-content; }
     @media(max-width:700px) {
       .home-intro { padding:20px 18px; gap:16px; border-radius:14px; }
       .home-intro h1.font-serif { font-size:23px; }
@@ -894,6 +908,9 @@
       .sample-preview-banner { padding:11px 12px; }
       .sample-preview-actions { width:100%; }
       .sample-preview-actions .ux-button { flex:1 1 0; }
+      .progressive-gen-banner { padding:11px 12px; }
+      .progressive-gen-actions, .progressive-bottom-cta .ux-button { width:100%; }
+      .progressive-gen-actions .ux-button { flex:1 1 0; }
     }
     .home-library { margin-top:32px; }
     .home-library-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:14px; flex-wrap:wrap; }

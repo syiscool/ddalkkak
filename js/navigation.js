@@ -22,7 +22,7 @@ function scrollGuidePanelStart(force=false){
  if(delta<0||force)window.scrollBy({top:delta,behavior:'instant'});
 }
 setupTripToolbars();
-    function renderGuidebookView() {
+    function renderGuidebookView(initialDayIndex = 0) {
       resetTimelineDraft();
       titleEditId=null;
       liveStop();
@@ -33,7 +33,8 @@ setupTripToolbars();
       if (isSample) guideViewEl.dataset.samplePreview = 'true';
       else delete guideViewEl.dataset.samplePreview;
       guideViewEl.classList.remove('hidden');
-      currentDayIndex = 0;
+      const totalRenderedDays = (currentTripData?.timelineDays || []).length;
+      currentDayIndex = Number.isInteger(initialDayIndex) && initialDayIndex >= 0 && initialDayIndex < totalRenderedDays ? initialDayIndex : 0;
       currentFoodHub = 'ALL';
       selectedPlaceCategories = [];
       collapsedCategoryBoxes = {};
@@ -66,9 +67,28 @@ setupTripToolbars();
             <button type="button" onclick="openWizard('${rec?.mode==='domestic'?'domestic':'international'}')" class="ux-button">새 여행 만들기</button>
           </div>
         </div>` : '';
+      const prog = !isSample && typeof progressiveGuideStatus === 'function' ? progressiveGuideStatus(currentTripData) : { incomplete: false };
+      const canCont = !isSample && canEditGuide(currentTripId);
+      const progressiveBannerHtml = prog.incomplete ? (canCont ? `
+        <div id="progressive-gen-banner" class="progressive-gen-banner" role="region" aria-label="단계별 일정 이어서 만들기">
+          <div class="progressive-gen-text">
+            <strong>✨ 전체 ${prog.totalDays}일 중 1~${prog.doneDays}일차 완성 (단계별 생성 중)</strong>
+            <span>무료 AI 분당 한도를 피하기 위해 3일씩 나눠 만들고 있어요. 1~${prog.doneDays}일차를 먼저 둘러보신 뒤 버튼으로 <b>${prog.nextRangeLabel}</b>를 이어서 만드세요.${prog.outlinePreview ? `<small class="progressive-gen-outline">예정 동선 · ${escapeHtml(prog.outlinePreview)}</small>` : ''}</span>
+          </div>
+          <div class="progressive-gen-actions">
+            <button type="button" onclick="continueProgressiveTrip()" class="ux-button ux-primary">✨ ${prog.nextRangeLabel} 이어서 만들기 (${prog.doneDays}/${prog.totalDays}일)</button>
+          </div>
+        </div>` : `
+        <div id="progressive-gen-banner" class="progressive-gen-banner is-readonly" role="status">
+          <div class="progressive-gen-text">
+            <strong>✨ 전체 ${prog.totalDays}일 중 1~${prog.doneDays}일차까지 작성된 가이드북입니다</strong>
+            <span>편집자가 나머지 ${prog.nextRangeLabel} 일정을 이어서 완성할 수 있어요.</span>
+          </div>
+        </div>`) : '';
       document.getElementById('guide-header-card').innerHTML = `
         <button class="guide-back text-action" type="button" onclick="showHomeView()">← 내 가이드북</button>
         ${sampleBannerHtml}
+        ${progressiveBannerHtml}
         <div class="guide-heading">
           <div class="guide-heading-main">
             <div class="guide-kicker">${rec?.mode==='domestic'?'국내 여행':'국외 여행'}${isSample?' · 체험 예시':''}</div>

@@ -1,7 +1,14 @@
     function buildTimelineAiPrompt(p) {
       const isDom = p.mode === 'domestic';
-
-
+      const cleanPace = /^여유롭게/.test(String(p.pace || '')) ? '여유롭게 (충분한 휴식 · 느긋한 동선)' : (p.pace || '여유롭게 (충분한 휴식 · 느긋한 동선)');
+      const styleInfo = typeof resolveDiningStyles === 'function' ? resolveDiningStyles(p) : { styles: [], explicit: [], labels: [], promptHint: '' };
+      const styleRule = styleInfo.styles.includes('trendy')
+        ? '식당·카페 스타일에 [요즘 뜨는 핫플·감성]이 선택되었습니다. 모든 끼니를 전통 향토 음식(순두부·옹심이·산채정식·국밥 등)으로만 연속 배치하지 말고, 지역 대표 시그니처 미식(약 40%)과 트렌디 다이닝·양식/파스타/브런치·이색 감성 카페·요즘 뜨는 디저트/시장 먹거리(약 60%)를 균형 있게 섞어 편성하세요.'
+        : (styleInfo.styles.includes('local')
+          ? '식당·카페 스타일에 [검증된 노포·로컬 정통]이 선택되었으므로 지역 대표 향토 음식·오래된 노포 맛집·로컬 로스터리 중심으로 편성하세요.'
+          : (styleInfo.styles.includes('family')
+            ? '식당·카페 스타일에 [아이·부모님 편한 곳]이 선택되었으므로 동선이 편하고 좌석이 쾌적한 식당·카페 중심으로 편성하세요.'
+            : '지역 대표 미식과 분위기 좋은 로컬 식당·카페를 균형 있게 섞어 편성하세요.'));
 
       return `당신은 세계 최고의 ${isDom ? '국내' : '해외'} 여행 컨시어지입니다.
 아래 사용자 여행 조건을 분석하여 순수 JSON 객체 1개만 응답하세요. (설명이나 마크다운 코드블록 없이 순수 JSON만 출력)
@@ -17,8 +24,9 @@ ${isDom?'- 국내 열차·버스 입력 정보: '+(domesticTicketPrompt(p)||'미
 - 현지 이동수단: ${p.transports.length ? p.transports.join(', ') : '대중교통/도보'}
 - 렌터카 정보: ${p.transports.includes('렌터카') ? `인수 ${(p.rentalPickup||p.startDate+' 시간 미정').replace('T',' ')}${p.rentalPickupPlace?' @ '+p.rentalPickupPlace:''}, 반납 ${(p.rentalReturn||p.endDate+' 시간 미정').replace('T',' ')}${p.rentalReturnPlace?' @ '+p.rentalReturnPlace:''}${p.rentalNote?' ('+p.rentalNote+')':''}` : '해당 없음'}
 - 숙소 목록: ${p.hotels.length ? p.hotels.map(h => h.areaOnly ? `희망 지역(미예약): ${h.name} (${h.checkIn}~${h.checkOut})` : `${h.name} (${h.checkIn}~${h.checkOut}, 조식:${h.breakfast ? '포함' : '미포함'}, 석식:${h.dinner ? '포함' : '미포함'})`).join(' / ') : '미지정'}
-- 여행 장소·활동 (HH:MM으로 지정한 활동은 해당 날짜 현지 시각에 정확히 시작하도록 편성. 나머지 표시 시간대는 희망 범위이며 통상 영업·여행 가능 시간 우선): ${p.autoAiAll ? `전체 AI 자동 추천 (여행 텐션: ${p.pace})` : (p.anchors.length ? p.anchors.map(a => `${a.date} ${anchorTimeDescription(a.timeSlot)}: 장소=${a.place || '미지정'}, 활동=${a.activity || '자유 관람'}`).join(' / ') : '여행지 핵심 코스 자동 구성')}
+- 여행 장소·활동 (HH:MM으로 지정한 활동은 해당 날짜 현지 시각에 정확히 시작하도록 편성. 나머지 표시 시간대는 희망 범위이며 통상 영업·여행 가능 시간 우선): ${p.autoAiAll ? `전체 AI 자동 추천 (여행 텐션: ${cleanPace})` : (p.anchors.length ? p.anchors.map(a => `${a.date} ${anchorTimeDescription(a.timeSlot)}: 장소=${a.place || '미지정'}, 활동=${a.activity || '자유 관람'}`).join(' / ') : '여행지 핵심 코스 자동 구성')}
 - 식사·간식 리듬: ${p.rhythm}
+- 식당·카페 스타일: ${styleInfo.labels.length ? styleInfo.labels.join(', ') : '균형 (로컬 인기 + 감성)'}
 - 선호 음식: ${p.foodLike || '현지 대표 맛집'}
 - 제외/주의 음식: ${p.foodAvoid || '없음'}
 - 특이사항 메모: ${p.specialNotes || '없음'}
@@ -26,10 +34,11 @@ ${isDom?'- 국내 열차·버스 입력 정보: '+(domesticTicketPrompt(p)||'미
 [필수 설계 규칙]
 1. 지리적 최단 동선 & 불필요한 왕복 금지: 공항/역에서 숙소로 가는 길목에 당일 희망 관광지가 있다면 숙소에 먼저 들렀다 역주행하지 말고 경유지 역 코인로커·짐 보관소를 활용해 관광을 먼저 즐긴 뒤 숙소로 이동하세요.
 2. 구체적 이동 경로(transit): 모든 이동 일정의 transit 객체에 기차·버스·자차·곤돌라 등의 구체적 환승역/도로명과 소요시간을 적으세요.
-3. 식사와 간식에는 주변 장소 검색에 사용할 정확한 위치 basePoint(방문지·숙소·역의 한글명)와 지역명 areaName을 쓴다. 출발지나 이동 구간 전체를 식사 위치로 쓰지 않는다.
-4. 식사 리듬과 여행 가능 시간을 반영해 식사와 간식을 별도 이벤트로 작성한다. 일반 식사는 badge="식당", 간식은 badge="카페". 식사 시간, 위치, 희망 메뉴를 적는다. 숙소 제공 식사·기내식·식사 포함 투어만 mealIncluded:true, 예약 확정 식당만 mealReserved:true. 개별 후보는 다음 단계에서 채운다.
+3. 식사와 간식에는 주변 장소 검색에 사용할 실제 지명·명소·숙소명만 basePoint에 적으세요(예: '초당동', '안목해변', '월정사', '주문진항', '강릉 중앙시장'). 'OO 맛집', 'OO 음식점 거리', 'OO 라운지', 'OO 전통찻집'처럼 업종·수식어를 붙이지 말고, 출발지나 이동 구간 전체를 식사 위치로 쓰지 마세요.
+4. 식사 리듬과 여행 가능 시간을 반영해 식사와 간식을 별도 이벤트로 작성한다. 일반 식사는 badge="식당", 간식은 badge="카페". 식사 시간, 위치, 희망 메뉴를 적는다. 숙소 제공 식사·기내식·식사 포함 투어만 mealIncluded:true, 예약 확정 식당만 mealReserved:true. 숙소 조식 직후 호텔 로비·라운지 커피를 별도 카페 일정으로 매일 반복 생성하지 마세요. 개별 후보는 다음 단계에서 채운다.
 5. 실제 위도·경도 좌표(lat, lng): mapStops에 해당 날짜 주요 거점 3~5곳의 실제 좌표를 정확히 적어주세요.
-6. 4단계 여행 장소·활동에 특정 음식 종류나 메뉴(예: 스시, 야키니쿠, 한식, 쌀국수, 모츠나베, 회, 대게, 말차 등)가 언급된 일정은 반드시 해당 식사·간식 이벤트에 "mustCuisine":"해당 음식명"을 기재하세요. 특정 음식이 언급되지 않은 일반 식사는 mustCuisine을 생략하거나 빈 문자열로 두세요.
+6. 사용자가 4단계(여행 장소·활동)에 특정 음식 종류나 메뉴(예: 스시, 야키니쿠, 한식, 쌀국수, 모츠나베, 회, 대게, 말차 등)를 직접 적은 일정에만 "mustCuisine":"해당 음식명"을 기재하세요. 사용자가 특정 음식을 지정하지 않은 일반 식사나 AI 전체 자동 추천 일정에서는 mustCuisine을 빈 문자열("")로 비워 두세요.
+7. 동반자 정확성 & 식당·카페 스타일 반영: 인원(${p.guestText})과 테마에 명시되지 않은 동반자(예: 영유아, 유모차, 부모님 등)를 임의로 가정해 메뉴나 팁에 넣지 마세요. ${styleRule}
 
 [출력 JSON 스키마]
 {
@@ -548,10 +557,21 @@ statusUI.show(manual?'변경 내용을 확인하고 있습니다':'AI가 여행 
  showToast(label+' 추천을 추가했어요.');return;
  }
         const extra='\n항공편·열차의 직접 입력 및 승차권에서 입력한 일시는 우선 반영. 가는 편은 명시된 출발·도착 날짜 및 시각 이후 목적지 활동, 오는 편은 명시된 출발 시각 이전 충분한 역·공항 이동 및 대기 시간 확보. 편명·열차번호만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(payload.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
+        const totalPlannedDays=tripPlannedTotalDays(payload);
+        const isProgressiveInitial=!manual&&!partial&&totalPlannedDays>=PROGRESSIVE_THRESHOLD_DAYS&&(!edit||policy==='new'||(policy==='keep'&&edit.base.timelineDays.length<totalPlannedDays));
+        const targetEndDay=isProgressiveInitial?Math.min(totalPlannedDays,PROGRESSIVE_CHUNK_DAYS):totalPlannedDays;
         const context=policy==='keep'?' 기존 동선은 최대한 유지하고 변경 조건만 조정하세요. '+JSON.stringify(edit.base.timelineDays.map(d=>[d.dateLabel,d.themeTitle,d.events.map(e=>[e.time,e.title,e.basePoint])])):'';
-        const timelineRaw=manual?null:await requestSchedule(payload,apiKey,statusUI,buildTimelineAiPrompt(payload)+extra+context);
+        const timelineRaw=manual?null:await requestSchedule(payload,apiKey,statusUI,buildTimelineAiPrompt(payload)+extra+context,isProgressiveInitial?{startDay:1,endDay:targetEndDay,requestOutline:true}:{});
         const guideJson=manual?editClone(edit.record.data):extractJsonFromText(timelineRaw,'timelineDays');
- if(!manual&&(!guideJson.timelineDays.every((day,i)=>Number(day?.day)===i+1&&Array.isArray(day?.events)&&day.events.length&&day.events.every(e=>e&&typeof e.title==='string'))||guideJson.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000))throw Error('AI가 일정 일부를 빠뜨려 저장하지 않았어요. 잠시 후 다시 시도해 주세요.');
+ if(!manual&&(!guideJson.timelineDays.every((day,i)=>Number(day?.day)===i+1&&Array.isArray(day?.events)&&day.events.length&&day.events.every(e=>e&&typeof e.title==='string'))||guideJson.timelineDays.length!==targetEndDay))throw Error('AI가 일정 일부를 빠뜨려 저장하지 않았어요. 잠시 후 다시 시도해 주세요.');
+        if(!manual){
+          guideJson.progressiveGen=isProgressiveInitial&&targetEndDay<totalPlannedDays;
+          if(isProgressiveInitial&&Array.isArray(timelineRaw?.dayOutline)&&timelineRaw.dayOutline.length){
+            guideJson.dayOutline=timelineRaw.dayOutline;
+          }else if(!isProgressiveInitial){
+            guideJson.dayOutline=[];
+          }
+        }
         if(guideJson){guideJson.planInput=payload;guideJson.tripMeta||={};guideJson.tripMeta.dateRange=planDates(payload);guideJson.tripMeta.travelers=payload.guestText;
         if(edit)guideJson.tripMeta.title=W('name').value.trim()||edit.base.title;
         if(!manual&&guideJson.reservations){if(!payload.flightsOut.length&&!payload.flightsIn.length)guideJson.reservations.flights=[];if(!payload.hotels.some(h=>!h.areaOnly))guideJson.reservations.hotels=[]}}
@@ -591,7 +611,8 @@ if(!manual){
  guideJson.customPlaceCategories=edit?customCategories(edit.record.data).map(({key,label})=>({key,label})):[];
  const hubSource=prior?.hubPlacesData||(edit?visibleHubs(edit.record.data).map(h=>({...h,categories:Object.fromEntries(Object.entries(h.categories).map(([k,list])=>[k,list.filter(x=>x.manualPlace||customCategoryKey(k))]))})):[]);
  guideJson.hubPlacesData=inputHubs(payload,hubSource,customCategories(guideJson));
- const outcome=await recommendPools(guideJson,payload,apiKey,statusUI,'build');
+ const initialHubIds=isProgressiveInitial?hubsForTimelineDays(guideJson.hubPlacesData,guideJson.timelineDays,payload):null;
+ const outcome=await recommendPools(guideJson,payload,apiKey,statusUI,'build',null,null,initialHubIds);
  if(outcome.error&&[401,403,429].includes(outcome.error.httpStatus))throw outcome.error;
  if(outcome.error)poolWarning+='일부 거점 추천을 마치지 못했어요. '+wizardError(outcome.error);
 }
@@ -646,7 +667,8 @@ if(!manual){
           const next=editProjection(guideJson);
           if(manual&&!liveEqual(payload.startDate,edit.record.data.planInput?.startDate)&&next.timelineDays.length===1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)
             next.timelineDays.forEach((day,i)=>{const d=new Date(Date.parse(payload.startDate)+i*86400000);day.dateLabel=(d.getUTCMonth()+1)+'/'+d.getUTCDate()+'('+'일월화수목금토'[d.getUTCDay()]+')'});
-          if(!manual&&next.timelineDays.length!==1+(Date.parse(payload.endDate)-Date.parse(payload.startDate))/86400000)throw Error('AI가 여행 일수를 맞추지 못했습니다. 다시 시도해 주세요.');
+          if(!manual&&next.timelineDays.length!==targetEndDay)throw Error('AI가 여행 일수를 맞추지 못했습니다. 다시 시도해 주세요.');
+          if(manual&&(next.timelineDays.length>=totalPlannedDays||totalPlannedDays<PROGRESSIVE_THRESHOLD_DAYS||String(payload.destination||'').trim()!==String(edit.record.data.planInput?.destination||'').trim())){next.progressiveGen=false;next.dayOutline=[];}
           if(policy!=='new')next.generated=edit.base.generated;
           if(!manual){
             const fresh=policy==='new';
@@ -689,12 +711,13 @@ upsertTrip(latest);recordUse();working=false;closeWizard();openSavedTrip(latest.
 recordUse();
         currentTripId = tripRecord.id;
         currentTripData = guideJson;
-        await statusUI.celebrate('가이드북이 완성되었어요!', `${payload.destination} 맞춤 여행 가이드북을 여는 중입니다.`);
+        const progDone=progressiveGuideStatus(guideJson);
+        await statusUI.celebrate(progDone.incomplete?`1~${progDone.doneDays}일차 가이드북을 먼저 만들었어요!`:'가이드북이 완성되었어요!', progDone.incomplete?`${payload.destination} 가이드북을 열어드려요. 상단 버튼으로 ${progDone.nextRangeLabel}를 이어서 만들 수 있어요.`:`${payload.destination} 맞춤 여행 가이드북을 여는 중입니다.`);
 
         working=false;closeWizard();
         renderGuidebookView();
 
-        showToast(poolWarning||'🎉 맞춤 여행 가이드북이 완성되었습니다!');
+        showToast(poolWarning||(progDone.incomplete?`✨ 전체 ${progDone.totalDays}일 중 1~${progDone.doneDays}일차를 먼저 완성했어요! 이어서 만들기 버튼으로 ${progDone.nextRangeLabel}를 추가하세요.`:'🎉 맞춤 여행 가이드북이 완성되었습니다!'));
       } catch (err) {
 if(!err.guideStopped)await statusUI.ask(err.httpStatus===503?'Gemini가 아직 응답하지 않아요':'작업을 완료하지 못했습니다',wizardError(err)+(err.httpStatus===503&&edit?' 기존 가이드북은 변경되지 않았어요.':''),[['back','입력 화면으로 돌아가기']],err.diagnostic);
       } finally {
@@ -703,6 +726,116 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
         loadBox.classList.add('hidden');
       }
     }
+
+
+async function continueProgressiveTrip(id=null){
+ if(working||tripEditBusy)return;
+ return withTrialWork(()=>continueProgressiveTripUnlocked(id));
+}
+async function continueProgressiveTripUnlocked(id=null){
+ const targetId=id??currentTripId;
+ if(!targetId)return;
+ if(blockSampleOnlyFeature('일정 이어서 만들기'))return;
+ if(!mayEditGuide(targetId))return;
+ if(working||tripEditBusy)return;
+ if((typeof inlineEditDraft!=='undefined'&&inlineEditDraft)||(typeof titleEditId!=='undefined'&&titleEditId)){
+  showToast('먼저 진행 중인 일정·제목 편집을 저장하거나 닫은 뒤 이어서 만들기를 눌러 주세요.',true);
+  return;
+ }
+ const rec=getSavedTrips().find(t=>t.id===targetId);
+ if(!rec)return;
+ const prog=progressiveGuideStatus(rec.data);
+ if(!prog.incomplete){
+  showToast('이미 전체 일정이 완성되어 있어요.');
+  return;
+ }
+ const p=placeProfile(rec.data);
+ const savedPersonal=(getSavedApiKeys()[selectedProvider]||'').trim();
+ const useProxyLoggedIn=isProxyMode()&&!!getValidGoogleAuthToken()&&!savedPersonal;
+ const apiKey=useProxyLoggedIn?PROXY_SENTINEL:(savedPersonal||await guideActionKey('edit',rec.id));
+ const useTrial=!savedPersonal&&guideUsesTrial(apiKey);
+ const quota=useTrial?trialQuota():null;
+ if(useTrial&&quota.count>=TRIAL_LIMIT){await wizardQuestion('체험 횟수를 모두 사용했습니다',TRIAL_LIMIT_MESSAGE,[['ok','확인']]);return;}
+ if(isProxyMode()&&!proxyStatus.loaded)await refreshProxyStatus();
+ if(isProxyKey(apiKey)&&!(await ensureProxyReadyForAction('guide',p.mode)))return;
+ if(!apiKey){openApiModal();showToast('일정을 이어서 만들려면 API 키를 등록하거나 구글 로그인을 해주세요.',true);return;}
+ try{requireGeminiKey(selectedProvider,apiKey)}catch(e){showToast(e.message,true);return;}
+
+ const statusUI=wizardProgress(p);
+ working=true;
+ statusUI.show(`${prog.nextRangeLabel} 일정을 이어서 만들고 있어요`,`전체 ${prog.totalDays}일 중 ${prog.nextStart}~${prog.nextEnd}일차 생성 중 · 이 화면을 열어 두세요.`,1);
+ try{
+  const extra='\n항공편·열차의 직접 입력 및 승차권에서 입력한 일시는 우선 반영. 가는 편은 명시된 출발·도착 날짜 및 시각 이후 목적지 활동, 오는 편은 명시된 출발 시각 이전 충분한 역·공항 이동 및 대기 시간 확보. 편명·열차번호만으로 운항시각을 확정하지 마세요. 미예약 정보는 추천으로만 안내하고 확정 예약을 만들지 마세요. 첫날과 마지막 날은 여유 있게 구성하세요. 숙박 희망 지역: '+(p.area||'동선에 맞게 추천')+' 렌터카 미정 시 선택했다면 여행 기간 전체 기준. 이동 미정 시 적합한 방법 추천.';
+  const chunkRaw=await requestSchedule(p,apiKey,statusUI,buildTimelineAiPrompt(p)+extra,{
+   startDay:prog.nextStart,
+   endDay:prog.nextEnd,
+   priorDays:rec.data.timelineDays||[],
+   dayOutline:rec.data.dayOutline||[]
+  });
+  const newDays=Array.isArray(chunkRaw?.timelineDays)?chunkRaw.timelineDays:[];
+  const expectedCount=prog.nextEnd-prog.nextStart+1;
+  if(newDays.length!==expectedCount||newDays.some((d,i)=>Number(d?.day)!==prog.nextStart+i||!Array.isArray(d?.events)||!d.events.length)){
+   throw Error('AI가 이어지는 일정 일부를 빠뜨렸어요. 잠시 후 다시 시도해 주세요.');
+  }
+  const latestRec=getSavedTrips().find(t=>t.id===targetId);
+  if(!latestRec)throw Error('여행을 찾을 수 없습니다.');
+  const base=editProjection(latestRec.data);
+  const data=editClone(latestRec.data);
+  const strictDbActive=canUseDomesticDb(apiKey,p.mode)||canUsePlacesDb(apiKey,p.mode);
+  for(const day of newDays){
+   for(const e of day.events||[]){
+    delete e.hubId;
+    e.places=strictDbActive?[]:selectDay(e.places,p,e);
+   }
+  }
+  const existingByDay=new Map((data.timelineDays||[]).map(d=>[Number(d.day),d]));
+  for(const nd of newDays)existingByDay.set(Number(nd.day),nd);
+  data.timelineDays=[...existingByDay.values()].sort((a,b)=>Number(a.day)-Number(b.day));
+
+  let poolWarning='';
+  const dining=await recommendDining(data,p,apiKey,statusUI,'gap');
+  if(dining.error&&(!dining.added||[401,403,429].includes(dining.error.httpStatus)))throw dining.error;
+  if(dining.error)poolWarning+='일부 식사 시간 추천을 마치지 못했어요. ';
+
+  const isFinalChunk=prog.nextEnd>=prog.totalDays;
+  data.hubPlacesData=inputHubs(p,data.hubPlacesData,customCategories(data));
+  const chunkHubIds=isFinalChunk?null:hubsForTimelineDays(data.hubPlacesData,newDays,p);
+  const outcome=await recommendPools(data,p,apiKey,statusUI,'build',null,null,chunkHubIds);
+  if(outcome.error&&[401,403,429].includes(outcome.error.httpStatus))throw outcome.error;
+  if(outcome.error)poolWarning+='일부 거점 추천을 마치지 못했어요. ';
+
+  data.progressiveGen=!isFinalChunk;
+  const next=editProjection(data);
+  statusUI.show('이어 만든 일정을 저장하고 있어요','기존 일정과 기록을 안전하게 유지합니다.');
+  if(liveRead(LIVE_ROOMS)[latestRec.id]){
+   await editCommit(latestRec.id,base,next);
+  }else{
+   latestRec.data=editApply(latestRec.data,next);
+   upsertTrip(latestRec);
+  }
+  if(useTrial)recordTrialUse(quota);
+
+  const refreshed=getSavedTrips().find(t=>t.id===targetId);
+  if(currentTripId===targetId&&refreshed){
+   currentTripData=refreshed.data;
+   const nextProg=progressiveGuideStatus(currentTripData);
+   await statusUI.celebrate(
+    isFinalChunk?'전체 일정이 모두 완성되었어요!':`${prog.nextRangeLabel} 일정을 이어 붙였어요!`,
+    isFinalChunk?`전체 ${prog.totalDays}일 가이드북을 확인해 보세요.`:`이제 ${nextProg.nextRangeLabel}만 남았어요. ${prog.nextStart}일차로 이동합니다.`
+   );
+   working=false;
+   renderGuidebookView(prog.nextStart-1);
+   showToast(poolWarning||(isFinalChunk?`🎉 전체 ${prog.totalDays}일 가이드북이 모두 완성되었습니다!`:`✨ ${prog.nextRangeLabel} 일정을 추가했어요! (${prog.nextEnd}/${prog.totalDays}일 완성)`));
+  }else{
+   showToast(`✨ ${prog.nextRangeLabel} 일정을 저장했어요!`);
+  }
+ }catch(err){
+  if(!err.guideStopped)await statusUI.ask(err.httpStatus===503?'Gemini가 아직 응답하지 않아요':'일정을 이어서 만들지 못했습니다',wizardError(err)+' 이미 완성된 1~'+prog.doneDays+'일차는 그대로 안전하게 보관되어 있어요.',[['ok','확인']],err.diagnostic);
+ }finally{
+  statusUI.close();
+  working=false;
+ }
+}
 
 async function loadMoreCategoryPlaces(hubIdx,catKey=null){return withTrialWork(()=>loadMoreCategoryPlacesUnlocked(hubIdx,catKey))}
 async function loadMoreCategoryPlacesUnlocked(hubIdx,catKey=null){
