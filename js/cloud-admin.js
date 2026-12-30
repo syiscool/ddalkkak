@@ -255,6 +255,7 @@ function hideAdmin82(){
  if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
 }
 async function loadAdmin82(){
+ Feedback102.stats();
  const dlg=document.getElementById('dash82'),out=document.getElementById('results82'),ticket=++adminSeq82,token=getValidGoogleAuthToken();
  if(!token||!activeLibrary||activeLibrary!==accountName())return hideAdmin82();
  if(!dlg.open)dlg.showModal();

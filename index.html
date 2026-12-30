@@ -37,18 +37,18 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/toss/tossface/dist/tossface.css" />
 
   <!-- Yeogi Deep Purple theme — edit tokens here to change the brand palette. -->
-  <link rel="stylesheet" href="css/theme.css?v=101" id="theme-palette">
+  <link rel="stylesheet" href="css/theme.css?v=102" id="theme-palette">
   <script src="https://cdn.tailwindcss.com"></script>
-<script src="js/tailwind-config.js?v=101"></script>
+<script src="js/tailwind-config.js?v=102"></script>
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=7zr550txzm"></script>
   <script src="https://accounts.google.com/gsi/client" async defer onload="if(typeof onGsiScriptLoaded==='function')onGsiScriptLoaded()"></script>
 
-  <link rel="stylesheet" href="css/app.css?v=101" id="app-styles">
-<link rel="stylesheet" href="css/covers.css?v=101">
-<link rel="stylesheet" href="css/editor.css?v=101"><link rel="stylesheet" href="css/clock.css?v=101"><link rel="stylesheet" href="css/admin.css?v=101"><link rel="stylesheet" href="css/budget.css?v=101"></head>
+  <link rel="stylesheet" href="css/app.css?v=102" id="app-styles">
+<link rel="stylesheet" href="css/covers.css?v=102">
+<link rel="stylesheet" href="css/editor.css?v=102"><link rel="stylesheet" href="css/clock.css?v=102"><link rel="stylesheet" href="css/admin.css?v=102"><link rel="stylesheet" href="css/budget.css?v=102"><link rel="stylesheet" href="css/feedback.css?v=102"></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- 상단 네비게이션 -->
@@ -104,7 +104,7 @@
         </div>
       </div>
     </section>
-    <dialog id="dash82" aria-labelledby="heading82" onclose="this.querySelector('#results82').replaceChildren()"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h2 id="heading82">운영 현황</h2><button onclick="loadAdmin82()">새로고침</button><button onclick="this.closest('dialog').close()">닫기</button></div><div id="results82" aria-live="polite"></div></dialog>
+    <dialog id="dash82" aria-labelledby="heading82" onclose="Feedback102.reset();this.querySelector('#results82').replaceChildren()"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h2 id="heading82">관리자</h2><button id="adminStats102" onclick="loadAdmin82()">운영 현황</button><button id="adminInbox102" onclick="Feedback102.inbox()">사용자 의견</button><button onclick="Feedback102.refresh()">새로고침</button><button onclick="this.closest('dialog').close()">닫기</button></div><div id="results82" aria-live="polite"></div></dialog>
     <section class="home-library">
       <div class="home-library-heading">
         <h2 class="font-serif font-bold text-navy" id="home-saved-heading">저장된 여행</h2>
@@ -117,7 +117,26 @@
       <div id="saved-trips-grid"></div>
       <p id="home-storage-note" class="home-storage-note">구글 계정으로 로그인하면 어떤 브라우저·기기에서든 내 가이드북이 자동으로 저장·동기화됩니다. 가족·지인과 함께 보려면 각 가이드북의 실시간 공유 링크를 이용해 주세요.</p>
     </section>
+    <div class="fb-entry">
+      <span>여행딸깍, 써 보니 어떠셨나요?</span>
+      <button class="ux-button" type="button" onclick="Feedback102.open()">💬 한마디 남기기</button>
+    </div>
   </main>
+  <dialog id="fb102" aria-labelledby="fbTitle">
+    <form id="fbForm">
+      <div class="fb-top"><h2 id="fbTitle">한마디 남기기</h2><button type="button" id="fbClose" aria-label="닫기">×</button></div>
+      <p>좋았던 점이나 여행을 준비하며 불편했던 점을 알려 주세요.</p>
+      <fieldset><legend>어떤 의견인가요?</legend><div id="fbKinds"></div></fieldset>
+      <div class="fb-top"><label for="fbMessage">의견</label><small id="fbCount">0 / 1,000</small></div>
+      <textarea id="fbMessage" required maxlength="1000" rows="4" placeholder="예) 일정에서 식당을 고를 때 지도도 함께 보고 싶어요." aria-describedby="fbPrivacy"></textarea>
+      <p id="fbPrivacy">예약번호, 연락처, API 키 등 개인정보는 적지 마세요.</p>
+      <label class="fb-check" id="fbDeviceRow" hidden><input type="checkbox" id="fbDevice"><span>오류 확인용 기기 정보도 보내기<small id="fbPreview"></small></span></label>
+      <label class="fb-check"><input type="checkbox" id="fbAnon" checked>익명으로 보내기</label>
+      <p id="fbIdentity"></p>
+      <p id="fbStatus" role="alert"></p>
+      <div class="fb-buttons"><button id="fbCancel" type="button">취소</button><button class="ux-button ux-primary" type="submit" id="fbSend">의견 보내기</button></div>
+    </form>
+  </dialog>
 
   <!-- ==================== 2. 완성된 가이드북 뷰 ==================== -->
   <main id="guide-view" class="hidden flex-1 w-full max-w-5xl mx-auto px-4 py-6 space-y-6 pb-20">
@@ -959,31 +978,32 @@
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v101</div>
+    <div class="mt-2" aria-label="앱 버전">v102</div>
   </footer>
 
-<script src="js/auth.js?v=101"></script>
-<script src="js/places-db.js?v=101"></script>
-<script src="js/cloud-admin.js?v=101"></script>
-<script src="js/storage.js?v=101"></script>
-<script src="js/library.js?v=101"></script>
-<script src="js/offline.js?v=101"></script>
-<script src="js/wizard.js?v=101"></script>
-<script src="js/transport.js?v=101"></script>
-<script src="js/api-settings.js?v=101"></script>
-<script src="js/gemini.js?v=101"></script>
-<script src="js/generation.js?v=101"></script>
-<script src="js/places.js?v=101"></script>
-<script src="js/timeline.js?v=101"></script>
-<script src="js/navigation.js?v=101"></script>
-<script src="js/schedule-editor.js?v=101"></script>
-<script src="js/hubs.js?v=101"></script>
-<script src="js/bookings.js?v=101"></script>
-<script src="js/phrases.js?v=101"></script>
-<script src="js/memo.js?v=101"></script>
-<script src="js/live-sharing.js?v=101"></script>
-<script src="js/trip-editor.js?v=101"></script>
-<script src="js/invitations.js?v=101"></script>
+<script src="js/auth.js?v=102"></script>
+<script src="js/places-db.js?v=102"></script>
+<script src="js/cloud-admin.js?v=102"></script>
+<script src="js/feedback.js?v=102"></script>
+<script src="js/storage.js?v=102"></script>
+<script src="js/library.js?v=102"></script>
+<script src="js/offline.js?v=102"></script>
+<script src="js/wizard.js?v=102"></script>
+<script src="js/transport.js?v=102"></script>
+<script src="js/api-settings.js?v=102"></script>
+<script src="js/gemini.js?v=102"></script>
+<script src="js/generation.js?v=102"></script>
+<script src="js/places.js?v=102"></script>
+<script src="js/timeline.js?v=102"></script>
+<script src="js/navigation.js?v=102"></script>
+<script src="js/schedule-editor.js?v=102"></script>
+<script src="js/hubs.js?v=102"></script>
+<script src="js/bookings.js?v=102"></script>
+<script src="js/phrases.js?v=102"></script>
+<script src="js/memo.js?v=102"></script>
+<script src="js/live-sharing.js?v=102"></script>
+<script src="js/trip-editor.js?v=102"></script>
+<script src="js/invitations.js?v=102"></script>
 <dialog id="dates" aria-labelledby="dateTitle">
   <div class="cal-head">
     <div>
@@ -1321,6 +1341,6 @@
   </div>
 </dialog>
 
-<script src="js/dialogs.js?v=101"></script>
+<script src="js/dialogs.js?v=102"></script>
 </body>
 </html>

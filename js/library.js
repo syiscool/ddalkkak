@@ -152,8 +152,8 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
     }
 
     const SAMPLE_GUIDE_META = {
-      domestic: { id: 'sample_domestic_gangneung', path: 'data/sample-domestic.json?v=101', label: '강릉 2박 3일 (국내)' },
-      international: { id: 'sample_international_fukuoka', path: 'data/sample-international.json?v=101', label: '후쿠오카 2박 3일 (해외)' }
+      domestic: { id: 'sample_domestic_gangneung', path: 'data/sample-domestic.json?v=102', label: '강릉 2박 3일 (국내)' },
+      international: { id: 'sample_international_fukuoka', path: 'data/sample-international.json?v=102', label: '후쿠오카 2박 3일 (해외)' }
     };
     const sampleGuideCache = new Map();
     let samplePreviewRecord = null;
