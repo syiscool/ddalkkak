@@ -69,10 +69,8 @@ async function resolveConflictServer85(id,skipConfirm=false){
  const st=state82(id),isDel=st.reason==='deleted';
  if(!skipConfirm){
   const msg=isDel
-   ?'이 기기에 남은 여행을 목록에서 제거하고 서버 삭제 상태를 반영할까요?
-(보존하려면 취소를 누르고 [내 내용으로 새 사본 저장]을 선택해 주세요.)'
-   :'이 기기의 미저장 변경을 버리고 서버의 최신 가이드북으로 덮어쓸까요?
-(보존하려면 취소를 누르고 [내 내용으로 사본 저장]을 선택해 주세요.)';
+   ?'이 기기에 남은 여행을 목록에서 제거하고 서버 삭제 상태를 반영할까요?\n(보존하려면 취소를 누르고 [내 내용으로 새 사본 저장]을 선택해 주세요.)'
+   :'이 기기의 미저장 변경을 버리고 서버의 최신 가이드북으로 덮어쓸까요?\n(보존하려면 취소를 누르고 [내 내용으로 사본 저장]을 선택해 주세요.)';
   if(!confirm(msg))return false;
  }
  resolvingConflict85.add(id);
