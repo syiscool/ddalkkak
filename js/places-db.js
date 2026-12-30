@@ -642,6 +642,7 @@
         groundedMapsPlaceId: String(db.id || '').slice(0, 160)
       };
       if (db.source) out.dbSource = String(db.source).slice(0, 20);
+      if (db.primaryType) out.dbPrimaryType = String(db.primaryType).slice(0, 40);
       if (db.phone) out.phone = String(db.phone).slice(0, 40);
       if (typeof db.lat === 'number' && typeof db.lng === 'number') {
         out.lat = db.lat;
@@ -728,3 +729,32 @@
     // =========================================================================
     // 0c. 구글 계정 기반 D1 클라우드 자동 동기화 엔진 (v55)
     // =========================================================================
+
+    const sessionPlaceDetailCache = new Map();
+
+    async function fetchPlaceDetailOnDemand(placeId, primaryType = '') {
+      const pid = String(placeId || '').trim();
+      if (!pid || !isProxyMode()) return { ok: false, message: '중계 서버 연결이 필요합니다.' };
+      const cacheKey = `${pid}|${primaryType || ''}`;
+      if (sessionPlaceDetailCache.has(cacheKey)) {
+        return { ok: true, cached: true, detail: sessionPlaceDetailCache.get(cacheKey) };
+      }
+      const headers = { 'Content-Type': 'application/json' };
+      const token = typeof getValidGoogleAuthToken === 'function' ? getValidGoogleAuthToken() : '';
+      if (token) headers.Authorization = 'Bearer ' + token;
+      try {
+        const res = await fetch(getProxyWorkerUrl() + '/api/places/detail', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ placeId: pid, primaryType: String(primaryType || '') })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.ok) {
+          return { ok: false, status: res.status, message: data?.error?.message || '상세 정보를 불러오지 못했어요.' };
+        }
+        if (data.detail) sessionPlaceDetailCache.set(cacheKey, data.detail);
+        return { ok: true, cached: !!data.cached, detail: data.detail };
+      } catch (err) {
+        return { ok: false, message: String(err?.message || '네트워크 오류가 발생했어요.') };
+      }
+    }

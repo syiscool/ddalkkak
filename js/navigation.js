@@ -410,8 +410,76 @@ function renderPlaceVerifyBadgeHtml(item){
  return `<div class="place-grounding-cite"><span class="place-grounding-check" aria-hidden="true">✓</span><span>${label}</span> · <a href="${escapeHtml(item.groundedMapsUri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.groundedMapsTitle||item.name)} ↗</a></div>`;
 }
 // Both tabs share one card. Only the stored list reference differs.
+function formatOnDemandPlaceDetailHtml(detail){
+ if(!detail||typeof detail!=='object')return '';
+ if(detail.linkOnly)return `<div class="place-detail-msg">${escapeHtml(detail.message||'지도 링크에서 최신 영업시간을 확인해 주세요.')}</div>`;
+ const lines=[];
+ if(detail.source==='places-detail'){
+  const head=[];
+  if(typeof detail.rating==='number')head.push(`⭐ ${detail.rating.toFixed(1)}${typeof detail.reviewCount==='number'?` (${detail.reviewCount.toLocaleString('ko-KR')}건)`:''}`);
+  if(detail.openNow===true)head.push('<span class="place-detail-open">영업 중</span>');
+  else if(detail.openNow===false)head.push('<span class="place-detail-closed">영업 종료</span>');
+  if(head.length)lines.push(`<div class="place-detail-head">${head.join(' · ')}</div>`);
+  if(Array.isArray(detail.weekdayHours)&&detail.weekdayHours.length){
+   lines.push(`<ul class="place-detail-hours">${detail.weekdayHours.map(h=>`<li>${escapeHtml(h)}</li>`).join('')}</ul>`);
+  }else if(!head.length){
+   lines.push('<div class="place-detail-msg">등록된 영업시간 정보가 없습니다. 지도에서 확인해 주세요.</div>');
+  }
+ }else{
+  if(detail.hours)lines.push(`<div><b>🕒 이용시간:</b> ${escapeHtml(detail.hours)}</div>`);
+  if(detail.closed)lines.push(`<div><b>📅 휴무일:</b> ${escapeHtml(detail.closed)}</div>`);
+  if(detail.parking)lines.push(`<div><b>🅿️ 주차:</b> ${escapeHtml(detail.parking)}</div>`);
+  if(detail.fee)lines.push(`<div><b>💳 요금:</b> ${escapeHtml(detail.fee)}</div>`);
+  if(detail.phone)lines.push(`<div><b>📞 문의:</b> ${escapeHtml(detail.phone)}</div>`);
+  if(!lines.length)lines.push('<div class="place-detail-msg">등록된 상세 정보가 없습니다.</div>');
+ }
+ return lines.join('');
+}
+
+function canLoadOnDemandDetail(item){
+ if(!item||item.manualPlace||!isProxyMode())return false;
+ const pid=String(item.groundedMapsPlaceId||'').trim();
+ if(!pid||pid.startsWith('kakao:'))return false;
+ return pid.startsWith('tour:')||/^[A-Za-z0-9_-]{8,180}$/.test(pid);
+}
+
+async function loadPlaceDetailCard(btn){
+ const card=btn?.closest?.('.place-card');
+ const box=card?.querySelector?.('.place-detail-box');
+ const pid=btn?.dataset?.placeId||'';
+ const ptype=btn?.dataset?.primaryType||'';
+ if(!box||!pid)return;
+ if(!box.hidden&&box.dataset.loaded==='1'){
+  box.hidden=true;
+  btn.textContent='🕒 영업시간·상세';
+  return;
+ }
+ if(box.dataset.loaded==='1'){
+  box.hidden=false;
+  btn.textContent='🕒 상세 접기';
+  return;
+ }
+ btn.disabled=true;
+ btn.textContent='조회 중…';
+ box.hidden=false;
+ box.innerHTML='<div class="place-detail-msg">실시간 영업시간·상세 정보를 확인하고 있어요…</div>';
+ const out=await fetchPlaceDetailOnDemand(pid,ptype);
+ btn.disabled=false;
+ if(!out.ok){
+  box.innerHTML=`<div class="place-detail-msg">${escapeHtml(out.message||'상세 정보를 불러오지 못했어요.')}</div>`;
+  btn.textContent='🕒 다시 조회';
+  return;
+ }
+ box.dataset.loaded='1';
+ box.innerHTML=formatOnDemandPlaceDetailHtml(out.detail);
+ btn.textContent='🕒 상세 접기';
+}
 function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
  const meta=placeCategory(category),key=(item.name||'').trim(),wished=isSpotWishlisted(key);
+ const hasDetailBtn=canLoadOnDemandDetail(item);
+ const detailPid=String(item.groundedMapsPlaceId||'').trim();
+ const detailType=String(item.dbPrimaryType||'').trim();
+ const cachedDetail=hasDetailBtn&&typeof sessionPlaceDetailCache!=='undefined'?sessionPlaceDetailCache.get(`${detailPid}|${detailType}`):null;
  return `<div class="place-tone place-card${wished?' place-card-wished':''}" data-place-category="${meta.key}" data-dish="${escapeHtml(foodKind(item))}">
   <div class="place-card-main">
    <div class="place-card-top">
@@ -428,9 +496,11 @@ function renderPlaceCard(item,raw,group,a,b,category,isDomestic){
    ${item.tip?'<div class="place-tip"><span aria-hidden="true" class="place-tip-icon">💡</span><span><b>맞춤 팁:</b> '+escapeHtml(item.tip)+'</span></div>':''}
    ${placeExtras(item)}
    ${renderPlaceVerifyBadgeHtml(item)}
+   ${hasDetailBtn?`<div class="place-detail-box" ${cachedDetail?'data-loaded="1"':'hidden'}>${cachedDetail?formatOnDemandPlaceDetailHtml(cachedDetail):''}</div>`:''}
   </div>
   <div class="place-card-actions">
    ${placeMapActions(item,isDomestic)}
+   ${hasDetailBtn?`<button type="button" class="place-detail-btn" data-place-id="${escapeHtml(detailPid)}" data-primary-type="${escapeHtml(detailType)}" onclick="loadPlaceDetailCard(this)">${cachedDetail?'🕒 상세 접기':'🕒 영업시간·상세'}</button>`:''}
    ${spotAction(item,raw,group,a,b)}
   </div>
  </div>`;
