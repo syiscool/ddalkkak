@@ -1420,6 +1420,23 @@ body .fe-dt-row{grid-template-columns:minmax(0,1fr) auto}
 body .fe-dt-row select:first-child{grid-column:auto}
 body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
 @media(max-width:390px){body .fe-dt-row,body .te-place-time-row{grid-template-columns:1fr}body .te-place-time-row button{width:100%}}
+</style><style>
+#admin82[hidden]{display:none!important}
+#admin82,.cloud82 button,#dash82 button{border-radius:10px;padding:8px 12px;font-size:14px;font-weight:700;background:#efeafa;color:#573691}
+.cloud82{font-size:13px;color:#685680;margin-top:6px}
+.book78 .cloud82{margin:-10px 18px 14px}
+.cloud82 button{background:#fff2de;color:#884900}
+#dash82{width:min(680px,94vw);margin:auto;padding:22px;border:0;border-radius:20px;max-height:88dvh;color:#27213a;background:white;font-size:14px}
+#dash82::backdrop{background:#21173780}
+#dash82 h2{font-size:21px;font-weight:800;flex:1}
+#dash82 h3{font-weight:750;margin:20px 0 6px}
+#dash82 p{margin:12px 0;color:#675e78;line-height:1.65}
+.tiles82{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tiles82 div{background:#f7f5fc;padding:12px;border-radius:12px}
+.tiles82 strong{display:block;font-size:21px;color:#583691}
+#dash82 table{width:100%;white-space:nowrap}
+#dash82 th,#dash82 td{padding:9px;border-bottom:1px solid #eeeaf4;text-align:right}
+#dash82 tr>*:first-child{text-align:left}
 </style></head>
 <body class="min-h-screen flex flex-col">
 
@@ -1469,10 +1486,12 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
         <button type="button" onclick="openWizard('international')" class="ux-button ux-primary">국외 여행 만들기</button>
       </div>
     </section>
+    <dialog id="dash82" aria-labelledby="heading82" onclose="this.querySelector('#results82').replaceChildren()"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h2 id="heading82">운영 현황</h2><button onclick="loadAdmin82()">새로고침</button><button onclick="this.closest('dialog').close()">닫기</button></div><div id="results82" aria-live="polite"></div></dialog>
     <section class="home-library">
       <div class="home-library-heading">
         <h2 class="font-serif font-bold text-navy" id="home-saved-heading">저장된 여행</h2>
         <div class="home-book-actions">
+          <button hidden id="admin82" type="button" onclick="loadAdmin82()">관리자</button>
           <button id="share-all-guides" class="home-share-all" type="button" onclick="shareAllGuidebooks()">전체 공유</button>
         </div>
       </div>
@@ -2307,7 +2326,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v81</div>
+    <div class="mt-2" aria-label="앱 버전">v82</div>
   </footer>
 
   <script>
@@ -2594,6 +2613,8 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
         });
         if (!res.ok) return null;
         const data = await res.json();
+        if(token&&token===getValidGoogleAuthToken()&&data.isAdmin===true&&data.user?.email===accountName())document.getElementById('admin82').hidden=false;
+        else hideAdmin82();
         if (data?.quota) {
           applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, hasKakaoKey: !!data.hasKakaoKey, hasTourApiKey: !!data.hasTourApiKey, hasDomesticDb: !!data.hasDomesticDb, hasDb: !!data.hasDb, hasSessionSecret: !!data.hasSessionSecret, sessionTtlDays: typeof data.sessionTtlDays === 'number' ? data.sessionTtlDays : 7, ...data.quota });
         }
@@ -2609,6 +2630,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
     }
 
     function paintProxyUi() {
+      if(!getValidGoogleAuthToken())hideAdmin82();
       const active = isProxyMode();
       const auth = getStoredGoogleAuth();
       const needLoginUi = active && (!!getProxyGoogleClientId() || !!proxyStatus.requireGoogleLogin);
@@ -3782,6 +3804,67 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
     // =========================================================================
     // 0c. 구글 계정 기반 D1 클라우드 자동 동기화 엔진 (v55)
     // =========================================================================
+const retry82=new Map(),volatile82=new Map();
+function state82(id){
+ const key=libraryKey('cloud82.'+id);
+ try{return JSON.parse(localStorage.getItem(key)||'null')||volatile82.get(key)||{}}catch{return volatile82.get(key)||{}}
+}
+function mark82(id,status,ts,attempt=0){
+ const key=libraryKey('cloud82.'+id),v={status,ts,attempt};
+ clearTimeout(retry82.get(id));retry82.delete(id);
+ volatile82.set(key,v);
+ try{if(status)localStorage.setItem(key,JSON.stringify(v));else localStorage.removeItem(key)}catch{}
+ document.querySelectorAll('[data-cloud82]').forEach(el=>{if(el.dataset.cloud82===id)el.innerHTML=label82(id)});
+}
+function label82(id){
+ const s=state82(id).status;
+ if(!activeLibrary||legacyOpen)return '기기에만 저장됨';
+ if(s==='saved')return '✓ 클라우드 저장 완료';
+ if(s==='conflict')return '서버와 내용이 달라 자동 저장을 멈췄어요. 내 목록에서 사본을 만든 뒤 확인해 주세요.';
+ if(s==='busy'&&(tripWrites.has(id)||cloudPushTimers.has(id)))return '클라우드 저장 중…';
+ if(s)return '<button type="button" onclick="event.stopPropagation();retryOne82(this.parentElement.dataset.cloud82)">기기에 저장됨 · '+(navigator.onLine?'클라우드 저장 재시도':'연결 대기')+'</button>';
+ return '기기에 저장됨';
+}
+function tag82(id){return `<div class="cloud82" data-cloud82="${escapeHtml(id)}" role="status">${label82(id)}</div>`}
+async function retryOne82(id){
+ const owner=activeLibrary;
+ if(!owner||owner!==accountName()||deletingTrips.has(id)||tripWrites.has(id)||cloudPushTimers.has(id))return;
+ if(!canUseCloudSync())await refreshProxyStatus();
+ if(!canUseCloudSync()||owner!==activeLibrary){showToast('로그인 상태와 인터넷 연결을 확인해 주세요.',true);return}
+ const item=getSavedTrips().find(t=>t.id===id);
+ if(item&&state82(id).status!=='conflict')await cloudPushTrip(item,true);
+}
+function retryAll82(){
+ if(!activeLibrary||!navigator.onLine)return;
+ for(const t of getSavedTrips())if(['busy','wait'].includes(state82(t.id).status)&&!retry82.has(t.id)&&state82(t.id).attempt<3)void retryOne82(t.id);
+}
+window.addEventListener('online',retryAll82);
+let adminSeq82=0;
+function hideAdmin82(){
+ document.getElementById('admin82').hidden=true;
+ document.getElementById('dash82').close();document.getElementById('results82').replaceChildren();adminSeq82++;
+}
+async function loadAdmin82(){
+ const dlg=document.getElementById('dash82'),out=document.getElementById('results82'),ticket=++adminSeq82,token=getValidGoogleAuthToken();
+ if(!token||!activeLibrary||activeLibrary!==accountName())return hideAdmin82();
+ if(!dlg.open)dlg.showModal();
+ out.textContent='사용량을 확인하고 있어요…';
+ try{
+  const res=await fetch(getProxyWorkerUrl()+'/api/admin/summary',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)});
+  if(ticket!==adminSeq82)return;
+  if([401,403].includes(res.status)){hideAdmin82();showToast('관리자 계정으로 다시 로그인해 주세요.',true);return}
+  if(!res.ok)throw Error();
+  const d=await res.json();
+  if(ticket!==adminSeq82||token!==getValidGoogleAuthToken()||!dlg.open)return;
+  const rows=d.rows,n=x=>x==null?'—':Number(x).toLocaleString('ko-KR'),sum=k=>rows.reduce((a,r)=>a+Number(r[k]),0);
+  const tiles=[['오늘 이용 계정',rows.filter(r=>r.email&&r.lastDay===d.today).length],['등록 목록 인원',d.enrolled],['저장된 가이드북',d.books.n],['가이드북 보유 계정',d.books.owners],['AI 요청',sum('ai')],['유료 경로 요청',sum('paid')],['AI 응답에 기록된 토큰',sum('tokens')],['표지 사진 검색',sum('photos')],['클라우드 저장 성공',sum('writes')],['요청 오류',sum('failures')]];
+  out.innerHTML=`<p>${escapeHtml(d.month)} · 한국 시간 기준</p><div class="tiles82">${tiles.map(([k,v])=>`<div>${k}<strong>${n(v)}</strong></div>`).join('')}</div>
+  <h3>이번 달 Google Places</h3>사용 ${n(d.used)}회 · 설정 한도 ${d.limit?n(d.limit)+'회':'없음'}${d.used!=null&&d.limit?' · 잔여 '+n(Math.max(0,d.limit-d.used))+'회':''}
+  <h3>계정별 이번 달 사용량</h3><p>장소 조회 한도 · 계정당 ${d.userLimit?n(d.userLimit)+'회':'제한 없음'}</p><div style="overflow:auto"><table><thead><tr><th>계정</th><th>AI 요청</th><th>장소 조회</th><th>오류</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${escapeHtml(r.email||'비로그인·공통')}</td><td>${n(r.ai)}</td><td>${n(r.places)}</td><td>${n(r.failures)}</td></tr>`).join('')}</tbody></table></div>
+  <p>등록 목록은 자동 등록된 계정, 가이드북은 공유받은 사본을 포함한 현재 수입니다. 오늘 이용 계정은 인증된 서버 요청 기준입니다. 요청·토큰·계정별 집계는 v82 배포 이후 중계 서버 기록만 포함하며 실제 청구 금액과 다를 수 있습니다.</p>`;
+ }catch{if(ticket===adminSeq82)out.textContent='통계를 불러오지 못했어요. 서버 연결과 D1 설정을 확인하고 새로고침해 주세요.'}
+}
+
     const cloudPushTimers = new Map();
     let cloudSyncInFlight = false;
     let lastCloudSyncAt = 0;
@@ -3791,31 +3874,44 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
     }
 
     function scheduleCloudPushTrip(record) {
-      if (!canUseCloudSync() || !record?.id) return;
+      if (!record?.id||!activeLibrary||legacyOpen)return;
+      if(!canUseCloudSync()){mark82(record.id,'wait',record.updatedAt);return}
       const id = record.id;
       if (cloudPushTimers.has(id)) clearTimeout(cloudPushTimers.get(id));
       cloudPushTimers.set(id, setTimeout(() => {
         cloudPushTimers.delete(id);
-        const latest = getSavedTrips().find(t => t.id === id) || record;
+        const latest = getSavedTrips().find(t => t.id === id);
+        if(!latest)return;
+        if(!canUseCloudSync()){mark82(id,'wait',latest.updatedAt);return}
         void cloudPushTrip(latest);
       }, 1200));
+      mark82(id,"busy",record.updatedAt);
     }
 
     const deletingTrips=new Set(),tripWrites=new Map();
     let deletionRevision=0;
-    async function cloudPushTrip(record){
-      if(!record?.id||deletingTrips.has(record.id)||!canUseCloudSync())return false;
+    async function cloudPushTrip(record,retry=false){
+      if(!record?.id||deletingTrips.has(record.id)||!canUseCloudSync()||state82(record.id).status==='conflict')return false;
       const id=record.id,previous=tripWrites.get(id);
       const task=(async()=>{
         if(previous)await previous;
         if(deletingTrips.has(id))return false;
         const latest=getSavedTrips().find(t=>t.id===id);
-        return latest?sendTripToCloud(latest):false;
+        if(!latest||state82(id).status==='conflict')return false;
+        const ts=latest.updatedAt,attempt=retry?(state82(id).attempt||0)+1:0;
+        await Promise.resolve();
+        mark82(id,'busy',ts,attempt);
+        const result=await sendTripToCloud(latest,retry);
+        if(!deletingTrips.has(id)&&activeLibrary===accountName()&&getSavedTrips().find(t=>t.id===id)?.updatedAt===ts&&tripWrites.get(id)===task){
+          mark82(id,result===true?'saved':result===409?'conflict':result==='stop'?'stop':'wait',ts,attempt);
+          if(result===false&&attempt<3&&navigator.onLine)retry82.set(id,setTimeout(()=>retryOne82(id),[3000,10000,30000][attempt]));
+        }
+        return result===true;
       })();
       tripWrites.set(id,task);
       try{return await task}finally{if(tripWrites.get(id)===task)tripWrites.delete(id)}
     }
-    async function sendTripToCloud(record) {
+    async function sendTripToCloud(record,retry) {
       if (!canUseCloudSync() || !record?.id) return false;
       try {
         const clean = backupRecord(record);
@@ -3827,13 +3923,13 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
         const liveRoomPayload = room ? (grant ? { ...room, _shareGrant: grant } : room) : (grant ? { _shareGrant: grant } : null);
         const token = getValidGoogleAuthToken();
         const res = await fetch(getProxyWorkerUrl() + '/api/trips/' + encodeURIComponent(record.id), {
-          method: 'PUT',
+          method: 'PUT',signal:AbortSignal.timeout(20000),
           headers: {
             'Content-Type': 'application/json',
             Authorization: 'Bearer ' + token
           },
           body: JSON.stringify({
-            record: clean,
+            record: clean,retrySince:retry?clean.updatedAt:undefined,
             updatedAt: clean.updatedAt,
             liveRoom: liveRoomPayload
           })
@@ -3841,16 +3937,19 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
         if (res.status === 401) {
           clearStoredGoogleAuth();
           paintProxyUi();
-          return false;
+          return "stop";
         }
         if (res.status === 403) {
           const errData = await res.json().catch(() => null);
           if (errData?.error?.code === 'TRIP_LIMIT_REACHED') {
             showToast(errData.error.message || `직접 만든 여행은 계정당 최대 ${MAX_OWNED_TRIPS}개까지 클라우드에 저장할 수 있어요.`, true);
           }
-          return false;
+          return "stop";
         }
-        return res.ok;
+        if(res.status===409)return 409;
+        if(!res.ok)return res.status>=500||res.status===429?false:'stop';
+        const ack=await res.json();
+        return ack.ok===true&&ack.id===record.id;
       } catch (e) {
         console.warn('[Yeogi] Cloud push failed:', e);
         return false;
@@ -3966,6 +4065,7 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
         // 1. 서버에서 삭제된 여행 로컬에서도 정리
         localList = localList.filter(t => {
           const delAt = deletedMap.get(t.id);
+          if(delAt&&['busy','wait','stop','conflict'].includes(state82(t.id).status)){mark82(t.id,'conflict',t.updatedAt);return true}
           if (delAt && (parseTripTimestamp(t.updatedAt) || parseTripTimestamp(t.createdAt)) <= delAt) {
             localChanged = true;
             if (rooms[t.id]) { delete rooms[t.id]; roomsChanged = true; }
@@ -3981,6 +4081,13 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
           if (!r?.id || !r?.record?.data?.tripMeta) continue;
           const idx = nextList.findIndex(t => t.id === r.id);
           const remoteRec = { ...r.record, id: r.id, updatedAt: Number(r.updatedAt || Date.now()) };
+          const pending82=state82(r.id);
+          if(idx>=0&&['busy','wait','stop','conflict'].includes(pending82.status)){
+            if(Number(r.record.updatedAt)===Number(nextList[idx].updatedAt))mark82(r.id,'saved',nextList[idx].updatedAt);
+            else if(remoteRec.updatedAt>Number(nextList[idx].updatedAt)&&!tripWrites.has(r.id))mark82(r.id,'conflict',nextList[idx].updatedAt);
+            continue;
+          }
+          if(idx<0||remoteRec.updatedAt>=Number(nextList[idx].updatedAt))mark82(r.id,'saved',remoteRec.updatedAt);
           if (idx < 0) {
             nextList.push(remoteRec);
             localChanged = true;
@@ -4021,7 +4128,8 @@ body .te-place-time-row{grid-template-columns:minmax(0,1fr) auto}
         }
 
         // 4. 이 브라우저에만 있던 기존 여행 최초 업로드 확인
-        const localOnly = nextList.filter(t => !remoteMap.has(t.id) && !deletedMap.has(t.id));
+        retryAll82();
+        const localOnly = nextList.filter(t => !state82(t.id).status && !remoteMap.has(t.id) && !deletedMap.has(t.id));
         if (promptUploadLocal && localOnly.length > 0) {
           const auth = getStoredGoogleAuth();
           const emailLabel = auth?.email ? `(${auth.email})` : '';
@@ -4718,6 +4826,7 @@ document.addEventListener('visibilitychange',refreshCovers);
             <span class="saved-book-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</span>
             ${updatedLabel?`<span class="saved-book-updated">${escapeHtml(updatedLabel)}</span>`:''}
           </button>
+          ${tag82(t.id)}
           <details class="coverMenu" onclick="event.stopPropagation()"><summary aria-label="가이드북 관리">•••</summary>
           <div class="saved-guide-actions">
             <button type="button" data-trip-id="${id}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
@@ -5266,7 +5375,7 @@ async function exportOfflineGuideHtml(id = null) {
         Object.assign(rooms,liveRead(LIVE_ROOMS));Object.assign(q,liveRead(LIVE_QUEUE));
       }
       if(liveSession?.id===id)liveStop();delete rooms[id];delete q[id];forgetGuideAccess(id);liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
-      saveAllTrips(getSavedTrips().filter(t => t.id !== id));
+      saveAllTrips(getSavedTrips().filter(t => t.id !== id));mark82(id,null);
 
       renderSavedTripsHome();
       showToast('저장된 여행 가이드북을 삭제했습니다.');
@@ -9803,6 +9912,7 @@ setupTripToolbars();
               <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</button>
               <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
             </h1>
+            ${tag82(currentTripId)}
             <div id="edit-header-meta" class="guide-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</div>
           </div>
           <div class="guide-heading-side">
