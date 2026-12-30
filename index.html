@@ -1361,6 +1361,26 @@
       animation: sttPulse 1.1s ease-in-out infinite;
     }
 </style>
+<style>
+#saved-trips-grid:has(.book78){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;background:none;border:0;overflow:visible}
+#saved-trips-grid .book78{display:block;position:relative;border:1px solid var(--ux-line);border-radius:17px;background:white;padding:0;box-shadow:0 4px 14px #35205408;overflow-wrap:anywhere}
+.cover78{position:relative;aspect-ratio:2.28;border-radius:16px 16px 0 0;overflow:hidden;background:radial-gradient(circle at 76% 35%,#ffedcd 0 7%,transparent 7.3%),linear-gradient(150deg,transparent 55%,#8566ad 55.3%),linear-gradient(23deg,#68498e 32%,transparent 32.3%),linear-gradient(#b4a4dc,#ffe3df)}
+.cover78 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover78 b,.cover78 small{position:absolute;background:#fffffff2;color:#563480;padding:5px 12px;border-radius:30px;top:12px;left:12px;font-size:14px;font-weight:800}
+.cover78 b.on,body .today78{background:#634291;color:white}
+.cover78 small{top:auto;left:auto;bottom:0;right:0;background:#20152fbf;color:white;border-radius:8px 0 0;font-size:11px;padding:3px 8px;font-weight:500}
+.cover78 a{text-decoration:underline}
+#saved-trips-grid .book78 .saved-book-main{width:100%;padding:18px;gap:5px;align-items:start;white-space:normal}
+.book78 .saved-book-kind{color:#634291;font-weight:700;padding-right:38px}
+.coverMenu{position:absolute;right:10px;top:7px;z-index:2}
+.coverMenu summary{list-style:none;cursor:pointer;text-align:center;width:44px;line-height:40px;font-weight:800;letter-spacing:2px}
+.coverMenu summary::-webkit-details-marker{display:none}
+.coverMenu[open]{z-index:6}
+.book78 .coverMenu .saved-guide-actions{display:grid;position:absolute;right:0;top:38px;background:white;padding:7px;border-radius:12px;box-shadow:0 5px 22px #22133530;width:138px}
+.todayBox{margin:0 18px 17px;border-top:1px solid var(--ux-line);padding-top:13px;font-size:15px}
+body .today78{width:100%;border-radius:10px;min-height:44px;font-weight:700}
+@media(max-width:700px){#saved-trips-grid:has(.book78){grid-template-columns:1fr;gap:15px}}
+</style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -1417,6 +1437,7 @@
           <button id="share-all-guides" class="home-share-all" type="button" onclick="shareAllGuidebooks()">전체 공유</button>
         </div>
       </div>
+      <button id="old-trips" class="ux-button" hidden onclick="toggleOldTrips()"></button>
       <div id="saved-trips-grid"></div>
       <p id="home-storage-note" class="home-storage-note">구글 계정으로 로그인하면 어떤 브라우저·기기에서든 내 가이드북이 자동으로 저장·동기화됩니다. 가족·지인과 함께 보려면 각 가이드북의 실시간 공유 링크를 이용해 주세요.</p>
     </section>
@@ -1470,7 +1491,7 @@
 여행 설계 단계에서 등록한 숙소와 희망 방문 장소, 직접 추가한 거점을 기준으로 도보·대중교통·차량으로 약 20분 이내에 갈 수 있는 주변 장소를 추천합니다.
           </p>
           <p id="food-tab-credit-notice" class="text-xs text-terracotta font-semibold mt-1 leading-relaxed">
-💡 해외 여행은 크레딧 절약을 위해 초기 생성 시 <b>식당과 카페</b>만 먼저 추천하며, 국내 여행은 카카오맵·한국관광공사 TourAPI 무료 DB로 <b>식당·카페·명소·체험·전시</b>를 함께 추천합니다.
+💡 해외 여행은 크레딧 절약을 위해 처음에는 <b>식당과 카페</b>만 먼저 추천하며, 국내 여행은 카카오맵·한국관광공사 정보로 <b>식당·카페·명소·체험·전시</b>를 함께 추천합니다.
           </p>
         </div>
 
@@ -1966,25 +1987,21 @@
         <!-- STEP 6 -->
         <div id="wiz-step-6" class="wiz-step hidden space-y-4">
           <div>
-            <label class="block text-xs font-bold text-navy mb-1.5">나만의 특이사항 & 예약 메모 <span class="text-gray-400 font-normal">(선택)</span></label>
-            <textarea id="wiz-special-notes" rows="3" placeholder="예: 스위스 트래블 패스 사용 예정, 유모차 지참, 토스 체크카드 무료 ATM 표시 등" class="w-full rounded-2xl bg-white border border-gray-200 p-3.5 text-sm focus:outline-none focus:border-terracotta"></textarea>
+            <label class="block text-xs font-bold text-navy mb-1.5">여행 일정에 반영할 내용 <span class="text-gray-400 font-normal">(선택)</span></label>
+            <textarea id="wiz-special-notes" rows="3" placeholder="예: 유모차로 다니기 편한 길을 원해요. 오후 2시에는 숙소에서 쉬고 싶어요." class="w-full rounded-2xl bg-white border border-gray-200 p-3.5 text-sm focus:outline-none focus:border-terracotta"></textarea>
           </div>
 
           <aside id="wiz-guidebook-notices" class="bg-white rounded-2xl p-4 border border-gray-200 space-y-3 text-sm leading-relaxed text-navy">
-            <div class="space-y-1">
-              <h3 class="font-bold text-navy">💾 가이드북 저장 및 공유 안내</h3>
-              <p>구글 계정으로 로그인하면 가이드북이 클라우드에 자동 동기화되어 어떤 브라우저·기기에서든 이어서 볼 수 있습니다.</p>
-              <p>동행자와 함께 보거나 찜·메모·준비물·정산을 실시간으로 맞추려면 <b>실시간 공유</b> 링크(사용자·편집자 권한)를 이용해 주세요.</p>
-            </div>
-            <div class="pt-3 border-t border-gray-200 space-y-1">
-              <h3 class="font-bold text-terracotta">⚠️ AI 추천 장소 확인 안내</h3>
-              <p>AI가 실제로 존재하지 않는 장소를 추천하거나 위치, 영업 여부 등 잘못된 정보를 제공할 수 있습니다. 방문 전에 지도에서 확인하고, 잘못된 장소는 <b>다른 장소로 교체</b>하거나 <b>삭제</b>해 주세요.</p>
-              <p>국내여행은 카카오맵·한국관광공사 TourAPI 무료 DB로 처음부터 <b>식당·카페·명소·체험·전시</b>를 함께 추천합니다(크레딧 미차감). 해외여행은 크레딧 절약을 위해 처음에는 <b>식당과 카페</b>만 추천하며, <b>추가 추천에는 크레딧이 사용</b>됩니다.</p>
-            </div>
-            <div class="pt-3 border-t border-gray-200 space-y-1">
-              <h3 class="font-bold text-navy">🤖 AI 이용 요금 안내</h3>
-              <p>Gemini API는 무료 등급 이용을 권장합니다. 등록한 API 키의 프로젝트 결제 설정과 사용량에 따라 비용이 발생할 수 있습니다. 사용량과 결제 여부는 Google AI Studio에서 확인해 주세요.</p>
-            </div>
+            <h3 class="font-bold">만들기 전에 확인해 주세요</h3>
+            <p id="trip-recommend-summary"></p>
+            <p>AI가 실제로 없는 장소를 추천하거나 영업시간을 잘못 안내할 수 있어요. 방문 전 지도에서 확인해 주세요.</p>
+            <p><b>내 API</b>를 쓰면 결제 설정과 사용량에 따라 비용이 발생할 수 있어요.</p>
+            <details class="border-t border-gray-200 pt-2">
+              <summary class="cursor-pointer font-bold py-2">저장과 공유는 어떻게 하나요?</summary>
+              <p id="trip-save-summary"></p>
+              <p class="mt-2">동행자에게는 [가이드북 공유]에서 링크를 보내세요. 함께 찜하고 메모와 경비를 기록하려면 ‘사용자’를, 일정과 장소까지 바꾸려면 ‘편집자’를 선택하세요.</p>
+              <p class="mt-2">인터넷 없이 보려면 [오프라인 저장]으로 사본을 받으세요. 저장한 뒤 바뀐 내용은 사본에 반영되지 않아요.</p>
+            </details>
           </aside>
 
           <div class="bg-white rounded-2xl p-4 border border-gray-200 space-y-3">
@@ -2251,7 +2268,7 @@
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v75</div>
+    <div class="mt-2" aria-label="앱 버전">v79</div>
   </footer>
 
   <script>
@@ -2361,12 +2378,28 @@
       copyTextValue(url, '주소가 복사되었습니다! Safari 또는 Chrome 주소창에 붙여넣어 열어 주세요.');
     }
 
+    let changingLibrary=false, expiryTimer;
+    function reloadLibrary(){
+      if(changingLibrary)return;
+      changingLibrary=true;
+      document.body.hidden=true;
+      document.body.style.display='none';
+      location.reload();
+    }
+    function armExpiry(auth){
+      clearTimeout(expiryTimer);
+      if(!auth)return;
+      expiryTimer=setTimeout(()=>{
+        const valid=getStoredGoogleAuth();
+        if(valid)armExpiry(valid);else reloadLibrary();
+      },Math.min(2147483000,Math.max(100,auth.exp*1000-Date.now()-29900)));
+    }
     function getStoredGoogleAuth() {
       if (inMemoryGoogleAuth && inMemoryGoogleAuth.exp * 1000 > Date.now() + 30000) {
         return inMemoryGoogleAuth;
       }
       try {
-        const raw = sessionStorage.getItem(PROXY_AUTH_STORAGE_KEY) || localStorage.getItem(PROXY_AUTH_STORAGE_KEY);
+        const raw = localStorage.getItem(PROXY_AUTH_STORAGE_KEY);
         if (!raw) return null;
         const obj = JSON.parse(raw);
         if (!obj || !obj.token || !obj.exp) return null;
@@ -2383,7 +2416,7 @@
       if (!auth || !auth.token || !auth.email || !auth.exp) return null;
       inMemoryGoogleAuth = auth;
       const serialized = JSON.stringify(auth);
-      try { sessionStorage.setItem(PROXY_AUTH_STORAGE_KEY, serialized); } catch {}
+      try { sessionStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
       try { localStorage.setItem(PROXY_AUTH_STORAGE_KEY, serialized); } catch {}
       return auth;
     }
@@ -2463,6 +2496,8 @@
     }
 
     function clearStoredGoogleAuth() {
+      clearTimeout(expiryTimer);
+      if(inMemoryGoogleAuth?.email)queueMicrotask(reloadLibrary);
       inMemoryGoogleAuth = null;
       try { sessionStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
       try { localStorage.removeItem(PROXY_AUTH_STORAGE_KEY); } catch {}
@@ -2528,9 +2563,9 @@
     }
 
     function domesticDbLabel() {
-      if (proxyStatus.hasKakaoKey && proxyStatus.hasTourApiKey) return '카카오맵·TourAPI';
+      if (proxyStatus.hasKakaoKey && proxyStatus.hasTourApiKey) return '카카오맵·한국관광공사';
       if (proxyStatus.hasKakaoKey) return '카카오맵';
-      if (proxyStatus.hasTourApiKey) return 'TourAPI';
+      if (proxyStatus.hasTourApiKey) return '한국관광공사';
       return '';
     }
 
@@ -2558,20 +2593,20 @@
         } else if (needLoginUi && !auth) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
-          txt.innerHTML = '☁️ 공유 AI 서버 연결됨 · <b>구글 로그인</b> 후 가이드북 생성 및 장소 추천을 이용할 수 있습니다. <button type="button" onclick="openGoogleLoginDialog()" class="underline font-bold ml-1 cursor-pointer">로그인하기</button>';
+          txt.innerHTML = '☁️ <b>구글 로그인</b> 후 AI로 가이드북을 만들 수 있어요. <button type="button" onclick="openGoogleLoginDialog()" class="underline font-bold ml-1 cursor-pointer">로그인하기</button>';
         } else if (proxyStatus.loaded && !proxyStatus.hasPlacesKey && proxyStatus.hasDomesticDb) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
-          txt.textContent = `✨ 국내 ${domesticDbLabel()} 실재 DB 연동됨 (무료)` + (auth ? ` · ${auth.name}님` : '');
+          txt.textContent = `✨ 국내 장소는 ${domesticDbLabel()}에서 무료로 확인해요.` + (auth ? ` · ${auth.name}님` : '');
         } else if (proxyStatus.loaded && !proxyStatus.hasPlacesKey) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
-          txt.innerHTML = 'ℹ️ 무료 기본 모드로 연결됨 · Worker에 <b>KAKAO_REST_API_KEY</b> 또는 <b>GOOGLE_PLACES_API_KEY</b>를 추가하면 실재 장소 DB 검증이 활성화됩니다.' + (auth ? ` · ${escapeHtml(auth.name)}님` : '');
+          txt.innerHTML = '지도 확인 없이 AI가 장소를 추천해요.';
         } else if (proxyStatus.placesExhausted || proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
           bar.hidden = false;
           bar.classList.add('is-exhausted');
           const domExtra = proxyStatus.hasDomesticDb ? ` · 🇰🇷 국내 ${domesticDbLabel()} 검증은 무료 이용 가능` : '';
-          txt.innerHTML = `ℹ️ 이번 달 해외 Places 크레딧 소진(무료 전환)${escapeHtml(domExtra)} · 429 시 <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>`;
+          txt.innerHTML = `ℹ️ 이번 달 해외 장소 확인 크레딧을 다 썼어요. 기본 추천은 계속 이용할 수 있어요.${escapeHtml(domExtra)} · <button type="button" onclick="openApiModal()" class="underline font-bold cursor-pointer">내 API 키 등록</button>`;
         } else if (proxyStatus.loaded) {
           bar.hidden = false;
           bar.classList.remove('is-exhausted');
@@ -2583,7 +2618,7 @@
           const remain = hasUserLimit ? Math.max(0, uLimit - uUsed) : Math.max(0, gLimit - gUsed);
           const total = hasUserLimit ? uLimit : gLimit;
           const domTag = proxyStatus.hasDomesticDb ? ` · 🇰🇷 국내 ${domesticDbLabel()} 무료 검증` : '';
-          txt.textContent = `✨ 해외 Places 잔여 ${remain}/${total}크레딧${domTag}` + (auth ? ` · ${auth.name}님` : '');
+          txt.textContent = `✨ 남은 해외 장소 확인 크레딧 ${remain}/${total}${domTag}` + (auth ? ` · ${auth.name}님` : '');
         } else {
           bar.hidden = true;
         }
@@ -2592,11 +2627,11 @@
       const noteEl = document.getElementById('home-storage-note');
       if (noteEl) {
         if (active && proxyStatus.hasDb && auth) {
-          noteEl.innerHTML = `☁️ <b>${escapeHtml(auth.email)}</b> 계정으로 클라우드 자동 동기화 중입니다. 어떤 브라우저·기기에서든 같은 구글 계정으로 로그인하면 내 가이드북이 자동으로 보입니다.`;
+          noteEl.innerHTML = `다른 기기에서도 <b>${escapeHtml(auth.email)}</b> 계정으로 로그인하면 저장한 여행을 볼 수 있어요.`;
         } else if (active && proxyStatus.hasDb) {
-          noteEl.textContent = '구글 계정으로 로그인하면 어떤 브라우저·기기에서든 내 가이드북이 자동으로 저장·동기화됩니다. 비로그인 상태에서는 현재 브라우저에만 보관됩니다.';
+          noteEl.textContent = '같은 구글 계정으로 로그인하면 다른 기기에서도 여행을 볼 수 있어요. 로그인하지 않으면 이 브라우저에만 저장돼요.';
         } else {
-          noteEl.textContent = '구글 계정으로 로그인하면 어떤 브라우저·기기에서든 내 가이드북이 자동으로 저장·동기화됩니다. 동행자와 함께 보려면 실시간 공유를 이용하세요.';
+          noteEl.textContent = '다른 사람과 함께 보려면 가이드북을 열고 [가이드북 공유]를 눌러 주세요.';
         }
       }
       if (typeof paintGuideAccess === 'function' && currentTripId) paintGuideAccess();
@@ -2611,11 +2646,11 @@
       }
       let auth = setStoredGoogleAuth(cred);
       if (!auth) {
-        showToast('구글 로그인 토큰을 해석하지 못했습니다.', true);
+        showToast('구글 로그인 정보를 확인하지 못했어요. 다시 로그인해 주세요.', true);
         return;
       }
       const statusEl = document.getElementById('glogin-status');
-      if (statusEl) statusEl.textContent = '로그인 세션을 발급하는 중입니다…';
+      if (statusEl) statusEl.textContent = '로그인하고 있어요…';
 
       let sessionNote = '';
       if (isProxyMode()) {
@@ -2633,6 +2668,13 @@
         }
       }
 
+      if(accountName()!==activeLibrary){
+        if(!legacyOpen&&!activeLibrary&&!getSavedTrips().length&&!currentTripId&&!working){
+          activeLibrary=accountName();
+          renderSavedTripsHome();
+        }else{reloadLibrary();return;}
+      }
+      armExpiry(auth);
       if (statusEl) statusEl.textContent = '';
       paintProxyUi();
       refreshProxyStatus().then(() => {
@@ -2664,7 +2706,7 @@
           const expStr = formatSessionExpiry(auth.exp);
           const isLong = !!auth.isSession || String(auth.token || '').startsWith('ys1.');
           sEl.textContent = isLong
-            ? `🔐 ${auth.ttlDays || proxyStatus.sessionTtlDays || 7}일 세션 유지 중 (~${expStr})`
+            ? `🔐 ${auth.ttlDays || proxyStatus.sessionTtlDays || 7}일간 로그인 유지 (~${expStr})`
             : `⏱️ 1시간 기본 로그인 (~${expStr})`;
         }
         if (qEl) {
@@ -2674,10 +2716,10 @@
             qEl.textContent = '로그인 완료 · 무료 기본 모드 이용 가능';
           } else if (uLimit > 0) {
             qEl.textContent = (proxyStatus.placesExhausted || uUsed >= uLimit)
-              ? `이번 달 Places 검증 크레딧 소진 (${uUsed}/${uLimit}크레딧 · 무료 기본 모드 전환)`
-              : `이번 달 내 Places 검증 잔여: ${Math.max(0, uLimit - uUsed)}/${uLimit}크레딧`;
+              ? `이번 달 해외 장소 확인 크레딧 소진 (${uUsed}/${uLimit}크레딧 · 무료 기본 모드 전환)`
+              : `이번 달 내 해외 장소 확인 잔여량: ${Math.max(0, uLimit - uUsed)}/${uLimit}크레딧`;
           } else {
-            qEl.textContent = `이번 달 전체 Places 잔여: ${Math.max(0, proxyStatus.placesLimit - proxyStatus.placesUsed)}/${proxyStatus.placesLimit}크레딧`;
+            qEl.textContent = `이번 달 전체 해외 장소 확인 잔여량: ${Math.max(0, proxyStatus.placesLimit - proxyStatus.placesUsed)}/${proxyStatus.placesLimit}크레딧`;
           }
         }
       }
@@ -2785,19 +2827,11 @@
     }
 
     function signOutGoogleProxy() {
-      const hadDb = !!proxyStatus.hasDb;
       clearStoredGoogleAuth();
       if (typeof google !== 'undefined' && google.accounts?.id) {
         try { google.accounts.id.disableAutoSelect(); } catch {}
       }
-      if (hadDb && getSavedTrips().length && confirm('로그아웃했습니다. 공용 PC 등 다른 사람이 쓰는 기기라면 이 브라우저에 남은 가이드북 캐시도 지울까요? (구글 계정 클라우드 원본은 유지됩니다)')) {
-        liveStop();
-        saveAllTrips([]);
-        showHomeView();
-      }
-      paintProxyUi();
-      renderGoogleLoginDialogContent();
-      showToast('구글 계정에서 로그아웃했습니다.');
+      reloadLibrary();
     }
 
     async function ensureProxyReadyForAction(actionType = 'guide', tripMode = '') {
@@ -2814,7 +2848,7 @@
       }
       if ((proxyStatus.placesExhausted || proxyStatus.paidExhausted) && (actionType === 'guide' || actionType === 'place')) {
         proxyStatus.fallbackToFree = true;
-        showToast('해외 Google Places 검증 크레딧이 소진되어 무료 기본 모드로 자동 전환됩니다.');
+        showToast('해외 장소 확인 크레딧을 다 썼어요. 이제 지도 확인 없이 AI가 추천해요.');
       }
       return true;
     }
@@ -3615,7 +3649,7 @@
       }
       if (!db) return null; // DB에 없는 환각 장소 원천 차단!
       const isDomesticDb = db.source === 'kakao' || db.source === 'tourapi';
-      // 국내 실재 DB(카카오맵·TourAPI)는 이미 공식 한글 상호이므로 AI가 임의로 상호/지점명을 바꾸지 못하게 원본 고정
+      // 국내 실재 DB(카카오맵·한국관광공사)는 이미 공식 한글 상호이므로 AI가 임의로 상호/지점명을 바꾸지 못하게 원본 고정
       const koName = isDomesticDb ? db.name : (placeText(pick.name) || db.name);
       const areaKo = koWords(pick.areaKo) || koWords(db.address) || '';
       const out = {
@@ -3713,7 +3747,7 @@
     let lastCloudSyncAt = 0;
 
     function canUseCloudSync() {
-      return isProxyMode() && !!proxyStatus.hasDb && !!getValidGoogleAuthToken();
+      return !changingLibrary && !!activeLibrary && activeLibrary===accountName() && isProxyMode() && !!proxyStatus.hasDb && !!getValidGoogleAuthToken();
     }
 
     function scheduleCloudPushTrip(record) {
@@ -3727,7 +3761,21 @@
       }, 1200));
     }
 
-    async function cloudPushTrip(record) {
+    const deletingTrips=new Set(),tripWrites=new Map();
+    let deletionRevision=0;
+    async function cloudPushTrip(record){
+      if(!record?.id||deletingTrips.has(record.id)||!canUseCloudSync())return false;
+      const id=record.id,previous=tripWrites.get(id);
+      const task=(async()=>{
+        if(previous)await previous;
+        if(deletingTrips.has(id))return false;
+        const latest=getSavedTrips().find(t=>t.id===id);
+        return latest?sendTripToCloud(latest):false;
+      })();
+      tripWrites.set(id,task);
+      try{return await task}finally{if(tripWrites.get(id)===task)tripWrites.delete(id)}
+    }
+    async function sendTripToCloud(record) {
       if (!canUseCloudSync() || !record?.id) return false;
       try {
         const clean = backupRecord(record);
@@ -3779,9 +3827,13 @@
         const token = getValidGoogleAuthToken();
         const res = await fetch(getProxyWorkerUrl() + '/api/trips/' + encodeURIComponent(id), {
           method: 'DELETE',
-          headers: { Authorization: 'Bearer ' + token }
+          headers: { Authorization: 'Bearer ' + token },
+          signal: AbortSignal.timeout(15000)
         });
-        return res.ok;
+        if(!res.ok)return false;
+        if(res.status===204)return true;
+        const body=await res.text();
+        return !body.trim()||JSON.parse(body)?.ok===true;
       } catch (e) {
         console.warn('[Yeogi] Cloud delete failed:', e);
         return false;
@@ -3790,6 +3842,8 @@
 
     async function syncTripsWithCloud({ promptUploadLocal = false, silent = true } = {}) {
       if (!canUseCloudSync() || cloudSyncInFlight) return;
+      if(deletingTrips.size)return;
+      const rev=deletionRevision;
       cloudSyncInFlight = true;
       try {
         const token = getValidGoogleAuthToken();
@@ -3807,6 +3861,7 @@
         const data = await res.json().catch(() => null);
         if (!data?.ok) return;
 
+        if(rev!==deletionRevision||!canUseCloudSync())return;
         lastCloudSyncAt = Date.now();
         const remoteList = Array.isArray(data.trips) ? data.trips : [];
         const deletedList = Array.isArray(data.deleted) ? data.deleted : [];
@@ -4006,7 +4061,7 @@
       '3. 숙소 & 식사 포함 여부',
       '4. 여행 장소 및 활동',
       '5. 식사 리듬 & 음식 취향',
-      '6. 특이사항 & AI 생성'
+      '6. 요청 사항과 최종 확인'
     ];
 
     let currentWizardStep = 1;
@@ -4398,8 +4453,34 @@
       paintTrial();
     }
 
+    function accountName(){return String(getStoredGoogleAuth()?.email||'').trim().toLowerCase()}
+    let activeLibrary=accountName();
+    armExpiry(getStoredGoogleAuth());
+    let legacyOpen=false;
+    function libraryKey(k){
+      if(legacyOpen)return k;
+      return k+'::v76::'+(activeLibrary?encodeURIComponent(activeLibrary):'guest');
+    }
+    function liveStorageKey(k){
+      return ['yogi_live_rooms_v1','yogi_live_queue_v1','yeogi.guideAccess.v1','yogi_live_bundle_links_v1'].includes(k)?libraryKey(k):k;
+    }
+    function toggleOldTrips(){
+      if(activeLibrary||working)return;
+      if(!legacyOpen&&!confirm('이전 버전은 이 브라우저에 여러 사람의 여행을 함께 저장했을 수 있어요. 본인 기기에서만 열어 주세요. 새 계정으로 자동 이전되지 않습니다. 이전 목록을 열까요?'))return;
+      if(legacyOpen){reloadLibrary();return}
+      liveStop();currentTripId=null;currentTripData=null;
+      guideAccessCache.clear();legacyOpen=true;showHomeView();
+    }
+    function checkLibrarySession(){
+      let raw;
+      try{raw=JSON.parse(localStorage.getItem(PROXY_AUTH_STORAGE_KEY)||'null')}catch{return}
+      if((raw?.email||'').toLowerCase()!==activeLibrary||raw&&raw.exp*1000<=Date.now()+30000)reloadLibrary();
+    }
+    window.addEventListener('storage',e=>{if(e.key===PROXY_AUTH_STORAGE_KEY||e.key===null)checkLibrarySession()});
+    window.addEventListener('pageshow',e=>{if(e.persisted)checkLibrarySession()});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkLibrarySession()});
     function getSavedTrips() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.TRIPS) || '[]'); }
+      try { return JSON.parse(localStorage.getItem(libraryKey(STORAGE_KEYS.TRIPS)) || '[]'); }
       catch (e) { return []; }
     }
 
@@ -4421,7 +4502,7 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
 
     function saveAllTrips(list) {
       try {
-        localStorage.setItem(STORAGE_KEYS.TRIPS, JSON.stringify(list));
+        localStorage.setItem(libraryKey(STORAGE_KEYS.TRIPS), JSON.stringify(list));
       } catch (e) {
         if (e && (e.name === 'QuotaExceededError' || e.code === 22)) {
           showToast('이 기기의 브라우저 저장 공간이 부족해 저장하지 못했어요. 오래된 여행을 삭제한 뒤 다시 시도해 주세요.', true);
@@ -4456,7 +4537,13 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
     // =========================================================================
     // 2. 홈 화면 & 저장된 여행 관리
     // =========================================================================
+    function resetTimelineDraft(){
+      inlineEditingKey=null;
+      inlineEditDraft=null;
+      closeClockWheelSheet();
+    }
     function showHomeView() {
+      resetTimelineDraft();
       if(typeof stopTranslatorVoiceInput==="function")stopTranslatorVoiceInput(true);
       if(titleEditId)finishGuideTitleEdit(true);
       liveStop();
@@ -4512,10 +4599,62 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
       if(!m)return null;
       const y=Number(m[1]),month=Number(m[2]),day=Number(m[3]),d=new Date(Date.UTC(y,month-1,day));
       if(d.getUTCFullYear()!==y||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)return null;
-      return {label:String(month).padStart(2,'0')+'.'+String(day).padStart(2,'0'),weekday:new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(d)};
+      return {ms:d.getTime(),label:String(month).padStart(2,'0')+'.'+String(day).padStart(2,'0'),weekday:new Intl.DateTimeFormat('ko-KR',{weekday:'long',timeZone:'UTC'}).format(d)};
     }
+const COVER_ENDPOINT=getProxyWorkerUrl()+'/api/cover';
+const coverJobs=new Map();
+function coverQuery(t){
+ const city=String(t.data?.planInput?.destination||'').split(/[,·&/\n]/)[0].trim();
+ const names={'강릉':'Gangneung Korea beach','제주':'Jeju island Korea','서울':'Seoul Korea','부산':'Busan Korea','경주':'Gyeongju Korea','여수':'Yeosu Korea','후쿠오카':'Fukuoka Japan','유후인':'Yufuin Japan','도쿄':'Tokyo Japan','오사카':'Osaka Japan','교토':'Kyoto Japan','다낭':'Da Nang Vietnam','나트랑':'Nha Trang Vietnam','방콕':'Bangkok Thailand','파리':'Paris France','런던':'London England','뉴욕':'New York city','대만':'Taiwan','홍콩':'Hong Kong'};
+ const found=Object.keys(names).find(n=>city.startsWith(n));
+ return found?names[found]:/^[가-힣a-zA-Z -]{2,35}$/.test(city)?city+' travel':'';
+}
+async function loadCover(el){
+ const q=el.dataset.city;
+ if(!q)return;
+ try{
+ if(!coverJobs.has(q))coverJobs.set(q,fetch(COVER_ENDPOINT+'?q='+encodeURIComponent(q),{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).catch(()=>null));
+ const p=await coverJobs.get(q);
+ if(!p||!el.isConnected||new URL(p.src).origin!=='https://images.unsplash.com'||new URL(p.profile).origin!=='https://unsplash.com')return;
+ const img=new Image();img.alt='';img.referrerPolicy='no-referrer';
+ img.onload=()=>{el.prepend(img);el.querySelector('small').hidden=false};
+ const link=el.querySelector('small a');link.textContent=p.name;link.href=p.profile;
+ img.src=p.src;
+ }catch{}
+}
+const coverObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){coverObserver.unobserve(e.target);loadCover(e.target)}},{rootMargin:'150px'});
+function coverState(t,now=new Date()){
+ const start=savedTripStartDate(t),days=t.data?.timelineDays||[];
+ if(!start)return {};
+ const n=(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-start.ms)/86400000;
+ const end=Date.parse(t.data?.planInput?.endDate||'');
+ if(n<0)return {label:'D-'+(-n)};
+ if(n>(Number.isFinite(end)?(end-start.ms)/86400000:days.length-1))return {label:'여행 완료'};
+ const events=days[n]?.events||[],min=now.getHours()*60+now.getMinutes();
+ const next=events.map(e=>{const m=String(e.time).match(/(\d{1,2}):(\d\d)/);return m?{at:+m[1]*60+Number(m[2]),label:m[0]+'　'+e.title}:null}).filter(x=>x&&x.at>=min).sort((a,b)=>a.at-b.at)[0];
+ return {active:true,idx:n,label:'여행 중 · '+(n+1)+'일차',today:!!days[n],next:next?.label};
+}
+function goCoverToday(id){
+ const t=getSavedTrips().find(x=>x.id===id);if(!t)return;
+ const c=coverState(t);openSavedTrip(id);
+ if(c.today){selectTimelineDay(c.idx);requestAnimationFrame(()=>scrollGuidePanelStart(true))}
+}
+document.addEventListener('click',e=>document.querySelectorAll('.coverMenu[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('button'))d.open=false}),true);
+let coverMinute=0;
+function refreshCovers(){
+ if(document.hidden||document.getElementById('home-view').classList.contains('hidden')||document.querySelector('.coverMenu[open]'))return;
+ const minute=Math.floor(Date.now()/60000);
+ if(minute!==coverMinute&&document.querySelector(".book78"))renderSavedTripsHome();
+}
+setInterval(refreshCovers,15000);
+document.addEventListener('visibilitychange',refreshCovers);
     function renderSavedTripsHome() {
       const grid=document.getElementById('saved-trips-grid'),trips=getSavedTrips();
+      const oldBtn=document.getElementById('old-trips');
+      const oldData=localStorage.getItem(STORAGE_KEYS.TRIPS);
+      oldBtn.hidden=!!activeLibrary||(!legacyOpen&&(!oldData||oldData==='[]'));
+      oldBtn.style.display=oldBtn.hidden?'none':'';
+      oldBtn.textContent=legacyOpen?'이전 목록 열람 중 · 현재 목록으로 돌아가기':'이전 버전의 기기 저장 목록 열기';
       const ownedTrips=trips.filter(t=>guideShareRole(t.id)==='owner');
       const sharedCount=trips.length-ownedTrips.length;
       document.getElementById('home-saved-heading').textContent=sharedCount>0
@@ -4527,25 +4666,30 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
         grid.innerHTML='<div class="home-empty"><strong>아직 저장된 여행 가이드북이 없습니다.</strong><p>국내 여행 또는 국외 여행을 선택해 첫 가이드북을 만들어 보세요.</p></div>';
         return;
       }
-      grid.innerHTML=trips.map(t=>{
-        const meta=t.data?.tripMeta||{},start=savedTripStartDate(t),id=escapeHtml(t.id),role=guideShareRole(t.id),updatedLabel=formatTripUpdatedLabel(t);
-        return `<article class="saved-book" data-share-role="${role}" data-trip-id="${id}" onclick="openSavedTrip(this.dataset.tripId)">
-          ${start?`<div class="saved-book-date"><strong>${escapeHtml(start.label)}</strong><span>${escapeHtml(start.weekday)} 출발</span></div>`:''}
+      coverObserver.disconnect();coverMinute=Math.floor(Date.now()/60000);
+      grid.innerHTML=trips.map(t=>({t,c:coverState(t)})).sort((a,b)=>Number(!!b.c.active)-Number(!!a.c.active)).map(({t,c})=>{
+        const meta=t.data?.tripMeta||{},id=escapeHtml(t.id),role=guideShareRole(t.id),updatedLabel=formatTripUpdatedLabel(t);
+        return `<article class="saved-book book78" data-share-role="${role}" data-trip-id="${id}" onclick="openSavedTrip(this.dataset.tripId)">
+          <div class="cover78" data-city="${escapeHtml(coverQuery(t))}">${c.label?`<b class="${c.active?'on':''}">${c.label}</b>`:''}<small hidden onclick="event.stopPropagation()">Photo by <a target="_blank" rel="noopener noreferrer"></a> on <a href="https://unsplash.com/?utm_source=ddalkkak&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a></small></div>
+          <div style="position:relative">
           <button class="saved-book-main" type="button" data-trip-id="${id}" onclick="event.stopPropagation();openSavedTrip(this.dataset.tripId)">
             <span class="saved-book-kind">${escapeHtml(meta.countryFlag||(t.mode==='domestic'?'🇰🇷':'✈️'))} ${t.mode==='domestic'?'국내 여행':'국외 여행'}${shareRoleLabel(t.id)?' · '+shareRoleLabel(t.id):''}</span>
             <span class="saved-book-title">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</span>
             <span class="saved-book-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</span>
             ${updatedLabel?`<span class="saved-book-updated">${escapeHtml(updatedLabel)}</span>`:''}
           </button>
+          <details class="coverMenu" onclick="event.stopPropagation()"><summary aria-label="가이드북 관리">•••</summary>
           <div class="saved-guide-actions">
             <button type="button" data-trip-id="${id}" class="saved-guide-delete" onclick="event.stopPropagation();deleteSavedTrip(this.dataset.tripId)">삭제</button>
             ${role!=='user'?`<button type="button" data-trip-id="${id}" class="saved-guide-edit" onclick="event.stopPropagation();openTripEditor(this.dataset.tripId)">수정</button>`:''}
             ${role!=='user'?`<button type="button" data-trip-id="${id}" class="saved-guide-copy" onclick="event.stopPropagation();duplicateTrip(this.dataset.tripId,false)">사본 만들기</button>`:''}
             ${role==='owner'?`<button type="button" data-trip-id="${id}" class="saved-guide-share" onclick="event.stopPropagation();openGuidebookShare(this.dataset.tripId)">공유</button>`:''}
           </div>
-          <span class="saved-book-chevron" aria-hidden="true">›</span>
+          </details></div>
+          ${c.today?`<div class="todayBox">${c.next?`<div style="margin-bottom:12px">◷ 다음 일정　${escapeHtml(c.next)}</div>`:''}<button class="today78" onclick="event.stopPropagation();goCoverToday(this.closest('article').dataset.tripId)">오늘 일정 보기　→</button></div>`:''}
         </article>`;
       }).join('');
+      grid.querySelectorAll('.cover78').forEach(el=>coverObserver.observe(el));
     }
 
 // Portable encrypted snapshots. Only guidebook data is exported; no account, API key, or live room state.
@@ -5055,7 +5199,11 @@ async function exportOfflineGuideHtml(id = null) {
       void restoreGuideAccess(rec.id);
     }
 
-    function deleteSavedTrip(id) {
+    async function deleteSavedTrip(id) {
+      if(deletingTrips.has(id))return;
+      if(activeLibrary&&!canUseCloudSync()){
+        showToast('클라우드 연결을 확인한 뒤 다시 삭제해 주세요. 기기 사본은 유지했어요.',true);return;
+      }
       const rooms=liveRead(LIVE_ROOMS),q=liveRead(LIVE_QUEUE),cloudOn=canUseCloudSync(),role=guideShareRole(id);
       const msg=role!=='owner'
         ?'공유받은 가이드북을 내 목록에서 삭제할까요? 다른 참여자의 공유방에는 영향을 주지 않습니다.'
@@ -5063,9 +5211,23 @@ async function exportOfflineGuideHtml(id = null) {
           ?(cloudOn?'내 구글 계정과 이 브라우저에서 여행을 삭제합니다. 공유방 자체를 닫으려면 가이드북 안의 [실시간 공유 해제]를 먼저 이용해 주세요. 계속할까요?':'이 브라우저에서 여행을 삭제합니다. 계속할까요?')
           :(cloudOn?'내 구글 계정(클라우드)과 이 브라우저에서 가이드북을 삭제할까요?':'이 브라우저에 저장된 가이드북을 삭제할까요? 삭제 후에는 복구할 수 없어요.'));
       if(!confirm(msg))return;
+      if(cloudOn){
+        deletingTrips.add(id);deletionRevision++;
+        const hadPending=cloudPushTimers.has(id);
+        clearTimeout(cloudPushTimers.get(id));cloudPushTimers.delete(id);
+        try{
+          await tripWrites.get(id);
+          if(!await cloudDeleteTrip(id)){
+            const local=getSavedTrips().find(t=>t.id===id);
+            if(local&&hadPending)scheduleCloudPushTrip(local);
+            showToast('서버 삭제를 확인하지 못해 기기 사본을 유지했어요. 연결 확인 후 다시 시도해 주세요.',true);return;
+          }
+        }finally{deletingTrips.delete(id)}
+        Object.assign(rooms,liveRead(LIVE_ROOMS));Object.assign(q,liveRead(LIVE_QUEUE));
+      }
       if(liveSession?.id===id)liveStop();delete rooms[id];delete q[id];forgetGuideAccess(id);liveWrite(LIVE_ROOMS,rooms);liveWrite(LIVE_QUEUE,q);
       saveAllTrips(getSavedTrips().filter(t => t.id !== id));
-      if(cloudOn)void cloudDeleteTrip(id);
+
       renderSavedTripsHome();
       showToast('저장된 여행 가이드북을 삭제했습니다.');
     }
@@ -5094,6 +5256,11 @@ function syncAirWrapPlacement(){
  renderFlightCards();
 }
 function tripStep(){
+ const summary=document.getElementById('trip-recommend-summary');
+ if(summary)summary.textContent=currentWizardMode==='domestic'?'국내 여행은 식당·카페·명소·체험·전시를 함께 추천해요. 국내 장소 검색에는 크레딧을 쓰지 않아요.':'국외 여행은 식당과 카페를 먼저 추천해요. 명소나 체험은 [장소]에서 추가로 추천받을 수 있어요. 추가 추천에는 크레딧이 사용돼요.';
+ const storage=document.getElementById('trip-save-summary');
+ if(storage)storage.textContent=canUseCloudSync()?'다른 기기에서도 같은 구글 계정으로 로그인하면 저장한 여행을 볼 수 있어요.':'현재 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 여행이 사라질 수 있어요.';
+
  const s=currentWizardStep;
  W('step-title').textContent=(updating?'수정 · ':'')+WIZARD_TITLES[s-1];W('jump').value=s;W('jump').hidden=!updating;
  W('fast').hidden=s!==1||!!updating;W('review').hidden=!updating||s===6;
@@ -5263,30 +5430,30 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
         if (needsGoogleLoginForProxy()) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
           txt.className = 'font-bold text-amber-900';
-          txt.textContent = '🔐 구글 로그인 후 공유 AI + 실재 장소 DB 검증을 바로 이용할 수 있습니다.';
+          txt.textContent = '구글 로그인 후 여행 일정과 장소를 추천받을 수 있어요.';
         } else if (currentWizardMode === 'domestic' && proxyStatus.hasDomesticDb) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
           txt.className = 'font-bold text-sage';
-          txt.textContent = `✨ 국내 ${domesticDbLabel()} 실재 DB 검증 + 무료 Gemini 선별 연결됨 (크레딧 0차감)`;
+          txt.textContent = `✨ ${domesticDbLabel()}에서 국내 장소를 찾아요. 크레딧은 쓰지 않아요.`;
         } else if (proxyStatus.placesExhausted || proxyStatus.paidExhausted || proxyStatus.fallbackToFree) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
           txt.className = 'font-bold text-amber-900';
-          txt.textContent = 'ℹ️ Google Places 검증 크레딧 소진 → 무료 기본 모드로 자동 생성합니다. (429 시 [내 API 키 등록] 권장)';
+          txt.textContent = '해외 장소 확인 크레딧을 다 썼어요. 이제 지도 확인 없이 AI가 추천해요.';
 
         } else if (proxyStatus.hasPlacesKey) {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
           txt.className = 'font-bold text-sage';
-          txt.textContent = '✨ Google Places DB 실재 검증 + 무료 Gemini 선별 연결됨 (해외 별점·리뷰 생략)';
+          txt.textContent = '구글 지도에서 찾은 장소를 AI가 골라 드려요. 별점과 리뷰는 표시되지 않아요.';
         } else {
           box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
           txt.className = 'font-bold text-sage';
-          txt.textContent = '☁️ Cloudflare 중계 연결됨 · 무료 기본 모드 (GOOGLE_PLACES_API_KEY 등록 시 해외 DB 검증 활성)';
+          txt.textContent = '지도 확인 없이 AI가 장소를 추천해요.';
         }
       } else if (savedKey) {
         box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-sageLight/70 border-sage/30';
         txt.className = 'font-bold text-sage';
         txt.textContent = currentWizardMode === 'domestic' && proxyStatus.hasDomesticDb
-          ? `✅ 개인 API 키 + 국내 ${domesticDbLabel()} 실재 DB 검증 연결됨 (무료)`
+          ? `✅ 내 API로 추천받고 국내 장소는 ${domesticDbLabel()}에서 무료로 확인해요.`
           : `✅ AI 연결됨 (${provName}) · 2~3단계 예약 스크린샷 자동 입력 사용 가능`;
       } else {
         box.className = 'rounded-2xl px-3.5 py-2.5 border flex flex-wrap items-center justify-between gap-2 text-xs bg-amber-50 border-amber-200';
@@ -6679,9 +6846,9 @@ function domesticTicketInvalid(p){
         inp.value = saved;
         if (msg) msg.textContent = saved ? '✅ 이 기기에 저장된 API 키가 자동으로 불러와졌습니다.' : 'API 키를 1번만 입력하면 이 브라우저에 자동 기억됩니다.';
 byInviteId('wiz-trial-key-notice').hidden=!liveRead(TRIAL_STORE).code;
-if(isProxyMode()&&getValidGoogleAuthToken()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent=currentWizardMode==='domestic'&&proxyStatus.hasDomesticDb?`✨ 구글 로그인됨 · 국내 장소는 ${domesticDbLabel()} 실재 DB(무료) + 무료 Gemini 선별로 생성됩니다.`:proxyStatus.hasPlacesKey?'✨ 구글 로그인됨 · 해외 장소는 Google Places DB(실재 검증) + 무료 Gemini 선별로 생성됩니다.':'☁️ 구글 로그인됨 · Cloudflare 무료 기본 중계가 적용됩니다.'}
+if(isProxyMode()&&getValidGoogleAuthToken()){inp.placeholder='로그인했으므로 입력하지 않아도 돼요';if(msg)msg.textContent='구글 계정으로 AI 추천을 이용할 수 있어요.'}
 else if(!saved&&updating&&guideShareAccess(updating.id)?.role==='editor'){inp.placeholder='공유 API 연결 · 입력하지 않아도 됩니다';if(msg)msg.textContent='이 여행의 공유자 API를 사용합니다. 개인 키를 입력하면 내 키를 사용합니다.'}
-else if(isProxyMode()){inp.placeholder='Cloudflare 중계 연결됨 · 입력하지 않아도 됩니다';if(msg)msg.textContent='☁️ Cloudflare 중계 서버를 통해 장소 추천은 유료 그라운딩, 그 외 기능은 무료 API로 자동 실행됩니다.'}
+else if(isProxyMode()){inp.placeholder='구글 로그인 또는 내 API 키 입력';if(msg)msg.textContent='구글 계정으로 로그인하면 내 API 키 없이도 이용할 수 있어요.'}
 else if(trialActive()){inp.placeholder='체험 중 · 입력하지 않아도 됩니다';if(msg)msg.textContent='체험용 Gemini를 사용합니다. 개인 키는 생성할 때 확인 후 등록됩니다.'}
       }
     }
@@ -7957,7 +8124,7 @@ async function replaceSpotUnlocked(button){
  try{
   const actions=[['direct','직접 입력'],['cancel','취소']];
   if(!customCategoryKey(cat)&&key&&(!trial||quota.count<TRIAL_LIMIT))actions.unshift(['ai','AI로 다른 장소 찾기']);
-  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(customCategoryKey(cat)?'직접 추가한 분류는 AI 추천 없이 관리합니다.':trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?(canUseDomesticDb(key,p.mode)?'카카오맵·한국관광공사 실재 장소 DB에서 새 후보를 찾습니다.':canUsePlacesDb(key,p.mode)?'Google Places 실재 장소 DB에서 새 후보를 찾습니다.':'AI 추천으로 새 후보를 찾습니다.'):'AI 추천은 키 등록 후 가능합니다.'),actions);
+  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(customCategoryKey(cat)?'직접 추가한 분류는 AI 추천 없이 관리합니다.':trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?(canUseDomesticDb(key,p.mode)?'카카오맵과 한국관광공사에서 새 후보를 찾습니다.':canUsePlacesDb(key,p.mode)?'구글 지도에서 새 후보를 찾습니다.':'AI 추천으로 새 후보를 찾습니다.'):'AI 추천은 키 등록 후 가능합니다.'),actions);
   if(mode==='cancel')return;
   let list=[];
   if(mode==='direct'){
@@ -8307,7 +8474,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    const strictFoodOnly=!!entry.mustCuisine;
    dbQueries.push({key:locKey,location:entry.locText,destination:p.destination,categories,foodKeywords,cafeKeywords,strictFoodOnly});
   }
-  ui.show('카카오맵·한국관광공사 DB에서 실제 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
+  ui.show('카카오맵·한국관광공사에서 실제 식당·카페를 조회하고 있어요',`${locMap.size}개 지역 실시간 확인 중`,2);
   const dbRes=await fetchDomesticDbBatch(dbQueries);
   if(dbRes.ok){
    const locEntries=[...locMap.entries()];
@@ -8359,11 +8526,11 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    });
    if(!added&&!error){
     if(dbRes.upstreamError?.message){
-     const e=new Error('카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요. 아래 상세 오류를 확인해 주세요.');
+     const e=new Error('카카오맵·한국관광공사 국내 장소 검색에 실패했어요. 아래 상세 오류를 확인해 주세요.');
      e.diagnostic='국내 DB · '+dbRes.upstreamError.message;
      error=e;
     }else if(totalCatalogPlaces===0){
-     const e=new Error('카카오맵·한국관광공사 DB에서 주변 식당·카페를 찾지 못했어요. 여행지명(예: 강릉)과 Worker의 카카오맵 사용 설정을 확인해 주세요.');
+     const e=new Error('카카오맵·한국관광공사에서 주변 식당·카페를 찾지 못했어요. 여행지명(예: 강릉)과 Worker의 카카오맵 사용 설정을 확인해 주세요.');
      e.diagnostic='국내 DB 0건 · 조회 지역: '+[...locMap.values()].map(v=>v.locText).slice(0,3).join(', ');
      error=e;
     }
@@ -8372,7 +8539,7 @@ async function recommendDining(data,p,key,ui,mode,target=null){
    fallbackJobs=[];
   }else{
    if(!error){
-    const e=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요. Cloudflare Worker v59 배포와 API 키 상태를 확인해 주세요.');
+    const e=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 검색에 실패했어요. Cloudflare Worker v59 배포와 API 키 상태를 확인해 주세요.');
     if(dbRes.upstreamError?.status)e.diagnostic='국내 DB · HTTP '+dbRes.upstreamError.status+' · '+(dbRes.upstreamError.message||'');
     error=e;
    }
@@ -8555,12 +8722,12 @@ async function recommendPools(data,p,key,ui,mode,onlyHub,cat){
    const {h,request}=job;
    const hubLoc=buildPlacesLocationQuery(p.destination,h.basePoint||h.hubName);
    const targetCats=cat?[cat]:Object.keys(request.count);
-   ui.show(targetCats.length>2?'카카오맵·한국관광공사 TourAPI에서 식당·카페·명소·체험·전시를 조회하고 있어요':'카카오맵·한국관광공사 DB에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
+   ui.show(targetCats.length>2?'카카오맵·한국관광공사에서 식당·카페·명소·체험·전시를 조회하고 있어요':'카카오맵·한국관광공사에서 거점 주변 실존 장소를 조회하고 있어요',`${h.hubName} (${doneHubs+1} / ${jobs.length})`,3);
    try{
     const prefTerms=targetCats.includes('food')?parseFoodTerms(p.foodLike).slice(0,2):[];
     const dbRes=await fetchDomesticDbBatch([{key:'hub',location:hubLoc,destination:p.destination,categories:targetCats,foodKeywords:prefTerms}]);
     if(!dbRes.ok){
-     if(!error)error=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 DB 조회에 실패했어요.');
+     if(!error)error=new Error(dbRes.upstreamError?.message||'카카오맵·한국관광공사 국내 장소 검색에 실패했어요.');
      return;
     }
     const existingAll=Object.values(h.categories||{}).flat();
@@ -9655,6 +9822,7 @@ function scrollGuidePanelStart(force=false){
 }
 setupTripToolbars();
     function renderGuidebookView() {
+      resetTimelineDraft();
       titleEditId=null;
       liveStop();
       document.getElementById('home-view').classList.add('hidden');
@@ -9999,7 +10167,7 @@ function renderPlaceVerifyBadgeHtml(item){
  const src=String(item.dbSource||'');
  const isKakao=src==='kakao'||pid.startsWith('kakao:')||/map\.kakao\.com/i.test(item.groundedMapsUri);
  const isTour=src==='tourapi'||pid.startsWith('tour:');
- const label=isKakao?'카카오맵 확인':(isTour?'한국관광공사 TourAPI 확인':'<span translate="no">Google Maps</span> 확인');
+ const label=isKakao?'카카오맵 확인':(isTour?'한국관광공사 확인':'<span translate="no">Google Maps</span> 확인');
  return `<div class="place-grounding-cite"><span class="place-grounding-check" aria-hidden="true">✓</span><span>${label}</span> · <a href="${escapeHtml(item.groundedMapsUri)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.groundedMapsTitle||item.name)} ↗</a></div>`;
 }
 // Both tabs share one card. Only the stored list reference differs.
@@ -10619,6 +10787,7 @@ function openInlineTimelineInsert(dayIndex,insertIndex){
   const evKey=`new_${dayIndex}_${insertIndex}`;
   inlineEditingKey=evKey;
   inlineEditDraft={
+    tripId:currentTripId,
     isNew:true,
     evKey,
     dayIndex,
@@ -10656,6 +10825,7 @@ function openTimelineEventEditor(dayIndex,eventIndex){
   const evKey=`${dayIndex}_${eventIndex}`;
   inlineEditingKey=evKey;
   inlineEditDraft={
+    tripId:currentTripId,
     isNew:false,
     evKey,
     dayIndex,
@@ -10721,7 +10891,7 @@ async function saveInlineEventEdit(evKey){
   if(!mayEditGuide()||tripEditBusy)return;
   const rec=getCurrentTripRecord();if(!rec)return;
   const draft=inlineEditDraft;
-  if(!draft||draft.evKey!==evKey)return;
+  if(!draft||draft.evKey!==evKey||draft.tripId!==rec.id)return;
   const dayIndex=draft.dayIndex;
   const titleInput=document.getElementById(`inline-title-${evKey}`);
   const bodyTextarea=document.getElementById(`inline-body-${evKey}`);
@@ -11260,8 +11430,8 @@ function toggleHubCollapse(id,button){
       const noticeEl = document.getElementById('food-tab-credit-notice');
       if (noticeEl) {
         noticeEl.innerHTML = isDomestic
-          ? '✨ 국내 여행은 카카오맵·한국관광공사 TourAPI 무료 DB로 초기 생성 시 <b>식당·카페·명소·체험·전시</b>를 함께 추천합니다. 쇼핑·바 및 추가 추천도 크레딧 차감 없이 무료로 이용할 수 있어요.'
-          : '💡 해외 여행은 크레딧 절약을 위해 초기 생성 시 <b>식당과 카페</b>만 먼저 추천합니다. 명소·체험·전시·쇼핑·바는 각 분류의 <b>＋ 추가 추천받기</b>를 눌러 필요할 때만 조회해 주세요.';
+          ? '✨ 국내 여행은 카카오맵·한국관광공사 정보를 바탕으로 처음부터 <b>식당·카페·명소·체험·전시</b>를 함께 추천합니다. 쇼핑·바 및 추가 추천도 크레딧 차감 없이 무료로 이용할 수 있어요.'
+          : '💡 해외 여행은 크레딧 절약을 위해 처음에는 <b>식당과 카페</b>만 먼저 추천합니다. 명소·체험·전시·쇼핑·바는 각 분류의 <b>＋ 추가 추천받기</b>를 눌러 필요할 때만 조회해 주세요.';
       }
 
       const hubButtons = [
@@ -14034,8 +14204,8 @@ let items=rankPlaces(catMap[catMeta.key],placeProfile(currentTripData),catMeta.k
     const LIVE_LIMIT=80, LIVE_LEASE_MS=90000, LIVE_HEARTBEAT=30000, LIVE_IDLE_MS=300000;
     const liveDelay=()=>35000+Math.floor(Math.random()*35000);
     let liveUnsubscribe = null, liveConnectionUnsubscribe=null, liveActiveId = null, liveRefreshPending = false, liveEpoch = 0;
-    const liveRead = (k) => { try { return JSON.parse(localStorage.getItem(k) || '{}'); } catch { return {}; } };
-    const liveWrite = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+    const liveRead = (k) => { try { return JSON.parse(localStorage.getItem(liveStorageKey(k)) || '{}'); } catch { return {}; } };
+    const liveWrite = (k,v) => localStorage.setItem(liveStorageKey(k),JSON.stringify(v));
     const liveRandom = n => bytesToBase64Url(crypto.getRandomValues(new Uint8Array(n)));
     const liveEqual = (a,b) => JSON.stringify(a) === JSON.stringify(b);
     function liveStatus(s) { const el = document.getElementById('live-sync-status'); if (el) el.textContent = s; const b=document.getElementById('live-retry-btn'); if(b)b.classList.toggle('hidden', !/대기|실패|오류|중단/.test(s)); }
