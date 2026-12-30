@@ -1033,8 +1033,8 @@ async function addManualHub(){
  let recommendId=null;
  working=true;
  try{
-  const hubKey=await guideActionKey('edit',rec.id);
-  const canRecommend=!!hubKey&&(!guideUsesTrial(hubKey)||trialQuota().count<TRIAL_LIMIT);
+  const hubKey=isSampleTripId(rec.id)?'':await guideActionKey('edit',rec.id);
+  const canRecommend=!isSampleTripId(rec.id)&&!!hubKey&&(!guideUsesTrial(hubKey)||trialQuota().count<TRIAL_LIMIT);
   const choices=canRecommend?[['recommend','추가하고 주변 장소 추천받기'],['add','거점만 추가'],['cancel','취소']]:[['add','거점 추가',true],['cancel','취소']];
   const pending=ui.ask('거점 추가','숙소, 관광지, 역 등 주변을 둘러보고 싶은 장소를 등록하세요. 기존 여행 일정은 변경하지 않습니다.',choices);
   const form=document.createElement('div');

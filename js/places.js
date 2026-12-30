@@ -118,8 +118,8 @@ function selectDay(items,p,ev){
 }
 async function saveSpot(rec,ref,choice,bulk=null){
  if(!mayEditGuide(rec.id))throw Error('편집자 권한이 필요합니다.');
- const live=liveRead(LIVE_ROOMS)[rec.id];
- const latest=getSavedTrips().find(t=>t.id===rec.id);
+ const live=isSampleTripId(rec.id)?null:liveRead(LIVE_ROOMS)[rec.id];
+ const latest=isSampleTripId(rec.id)?samplePreviewRecord:getSavedTrips().find(t=>t.id===rec.id);
  const field=ref.group==='day'?'timelineDays':'hubPlacesData';
  const before=rec.data[field];
  if(!latest||!liveEqual(latest.data[field],before))throw Error('그동안 목록이 변경됐습니다. 다시 열어 주세요.');
@@ -151,8 +151,9 @@ async function replaceSpotUnlocked(button){
  const ui=wizardProgress(p);working=true;
  try{
   const actions=[['direct','직접 입력'],['cancel','취소']];
-  if(!customCategoryKey(cat)&&key&&(!trial||quota.count<TRIAL_LIMIT))actions.unshift(['ai','AI로 다른 장소 찾기']);
-  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(customCategoryKey(cat)?'직접 추가한 분류는 AI 추천 없이 관리합니다.':trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?(canUseDomesticDb(key,p.mode)?'카카오맵과 한국관광공사에서 새 후보를 찾습니다.':canUsePlacesDb(key,p.mode)?'구글 지도에서 새 후보를 찾습니다.':'AI 추천으로 새 후보를 찾습니다.'):'AI 추천은 키 등록 후 가능합니다.'),actions);
+  const isSample=isSampleTripId(rec.id);
+  if(!isSample&&!customCategoryKey(cat)&&key&&(!trial||quota.count<TRIAL_LIMIT))actions.unshift(['ai','AI로 다른 장소 찾기']);
+  const mode=await ui.ask(old.name+' 교체','이 추천 카드 한 곳만 바뀝니다. 일정 제목, 지도 경유지, 찜, 예약은 유지됩니다. '+(isSample?'체험 예시 모드에서는 직접 입력으로만 교체해 볼 수 있어요. ':(liveRead(LIVE_ROOMS)[rec.id]?'공유 참여자에게도 반영됩니다. ':'')+(customCategoryKey(cat)?'직접 추가한 분류는 AI 추천 없이 관리합니다.':trial?(quota.count>=TRIAL_LIMIT?TRIAL_LIMIT_MESSAGE:'AI 교체 저장 시 체험 1회 차감.'):key?(canUseDomesticDb(key,p.mode)?'카카오맵과 한국관광공사에서 새 후보를 찾습니다.':canUsePlacesDb(key,p.mode)?'구글 지도에서 새 후보를 찾습니다.':'AI 추천으로 새 후보를 찾습니다.'):'AI 추천은 키 등록 후 가능합니다.')),actions);
   if(mode==='cancel')return;
   let list=[];
   if(mode==='direct'){
@@ -907,6 +908,7 @@ async function refreshLists(rec,food,p,key,ui){
 }
 async function addDiningToTrip(dayIndex=null,eventIndex=null){return withTrialWork(()=>addDiningToTripUnlocked(dayIndex,eventIndex))}
 async function addDiningToTripUnlocked(dayIndex=null,eventIndex=null){
+ if(blockSampleOnlyFeature('AI 식당·카페 추가 추천'))return;
  if(!mayEditGuide())return;
  if(working)return;
  const rec=getCurrentTripRecord(),key=await guideActionKey('edit',rec?.id);

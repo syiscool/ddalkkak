@@ -20,7 +20,7 @@
     }
     function saveGuideTitle(id,title){
  if(!mayEditGuide(id))return false;
-      const r=getSavedTrips().find(t=>t.id===id),value=String(title||'').trim().slice(0,160);
+      const r=isSampleTripId(id)?samplePreviewRecord:getSavedTrips().find(t=>t.id===id),value=String(title||'').trim().slice(0,160);
       if(!r||!value||value===r.data.tripMeta?.title)return false;
       r.data.tripMeta||={};r.data.tripMeta.title=value;
       upsertTrip(r);
@@ -158,7 +158,7 @@
 
     function openDirectEditor(id,initialDayIndex=null){
       if(!mayEditGuide(id??currentTripId))return;
-      const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);
+      const r=id==null?getCurrentTripRecord():(isSampleTripId(id)?samplePreviewRecord:getSavedTrips().find(t=>t.id===id));
       if(!r||tripEditBusy)return;
       tripEditId=r.id;
       tripEditBase=editProjection(r.data);
@@ -314,7 +314,7 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
       editStatus(liveRead(LIVE_ROOMS)[id]?'클라우드에 저장 중…':'수정 내용 저장 중…');
       try{
         if(hadNewEvent&&!liveRead(LIVE_ROOMS)[id]){
-          const rec=getSavedTrips().find(t=>t.id===id);
+          const rec=isSampleTripId(id)?samplePreviewRecord:getSavedTrips().find(t=>t.id===id);
           if(!mayEditGuide(id)||!rec||!liveEqual(editProjection(rec.data),tripEditBase))throw Error('여행 데이터가 변경됐어요. 다시 열어 주세요.');
           rec.data=editApply(rec.data,p);
           upsertTrip(rec);
@@ -322,7 +322,7 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
           await editCommit(id,tripEditBase,p);
         }
         tripEditDraft.timelineDays.forEach(d=>(d.events||[]).forEach(e=>{delete e._newEvent;delete e._timeParts;}));
-        const savedRec=getSavedTrips().find(t=>t.id===id);
+        const savedRec=isSampleTripId(id)?samplePreviewRecord:getSavedTrips().find(t=>t.id===id);
         tripEditBase=savedRec?editProjection(savedRec.data):editClone(p);
         if(typeof options.savedDay==='number'&&typeof options.savedEvent==='number'){
           editSavedEventKeys.add(`${options.savedDay}_${options.savedEvent}`);
@@ -368,6 +368,7 @@ if(!approved&&await wizardQuestion('이전 일정을 백업해 둘까요?','비�
       await persistTripEditDraft({btn,label:'수정 내용',closeAfter:false,closeOnNoChange:false});
     }
     async function openTripHistory(){
+ if(blockSampleOnlyFeature('이전 버전 복구'))return;
  if(!mayEditGuide())return;const r=getCurrentTripRecord();if(!r||tripEditBusy)return;tripEditId=r.id;const b=editModal('이전 버전 복구');b.textContent='이전 버전을 불러오는 중…';tripEditBusy=true;try{const room=await editRoom(r.id,false);if(!room){b.textContent='아직 저장된 수정 이력이 없습니다. 여행 수정 후 이용할 수 있습니다.';return;}const client=await liveClient(room.config),wrapper=await liveDecrypt(room,(await liveGet(room,client,'/fields/data')).value);tripEditBase=editProjection(wrapper.value);tripHistoryCache=Array.isArray(wrapper.versions)?wrapper.versions.slice(0,3):[];b.innerHTML='<p class="text-sm">최근 이전 버전 3개를 보관합니다. 복구하면 현재 일정도 이전 버전으로 보관되며 가족 메모·정산·준비물·예약은 유지됩니다.</p>'+ (tripHistoryCache.length?tripHistoryCache.map((v,i)=>`<div class="bg-white rounded-xl border p-3 space-y-2"><b>${escapeHtml(v.snapshot.title)}</b><p class="text-sm">${escapeHtml(v.snapshot.dateRange)} · ${v.snapshot.timelineDays.length}일</p><p class="text-xs text-gray-600">${escapeHtml(new Date(v.at).toLocaleString('ko-KR'))}</p><button class="w-full py-3 rounded-xl bg-navy text-white" onclick="restoreTripVersion(${i})">이 버전으로 복구</button></div>`).join(''):'<p>아직 이전 버전이 없습니다.</p>')+'<div id="trip-edit-status" role="status" class="text-sm"></div>';}catch(e){b.textContent=e.message;}finally{tripEditBusy=false;}}
     async function restoreTripVersion(i){if(tripEditBusy||!tripHistoryCache[i]||!confirm('이전 일정으로 복구할까요? 현재 일정도 최근 이력에 보관됩니다.'))return;tripEditBusy=true;const id=tripEditId;editStatus('복구 중…');try{await editCommit(id,tripEditBase,tripHistoryCache[i].snapshot);tripEditBusy=false;closeTripEditor();refreshEditHeader();liveRefreshPending=true;liveRefresh();showToast('이전 여행 일정을 복구했습니다.');}catch(e){editStatus(e.message);}finally{tripEditBusy=false;}}
 

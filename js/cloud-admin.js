@@ -226,8 +226,10 @@ function bindBudget83(d){
 
 let adminSeq82=0;
 function hideAdmin82(){
+ if(typeof proxyStatus==='object'&&proxyStatus)proxyStatus.isAdmin=false;
  document.getElementById('admin82').hidden=true;
  document.getElementById('dash82').close();document.getElementById('results82').replaceChildren();adminSeq82++;
+ if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
 }
 async function loadAdmin82(){
  const dlg=document.getElementById('dash82'),out=document.getElementById('results82'),ticket=++adminSeq82,token=getValidGoogleAuthToken();

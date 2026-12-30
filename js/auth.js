@@ -13,6 +13,7 @@
 
     let proxyStatus = {
       loaded: false,
+      isAdmin: false,
       requireGoogleLogin: false,
       paidUsed: 0,
       paidLimit: 0,
@@ -50,6 +51,10 @@
       const cfg = String(YEOGI_PROXY_CONFIG.googleClientId || '').trim();
       const local = String(localStorage.getItem(PROXY_LOCAL_GID_KEY) || '').trim();
       return cfg || local;
+    }
+
+    function isAdminUser() {
+      return !!proxyStatus.isAdmin && !!getValidGoogleAuthToken();
     }
 
     function isProxyMode() {
@@ -282,8 +287,11 @@
         });
         if (!res.ok) return null;
         const data = await res.json();
-        if(token&&token===getValidGoogleAuthToken()&&data.isAdmin===true&&data.user?.email===accountName())document.getElementById('admin82').hidden=false;
+        const isAdminNow=!!(token&&token===getValidGoogleAuthToken()&&data.isAdmin===true&&data.user?.email===accountName());
+        proxyStatus.isAdmin=isAdminNow;
+        if(isAdminNow)document.getElementById('admin82').hidden=false;
         else hideAdmin82();
+        if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
         if (data?.quota) {
           applyProxyMeta({ requireGoogleLogin: !!data.requireGoogleLogin, hasPlacesKey: !!data.hasPlacesKey, hasKakaoKey: !!data.hasKakaoKey, hasTourApiKey: !!data.hasTourApiKey, hasDomesticDb: !!data.hasDomesticDb, hasDb: !!data.hasDb, hasSessionSecret: !!data.hasSessionSecret, sessionTtlDays: typeof data.sessionTtlDays === 'number' ? data.sessionTtlDays : 7, ...data.quota });
         }

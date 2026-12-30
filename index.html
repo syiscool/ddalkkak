@@ -92,9 +92,16 @@
           <span class="home-intro-pill"><span class="home-intro-dot" style="background:#4FD1A5;"></span>번역 · 정산</span>
         </div>
       </div>
-      <div class="home-create-actions">
-        <button type="button" onclick="openWizard('domestic')" class="ux-button">국내 여행 만들기</button>
-        <button type="button" onclick="openWizard('international')" class="ux-button ux-primary">국외 여행 만들기</button>
+      <div class="home-intro-side">
+        <div class="home-create-actions">
+          <button type="button" onclick="openWizard('domestic')" class="ux-button">국내 여행 만들기</button>
+          <button type="button" onclick="openWizard('international')" class="ux-button ux-primary">국외 여행 만들기</button>
+        </div>
+        <div class="home-sample-actions" aria-label="예시 가이드북 체험">
+          <span class="home-sample-label">예시 체험</span>
+          <button type="button" onclick="openSampleGuide('domestic')" class="home-sample-btn" title="로그인·크레딧 없이 강릉 초안 예시 체험">🇰🇷 강릉 보기</button>
+          <button type="button" onclick="openSampleGuide('international')" class="home-sample-btn" title="로그인·크레딧 없이 후쿠오카 초안 예시 체험">🇯🇵 후쿠오카 보기</button>
+        </div>
       </div>
     </section>
     <dialog id="dash82" aria-labelledby="heading82" onclose="this.querySelector('#results82').replaceChildren()"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><h2 id="heading82">운영 현황</h2><button onclick="loadAdmin82()">새로고침</button><button onclick="this.closest('dialog').close()">닫기</button></div><div id="results82" aria-live="polite"></div></dialog>
@@ -394,9 +401,14 @@
               <button type="button" id="mode-btn-domestic" onclick="setWizardMode('domestic')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-navy">🇰🇷 국내 여행</button>
               <button type="button" id="mode-btn-international" onclick="setWizardMode('international')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-terracotta text-white shadow-2xs">✈️ 국외 여행</button>
             </div>
-            <button type="button" onclick="fillSampleWizard()" class="px-3 py-1.5 rounded-xl bg-terracottaLight hover:bg-terracotta/20 text-terracotta text-xs font-bold transition cursor-pointer">
-              ⚡ 예시 자동 채우기
-            </button>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button type="button" id="wiz-preview-sample-btn" onclick="openSampleGuide(currentWizardMode)" class="px-3 py-1.5 rounded-xl bg-ivory hover:bg-terracottaLight border border-gray-200 text-navy text-xs font-bold transition cursor-pointer">
+                👀 완성 예시 먼저 보기
+              </button>
+              <button type="button" id="wiz-fill-sample-btn" hidden onclick="fillSampleWizard()" class="px-3 py-1.5 rounded-xl bg-terracottaLight hover:bg-terracotta/20 text-terracotta text-xs font-bold transition cursor-pointer">
+                ⚡ 예시 자동 채우기
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -937,7 +949,7 @@
 
   <footer class="text-center text-xs text-[var(--ux-muted)] py-6 mt-10 border-t border-[var(--ux-line)]">
     이 웹앱에는 <a href="https://github.com/orioncactus/pretendard" target="_blank" rel="noopener noreferrer" class="underline">Pretendard</a>, <a href="https://noonnu.cc/font_page/1150" target="_blank" rel="noopener noreferrer" class="underline">SUITE(스위트)</a> 및 (주)여기어때컴퍼니가 제공한 여기어때 잘난체 고딕이 적용되어 있습니다.
-    <div class="mt-2" aria-label="앱 버전">v85</div>
+    <div class="mt-2" aria-label="앱 버전">v86</div>
   </footer>
 
 <script src="js/auth.js"></script>

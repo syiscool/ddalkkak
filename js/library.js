@@ -136,7 +136,96 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
       }
     }
 
+    const SAMPLE_GUIDE_META = {
+      domestic: { id: 'sample_domestic_gangneung', path: 'data/sample-domestic.json', label: '강릉 2박 3일 (국내)' },
+      international: { id: 'sample_international_fukuoka', path: 'data/sample-international.json', label: '후쿠오카 2박 3일 (해외)' }
+    };
+    const sampleGuideCache = new Map();
+    let samplePreviewRecord = null;
+    let sampleGuideLoading = false;
+
+    function isSampleTripId(id) {
+      return !!id && !!samplePreviewRecord && samplePreviewRecord.id === id;
+    }
+
+    function isSamplePreviewActive() {
+      return !!samplePreviewRecord && currentTripId === samplePreviewRecord.id;
+    }
+
+    function blockSampleOnlyFeature(featureName = 'AI·공유 기능') {
+      if (!isSamplePreviewActive()) return false;
+      showToast(`예시 체험 중에는 ${featureName}을(를) 사용할 수 없어요. [내 여행으로 복사]하거나 새 여행을 만들어 이용해 보세요.`, true);
+      return true;
+    }
+
+    function syncWizardSampleControls() {
+      const fillBtn = document.getElementById('wiz-fill-sample-btn');
+      const previewBtn = document.getElementById('wiz-preview-sample-btn');
+      const isAdmin = typeof isAdminUser === 'function' && isAdminUser();
+      const isEditing = typeof updating !== 'undefined' && !!updating;
+      if (fillBtn) fillBtn.hidden = !isAdmin || isEditing;
+      if (previewBtn) {
+        previewBtn.hidden = isEditing;
+        previewBtn.textContent = currentWizardMode === 'domestic' ? '👀 강릉 완성 예시 보기' : '👀 후쿠오카 완성 예시 보기';
+      }
+    }
+
+    async function openSampleGuide(mode = 'domestic') {
+      if (working || liveSharing || sampleGuideLoading) return;
+      const spec = SAMPLE_GUIDE_META[mode === 'domestic' ? 'domestic' : 'international'];
+      if (!spec) return;
+      const wizModal = document.getElementById('wizard-modal');
+      if (wizModal && !wizModal.classList.contains('hidden') && typeof closeWizard === 'function') {
+        closeWizard();
+      }
+      sampleGuideLoading = true;
+      try {
+        let baseData = sampleGuideCache.get(spec.path);
+        if (!baseData) {
+          const res = await fetch(spec.path, { cache: 'default' });
+          if (!res.ok) throw Error('예시 데이터를 불러오지 못했어요. (HTTP ' + res.status + ')');
+          baseData = await res.json();
+          sampleGuideCache.set(spec.path, baseData);
+        }
+        samplePreviewRecord = JSON.parse(JSON.stringify(baseData));
+        samplePreviewRecord.id = spec.id;
+        currentTripId = samplePreviewRecord.id;
+        currentTripData = samplePreviewRecord.data;
+        renderGuidebookView();
+        showToast(`👀 ${spec.label} 예시 체험 모드입니다. 자유롭게 수정해 보셔도 저장되거나 크레딧이 차감되지 않아요.`);
+      } catch (e) {
+        showToast('예시 가이드북을 열지 못했어요: ' + (typeof wizardError === 'function' ? wizardError(e) : (e.message || e)), true);
+      } finally {
+        sampleGuideLoading = false;
+      }
+    }
+
+    async function copySampleToMyTrips() {
+      if (!isSamplePreviewActive() || !samplePreviewRecord || working || liveSharing) return;
+      if (!(await checkOwnedTripLimit('예시 여행을 내 여행으로 복사하려면'))) return;
+      try {
+        const cloned = backupRecord(samplePreviewRecord);
+        const now = Date.now();
+        const baseTitle = String(cloned.data?.tripMeta?.title || '맞춤 여행 가이드북').trim();
+        cloned.id = 'trip_copy_' + liveRandom(18);
+        cloned.createdAt = new Date(now).toISOString();
+        cloned.updatedAt = now;
+        cloned.data.tripMeta = { ...(cloned.data.tripMeta || {}), title: ensureUniqueTripTitle(baseTitle) };
+        samplePreviewRecord = null;
+        upsertTrip(cloned);
+        openSavedTrip(cloned.id);
+        showToast(`✅ '${cloned.data.tripMeta.title}'을(를) 내 여행 목록에 복사했어요!`);
+      } catch (e) {
+        showToast('내 여행으로 복사하지 못했어요: ' + (typeof wizardError === 'function' ? wizardError(e) : (e.message || e)), true);
+      }
+    }
+
     function upsertTrip(record) {
+      if (record && isSampleTripId(record.id)) {
+        samplePreviewRecord = { ...record, updatedAt: Date.now() };
+        if (currentTripId === record.id && samplePreviewRecord.data) currentTripData = samplePreviewRecord.data;
+        return;
+      }
       const list = getSavedTrips();
       const idx = list.findIndex(t => t.id === record.id);
       const before = idx >= 0 ? list[idx] : null;
@@ -156,6 +245,7 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
 
     function getCurrentTripRecord() {
       if (!currentTripId) return null;
+      if (isSampleTripId(currentTripId)) return samplePreviewRecord;
       return getSavedTrips().find(t => t.id === currentTripId) || null;
     }
 
@@ -169,6 +259,7 @@ ${actionLabel} 홈 화면에서 필요 없는 기존 여행을 1개 이상 삭�
     }
     function showHomeView() {
       resetTimelineDraft();
+      samplePreviewRecord = null;
       if(typeof stopTranslatorVoiceInput==="function")stopTranslatorVoiceInput(true);
       if(titleEditId)finishGuideTitleEdit(true);
       liveStop();
@@ -360,6 +451,7 @@ function backupRecord(r){
 function shareAllGuidebooks(){return openGuidebookShare(null)}
 async function openGuidebookShare(id=null){
  if(working||liveSharing)return;
+ if(id!==null&&isSampleTripId(id)){blockSampleOnlyFeature('실시간 공유');return;}
  const all=id===null;
  const trips=all
   ?getSavedTrips().filter(t=>guideShareRole(t.id)==='owner')
@@ -389,6 +481,7 @@ async function openGuidebookShare(id=null){
 async function duplicateTrip(id=null,openAfter=true){
  if(working||liveSharing)return;
  const targetId=id??currentTripId;
+ if(isSampleTripId(targetId))return copySampleToMyTrips();
  const rec=getSavedTrips().find(t=>t.id===targetId);
  if(!rec)return showToast('복제할 가이드북을 찾을 수 없어요.',true);
  const role=guideShareRole(rec.id);

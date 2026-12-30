@@ -379,6 +379,7 @@ async function callSelectedAiVisionApi(provider,apiKey,prompt,base64Data,mimeTyp
     }
 
     async function triggerScreenshotExtract(targetType) {
+      if (targetType === 'tab-booking' && blockSampleOnlyFeature('AI 예약 스크린샷 자동 입력')) return;
       const id=targetType==='tab-booking'?currentTripId:updating?.id;
       if(id&&!mayEditGuide(id))return;
       const apiKey = id?await guideActionKey('edit',id):availableKey();

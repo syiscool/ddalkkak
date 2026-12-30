@@ -294,7 +294,7 @@
 
     let stRateFetchingTripId = null;
     async function fetchSettlementDailyRatesIfNeeded(rec) {
-      if (!rec?.settlement) return;
+      if (!rec?.settlement || isSampleTripId(rec.id)) return;
       const today = new Date().toISOString().slice(0, 10);
       if (rec.settlement.rateFetchedDate === today || rec.settlement.rateUserEdited || stRateFetchingTripId === rec.id) return;
       stRateFetchingTripId = rec.id;
@@ -822,6 +822,7 @@
     }
 
     function openStPhotoModal() {
+      if (blockSampleOnlyFeature('AI 영수증 사진 추출')) return;
       const dlg = document.getElementById('st-photo-dialog');
       if (!dlg) return;
       if (!stPhotoState.bound && typeof bindSafeBackdropClose === 'function') {
@@ -859,6 +860,7 @@
     }
 
     async function handleStReceiptFile(file) {
+      if (blockSampleOnlyFeature('AI 영수증 사진 추출')) return;
       if (!file) return;
       const apiKey = await guideActionKey('receipt',currentTripId);
       if (isProxyKey(apiKey) && !(await ensureProxyReadyForAction('utility'))) return;

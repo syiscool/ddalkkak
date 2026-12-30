@@ -1,4 +1,5 @@
 function openWizard(mode='international',step=1,r=null){
+ if(r&&isSampleTripId(r.id)){blockSampleOnlyFeature('AI 가이드북 재설계');return;}
  if(r&&!mayEditGuide(r.id))return;
  if(working)return;
  if(!r&&getOwnedTrips().length>=MAX_OWNED_TRIPS){
@@ -129,7 +130,7 @@ function collectWizardPayload(){
  p.area=p.hotels.filter(h=>h.areaOnly).map(h=>h.name+' ('+h.checkIn+'~'+h.checkOut+')').join(', ');
  return p
 }
-function openTripEditor(id){const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(r&&mayEditGuide(r.id))openWizard(r.mode,1,r)}
+function openTripEditor(id){if(isSampleTripId(id??currentTripId)){blockSampleOnlyFeature('AI 일정 재설계');return;}const r=id==null?getCurrentTripRecord():getSavedTrips().find(t=>t.id===id);if(r&&mayEditGuide(r.id))openWizard(r.mode,1,r)}
 function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.endDate)-Date.parse(p.startDate))/86400000)+'박 '+(1+(Date.parse(p.endDate)-Date.parse(p.startDate))/86400000)+'일'}
 
     function startWizard(mode = 'international', startStep = 1) {
@@ -208,6 +209,7 @@ function planDates(p){return p.startDate+' ~ '+p.endDate+' · '+((Date.parse(p.e
       syncAirWrapPlacement();
       paintDomesticTickets();
       updateStep1AiStatusBadge();
+      if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
     }
 
     function goToWizardStep(step) {

@@ -1,0 +1,2137 @@
+{
+  "id": "sample_domestic_gangneung",
+  "mode": "domestic",
+  "createdAt": "2027-01-01T00:00:00.000Z",
+  "updatedAt": 1798761600000,
+  "data": {
+    "tripMeta": {
+      "title": "강릉 아이 동반 2박 3일 여행",
+      "countryFlag": "🇰🇷",
+      "dateRange": "2027-05-01 ~ 2027-05-03 · 2박 3일",
+      "travelers": "성인 2명 · 영유아 1명",
+      "currency": "KRW (원)",
+      "mealRhythm": "하루 3끼 · 정석 리듬 (아침·점심·저녁 + 매 끼니 카페 추천)"
+    },
+    "planInput": {
+      "mode": "domestic",
+      "destination": "강릉",
+      "origin": "부산역",
+      "startDate": "2027-05-01",
+      "endDate": "2027-05-03",
+      "guests": {
+        "adult": 2,
+        "child": 0,
+        "infant": 1
+      },
+      "guestText": "성인 2명 · 영유아 1명",
+      "themes": [
+        "아이와 함께하는 여행",
+        "미식 · 로컬맛집 투어"
+      ],
+      "flightsOut": [],
+      "flightsIn": [],
+      "transports": [],
+      "rentalPickup": "",
+      "rentalReturn": "",
+      "rentalPickupPlace": "",
+      "rentalReturnPlace": "",
+      "rentalNote": "",
+      "rentalCode": "",
+      "domTransportNote": "",
+      "hotels": [
+        {
+          "name": "세인트존스 호텔 강릉",
+          "areaOnly": false,
+          "checkIn": "2027-05-01",
+          "checkOut": "2027-05-03",
+          "breakfast": true,
+          "dinner": false,
+          "bookingCode": ""
+        }
+      ],
+      "autoAiAll": false,
+      "pace": "여유롭게 (휴식·유모차·부모님 배려)",
+      "anchors": [
+        {
+          "date": "2027-05-01",
+          "timeSlot": "오후",
+          "place": "경포해변",
+          "activity": "해변 산책 및 카페"
+        },
+        {
+          "date": "2027-05-02",
+          "timeSlot": "오전",
+          "place": "아르떼뮤지엄 강릉",
+          "activity": "실내 미디어아트 관람"
+        }
+      ],
+      "rhythm": "하루 3끼 · 정석 리듬 (아침·점심·저녁 + 매 끼니 카페 추천)",
+      "foodLike": "",
+      "foodAvoid": "",
+      "specialNotes": "",
+      "air": 0,
+      "train": 0,
+      "bus": 0,
+      "rent": 0,
+      "stay": 2,
+      "out": [],
+      "in": [],
+      "area": "",
+      "domesticTickets": {}
+    },
+    "timelineDays": [
+      {
+        "day": 1,
+        "dateLabel": "5/1(토)",
+        "themeTitle": "강릉 도착 및 경포해변 산책",
+        "mapStops": [
+          {
+            "order": 1,
+            "name": "강릉역",
+            "time": "12:00",
+            "lat": 37.7774,
+            "lng": 128.8921,
+            "note": "KTX 하차 및 짐 보관"
+          },
+          {
+            "order": 2,
+            "name": "경포해변",
+            "time": "15:00",
+            "lat": 37.7981,
+            "lng": 128.9022,
+            "note": "해변 산책 및 카페"
+          },
+          {
+            "order": 3,
+            "name": "세인트존스 호텔",
+            "time": "17:30",
+            "lat": 37.7891,
+            "lng": 128.9142,
+            "note": "체크인 및 휴식"
+          }
+        ],
+        "events": [
+          {
+            "time": "08:00 ~ 11:30",
+            "badge": "🚆 이동",
+            "title": "부산역 출발 강릉행 이동",
+            "desc": "부산역에서 KTX를 타고 강릉역으로 이동합니다.",
+            "transit": {
+              "mode": "KTX",
+              "route": "부산역 → 강릉역",
+              "duration": "약 3시간 30분",
+              "tip": "영유아 동반 시 KTX 유아동반석을 이용하세요."
+            },
+            "tips": [
+              "기차 내에서 아이가 지루해하지 않도록 간식을 준비하세요."
+            ],
+            "areaName": "강릉역",
+            "basePoint": "강릉역",
+            "places": []
+          },
+          {
+            "time": "11:30 ~ 12:30",
+            "badge": "🍽️ 식당",
+            "title": "강릉역 인근 현지 맛집 점심 식사",
+            "desc": "강릉역 주변 로컬 식당에서 아이와 함께 먹기 좋은 메뉴로 점심을 해결합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "강릉역 → 인근 식당",
+              "duration": "약 10분",
+              "tip": "유모차 진입이 가능한 식당을 선택합니다."
+            },
+            "tips": [
+              "아이가 먹기 좋은 순한 메뉴를 함께 주문하세요."
+            ],
+            "areaName": "강릉역",
+            "basePoint": "강릉역",
+            "places": [
+              {
+                "name": "강릉불고기 본점",
+                "localName": "강릉불고기 본점",
+                "localArea": "강원특별자치도 강릉시 풍호길 270",
+                "branch": "",
+                "areaKo": "강릉시",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7491455559,
+                "lng": 128.9597848681,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B6%88%EA%B3%A0%EA%B8%B0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉불고기 본점",
+                "groundedMapsPlaceId": "tour:2930038",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "아이와 함께 방문하기 좋은 부드러운 불고기 전문점입니다.",
+                "tip": "대기가 있을 수 있으니 미리 확인하세요.",
+                "distance": "차량 약 15분",
+                "cuisine": "불고기",
+                "mapQuery": "강릉불고기 본점 강원특별자치도 강릉시 풍호길 270"
+              },
+              {
+                "name": "강릉짬뽕순두부 동화가든 본점",
+                "localName": "강릉짬뽕순두부 동화가든 본점",
+                "localArea": "강원특별자치도 강릉시 초당순두부길77번길 15",
+                "branch": "",
+                "areaKo": "초당동",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7911701185,
+                "lng": 128.9146684583,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A7%AC%EB%BD%95%EC%88%9C%EB%91%90%EB%B6%80%20%EB%8F%99%ED%99%94%EA%B0%80%EB%93%A0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉짬뽕순두부 동화가든 본점",
+                "groundedMapsPlaceId": "tour:623223",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "얼큰하고 진한 국물의 짬뽕순두부를 맛볼 수 있는 곳입니다.",
+                "tip": "인기가 많아 이른 방문을 추천합니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "순두부",
+                "mapQuery": "강릉짬뽕순두부 동화가든 본점 강원특별자치도 강릉시 초당순두부길77번길 15"
+              },
+              {
+                "name": "강릉 초당찰떡",
+                "localName": "강릉 초당찰떡",
+                "localArea": "강원특별자치도 강릉시 초당순두부길77번길 20",
+                "branch": "",
+                "areaKo": "초당동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7914089829,
+                "lng": 128.9148962066,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%20%EC%B4%88%EB%8B%B9%EC%B0%B0%EB%96%A1",
+                "groundedMapsTitle": "강릉 초당찰떡",
+                "groundedMapsPlaceId": "tour:2930172",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "식사 후 가볍게 즐기기 좋은 쫄깃한 찰떡 디저트 카페입니다.",
+                "tip": "아이 영양 간식으로 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "떡",
+                "mapQuery": "강릉 초당찰떡 강원특별자치도 강릉시 초당순두부길77번길 20"
+              }
+            ]
+          },
+          {
+            "time": "12:30 ~ 13:00",
+            "badge": "☕ 카페",
+            "title": "강릉역 인근 카페",
+            "desc": "점심 식사 후 가벼운 커피와 음료를 즐깁니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당 → 인근 카페",
+              "duration": "약 5분",
+              "tip": "테이크아웃도 좋습니다."
+            },
+            "tips": [
+              "카페 내 아동 의자 유무를 확인하세요."
+            ],
+            "areaName": "강릉역",
+            "basePoint": "강릉역",
+            "places": [
+              {
+                "name": "강릉빵다방",
+                "localName": "강릉빵다방",
+                "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+                "branch": "",
+                "areaKo": "포남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7690066794,
+                "lng": 128.9181158812,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+                "groundedMapsTitle": "강릉빵다방",
+                "groundedMapsPlaceId": "tour:3443739",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "다양한 크림빵으로 유명한 지역 베이커리 카페입니다.",
+                "tip": "시그니처 빵은 조기 품절될 수 있습니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "베이커리",
+                "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+              },
+              {
+                "name": "강릉커피빵 본점",
+                "localName": "강릉커피빵 본점",
+                "localArea": "강원특별자치도 강릉시 창해로350번길 29 (강문동)",
+                "branch": "",
+                "areaKo": "강문동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7965604459,
+                "lng": 128.9170605473,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%BB%A4%ED%94%BC%EB%B9%B5%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉커피빵 본점",
+                "groundedMapsPlaceId": "tour:2891837",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "커피 향이 가득한 기념품 겸 간식용 빵을 판매하는 곳입니다.",
+                "tip": "선물용으로 포장하기 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "베이커리",
+                "mapQuery": "강릉커피빵 본점 강원특별자치도 강릉시 창해로350번길 29 (강문동)"
+              }
+            ]
+          },
+          {
+            "time": "13:00 ~ 15:00",
+            "badge": "🚆 이동",
+            "title": "경포해변으로 이동",
+            "desc": "버스를 이용하여 경포해변 근처로 이동합니다.",
+            "transit": {
+              "mode": "버스",
+              "route": "강릉역 버스정류장 → 경포해변",
+              "duration": "약 30분",
+              "tip": "저상버스 시간을 확인하면 편리합니다."
+            },
+            "tips": [
+              "창밖 풍경을 보며 아이와 즐겁게 이동하세요."
+            ],
+            "areaName": "경포해변",
+            "basePoint": "경포해변",
+            "places": []
+          },
+          {
+            "time": "15:00 ~ 17:00",
+            "badge": "🪂 액티비티",
+            "title": "경포해변 산책 및 카페",
+            "desc": "푸른 동해 바다를 보며 해변을 산책하고 오션뷰 카페에서 휴식합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "경포해변 일대",
+              "duration": "약 2시간",
+              "tip": "바닷바람이 쌀쌀할 수 있어 겉옷을 챙기세요."
+            },
+            "tips": [
+              "모래사장에서는 유모차보다는 아기띠가 유용할 수 있습니다."
+            ],
+            "areaName": "경포해변",
+            "basePoint": "경포해변",
+            "places": [
+              {
+                "name": "보사노바 커피로스터스 강릉점",
+                "localName": "보사노바 커피로스터스 강릉점",
+                "localArea": "강원특별자치도 강릉시 창해로14번길 28",
+                "branch": "",
+                "areaKo": "강릉시 안현동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7720425409,
+                "lng": 128.9478380797,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EB%B3%B4%EC%82%AC%EB%85%B8%EB%B0%94%20%EC%BB%A4%ED%94%BC%EB%A1%9C%EC%8A%A4%ED%84%B0%EC%8A%A4%20%EA%B0%95%EB%A6%89%EC%A0%90",
+                "groundedMapsTitle": "보사노바 커피로스터스 강릉점",
+                "groundedMapsPlaceId": "tour:2922605",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "경포해변 근처에서 오션뷰를 즐기며 커피를 마시기 좋은 로스터리 카페입니다.",
+                "tip": "창가 자리에 앉아 바다를 감상해 보세요.",
+                "distance": "차량 약 5분",
+                "cuisine": "카페",
+                "mapQuery": "보사노바 커피로스터스 강릉점 강원특별자치도 강릉시 창해로14번길 28"
+              }
+            ]
+          },
+          {
+            "time": "17:00 ~ 17:30",
+            "badge": "🏨 숙소",
+            "title": "세인트존스 호텔 체크인",
+            "desc": "호텔로 이동하여 체크인 후 객실에 여정을 풉니다.",
+            "transit": {
+              "mode": "도보/택시",
+              "route": "경포해변 → 세인트존스 호텔",
+              "duration": "약 15분",
+              "tip": "해변을 따라 가벼운 도보 이동이 가능합니다."
+            },
+            "tips": [
+              "체크인 시 유아용 어메니티를 확인하세요."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": []
+          },
+          {
+            "time": "18:30 ~ 20:00",
+            "badge": "🍽️ 식당",
+            "title": "호텔 인근 로컬 맛집 저녁 식사",
+            "desc": "강릉의 대표 향토 음식을 맛볼 수 있는 인근 식당에서 저녁을 먹습니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "호텔 → 인근 식당",
+              "duration": "약 10분",
+              "tip": "아이와 함께 걷기 좋은 거리입니다."
+            },
+            "tips": [
+              "자극적이지 않은 메뉴를 함께 고려하세요."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": [
+              {
+                "name": "강릉불고기 본점",
+                "localName": "강릉불고기 본점",
+                "localArea": "강원특별자치도 강릉시 풍호길 270",
+                "branch": "",
+                "areaKo": "강릉시",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7491455559,
+                "lng": 128.9597848681,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B6%88%EA%B3%A0%EA%B8%B0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉불고기 본점",
+                "groundedMapsPlaceId": "tour:2930038",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "아이와 함께 방문하기 좋은 부드러운 불고기 전문점입니다.",
+                "tip": "아이와 함께라면 촉촉한 불고기를 추천합니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "불고기",
+                "mapQuery": "강릉불고기 본점 강원특별자치도 강릉시 풍호길 270"
+              },
+              {
+                "name": "강릉한우마크나인",
+                "localName": "강릉한우마크나인",
+                "localArea": "강원특별자치도 강릉시 경강로2255번길 13",
+                "branch": "",
+                "areaKo": "강릉시",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7659810392,
+                "lng": 128.9075766894,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%ED%95%9C%EC%9A%B0%EB%A7%88%ED%81%AC%EB%82%98%EC%9D%B8",
+                "groundedMapsTitle": "강릉한우마크나인",
+                "groundedMapsPlaceId": "tour:2995934",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "온 가족이 함께 즐기기 좋은 고품격 한우 구이 전문점입니다.",
+                "tip": "저녁 식사로 든든하게 즐기기 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "한우",
+                "mapQuery": "강릉한우마크나인 강원특별자치도 강릉시 경강로2255번길 13"
+              },
+              {
+                "name": "강릉커피빵 본점",
+                "localName": "강릉커피빵 본점",
+                "localArea": "강원특별자치도 강릉시 창해로350번길 29 (강문동)",
+                "branch": "",
+                "areaKo": "강문동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7965604459,
+                "lng": 128.9170605473,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%BB%A4%ED%94%BC%EB%B9%B5%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉커피빵 본점",
+                "groundedMapsPlaceId": "tour:2891837",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "강릉을 대표하는 특색 있는 커피빵을 맛볼 수 있는 곳입니다.",
+                "tip": "가볍게 디저트를 포장하기 좋습니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "베이커리",
+                "mapQuery": "강릉커피빵 본점 강원특별자치도 강릉시 창해로350번길 29 (강문동)"
+              }
+            ]
+          },
+          {
+            "time": "20:00 ~ 20:30",
+            "badge": "☕ 카페",
+            "title": "호텔 인근 디저트 카페",
+            "desc": "저녁 식사 후 가벼운 디저트와 음료를 즐깁니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당 → 카페",
+              "duration": "약 5분",
+              "tip": "숙소로 돌아가는 길목의 카페를 이용합니다."
+            },
+            "tips": [
+              "디카페인 메뉴가 있는 곳을 선택하세요."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": [
+              {
+                "name": "강릉빵다방",
+                "localName": "강릉빵다방",
+                "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+                "branch": "",
+                "areaKo": "포남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7690066794,
+                "lng": 128.9181158812,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+                "groundedMapsTitle": "강릉빵다방",
+                "groundedMapsPlaceId": "tour:3443739",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "부드러운 크림이 가득한 빵으로 유명한 인기 디저트 카페입니다.",
+                "tip": "늦은 시간에 방문하면 인기 메뉴가 조기 품절될 수 있습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "베이커리",
+                "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+              },
+              {
+                "name": "강릉 초당찰떡",
+                "localName": "강릉 초당찰떡",
+                "localArea": "강원특별자치도 강릉시 초당순두부길77번길 20",
+                "branch": "",
+                "areaKo": "초당동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7914089829,
+                "lng": 128.9148962066,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%20%EC%B4%88%EB%8B%B9%EC%B0%B0%EB%96%A1",
+                "groundedMapsTitle": "강릉 초당찰떡",
+                "groundedMapsPlaceId": "tour:2930172",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "쫄깃한 식감이 일품인 전통 찰떡을 맛볼 수 있는 곳입니다.",
+                "tip": "호텔에서 가볍게 즐기는 간식으로 좋습니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "떡",
+                "mapQuery": "강릉 초당찰떡 강원특별자치도 강릉시 초당순두부길77번길 20"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": 2,
+        "dateLabel": "5/2(일)",
+        "themeTitle": "아르떼뮤지엄 관람 및 미식 투어",
+        "mapStops": [
+          {
+            "order": 1,
+            "name": "아르떼뮤지엄 강릉",
+            "time": "10:00",
+            "lat": 37.7712,
+            "lng": 128.8715,
+            "note": "미디어아트 관람"
+          },
+          {
+            "order": 2,
+            "name": "초당순두부마을",
+            "time": "12:30",
+            "lat": 37.7882,
+            "lng": 128.9081,
+            "note": "점심 식사"
+          },
+          {
+            "order": 3,
+            "name": "안목해변 카페거리",
+            "time": "15:00",
+            "lat": 37.7645,
+            "lng": 128.9452,
+            "note": "오션뷰 카페"
+          }
+        ],
+        "events": [
+          {
+            "time": "08:30 ~ 09:30",
+            "badge": "🍽️ 식당",
+            "title": "호텔 조식 뷔페",
+            "desc": "세인트존스 호텔 내 조식당에서 든든하게 아침을 시작합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "객실 → 조식당",
+              "duration": "약 5분",
+              "tip": "아침 시간 혼잡을 피해 조금 일찍 방문하세요."
+            },
+            "tips": [
+              "유아용 식기가 잘 구비되어 있습니다."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": []
+          },
+          {
+            "time": "09:30 ~ 10:00",
+            "badge": "☕ 카페",
+            "title": "호텔 내 카페 모닝 커피",
+            "desc": "조식 후 가볍게 모닝 커피를 즐깁니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "조식당 → 호텔 로비 카페",
+              "duration": "약 3분",
+              "tip": "여유로운 오전 시간을 보냅니다."
+            },
+            "tips": [
+              "테이크아웃하여 이동 준비를 합니다."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": []
+          },
+          {
+            "time": "10:00 ~ 12:00",
+            "badge": "🪂 액티비티",
+            "title": "아르떼뮤지엄 강릉 관람",
+            "desc": "화려한 빛과 소리로 채워진 실내 미디어아트 전시를 관람합니다.",
+            "transit": {
+              "mode": "택시",
+              "route": "세인트존스 호텔 → 아르떼뮤지엄",
+              "duration": "약 20분",
+              "tip": "아이와 함께 이동 시 택시가 가장 편리합니다."
+            },
+            "tips": [
+              "내부가 어두우니 아이의 손을 꼭 잡고 관람하세요."
+            ],
+            "areaName": "초당동",
+            "basePoint": "아르떼뮤지엄 강릉",
+            "places": []
+          },
+          {
+            "time": "12:00 ~ 13:30",
+            "badge": "🍽️ 식당",
+            "title": "초당순두부마을 점심 식사",
+            "desc": "고소하고 부드러운 초당순두부로 건강한 점심을 즐깁니다.",
+            "transit": {
+              "mode": "택시",
+              "route": "아르떼뮤지엄 → 초당순두부마을",
+              "duration": "약 15분",
+              "tip": "점심 피크시간에는 대기가 있을 수 있습니다."
+            },
+            "tips": [
+              "아이에게 하얀 순두부를 덜어주기 좋습니다."
+            ],
+            "areaName": "초당동",
+            "basePoint": "초당순두부마을",
+            "places": [
+              {
+                "name": "강릉짬뽕순두부 동화가든 본점",
+                "localName": "강릉짬뽕순두부 동화가든 본점",
+                "localArea": "강원특별자치도 강릉시 초당순두부길77번길 15",
+                "branch": "",
+                "areaKo": "초당동",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7911701185,
+                "lng": 128.9146684583,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A7%AC%EB%BD%95%EC%88%9C%EB%91%90%EB%B6%80%20%EB%8F%99%ED%99%94%EA%B0%80%EB%93%A0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉짬뽕순두부 동화가든 본점",
+                "groundedMapsPlaceId": "tour:623223",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "얼큰한 짬뽕순두부로 유명한 초당순두부마을의 대표 맛집입니다.",
+                "tip": "대기가 길 수 있으니 미리 번호표를 확인하세요.",
+                "distance": "도보 약 5분",
+                "cuisine": "순두부요리",
+                "mapQuery": "강릉짬뽕순두부 동화가든 본점 강원특별자치도 강릉시 초당순두부길77번길 15"
+              },
+              {
+                "name": "강릉불고기 본점",
+                "localName": "강릉불고기 본점",
+                "localArea": "강원특별자치도 강릉시 풍호길 270",
+                "branch": "",
+                "areaKo": "강동면",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7491455559,
+                "lng": 128.9597848681,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B6%88%EA%B3%A0%EA%B8%B0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉불고기 본점",
+                "groundedMapsPlaceId": "tour:2930038",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "아이와 함께 방문하기 좋은 달콤하고 부드러운 산더미 불고기 전문점입니다.",
+                "tip": "아이 동반 가족 단위 손님에게 특히 추천합니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "한식",
+                "mapQuery": "강릉불고기 본점 강원특별자치도 강릉시 풍호길 270"
+              },
+              {
+                "name": "강릉 초당찰떡",
+                "localName": "강릉 초당찰떡",
+                "localArea": "강원특별자치도 강릉시 초당순두부길77번길 20",
+                "branch": "",
+                "areaKo": "초당동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7914089829,
+                "lng": 128.9148962066,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%20%EC%B4%88%EB%8B%B9%EC%B0%B0%EB%96%A1",
+                "groundedMapsTitle": "강릉 초당찰떡",
+                "groundedMapsPlaceId": "tour:2930172",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "달콤하고 쫄깃한 찰떡 디저트를 맛볼 수 있는 아늑한 공간입니다.",
+                "tip": "식후 가벼운 간식으로 즐기기 좋습니다.",
+                "distance": "도보 약 3분",
+                "cuisine": "떡·디저트",
+                "mapQuery": "강릉 초당찰떡 강원특별자치도 강릉시 초당순두부길77번길 20"
+              }
+            ]
+          },
+          {
+            "time": "13:30 ~ 14:00",
+            "badge": "☕ 카페",
+            "title": "초당동 특색 카페",
+            "desc": "순두부젤라또 등 강릉 특산 디저트를 맛봅니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당 → 인근 카페",
+              "duration": "약 5분",
+              "tip": "마을 내 도보 이동이 가능합니다."
+            },
+            "tips": [
+              "아이가 좋아하는 아이스크림 메뉴가 인기입니다."
+            ],
+            "areaName": "초당동",
+            "basePoint": "초당순두부마을",
+            "places": [
+              {
+                "name": "강릉빵다방",
+                "localName": "강릉빵다방",
+                "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+                "branch": "",
+                "areaKo": "포남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7690066794,
+                "lng": 128.9181158812,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+                "groundedMapsTitle": "강릉빵다방",
+                "groundedMapsPlaceId": "tour:3443739",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "부드러운 크림이 가득 든 빵으로 유명한 베이커리 카페입니다.",
+                "tip": "대표 메뉴인 인절미빵을 맛보세요.",
+                "distance": "차량 약 10분",
+                "cuisine": "베이커리",
+                "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+              },
+              {
+                "name": "보사노바 커피로스터스 강릉점",
+                "localName": "보사노바 커피로스터스 강릉점",
+                "localArea": "강원특별자치도 강릉시 창해로14번길 28",
+                "branch": "",
+                "areaKo": "견소동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7720425409,
+                "lng": 128.9478380797,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EB%B3%B4%EC%82%AC%EB%85%B8%EB%B0%94%20%EC%BB%A4%ED%94%BC%EB%A1%9C%EC%8A%A4%ED%84%B0%EC%8A%A4%20%EA%B0%95%EB%A6%89%EC%A0%90",
+                "groundedMapsTitle": "보사노바 커피로스터스 강릉점",
+                "groundedMapsPlaceId": "tour:2922605",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "탁 트인 오션뷰를 감상하며 향긋한 스페셜티 커피를 즐길 수 있는 곳입니다.",
+                "tip": "루프탑 공간에서 바다를 배경으로 사진을 남겨보세요.",
+                "distance": "차량 약 15분",
+                "cuisine": "카페",
+                "mapQuery": "보사노바 커피로스터스 강릉점 강원특별자치도 강릉시 창해로14번길 28"
+              }
+            ]
+          },
+          {
+            "time": "14:00 ~ 15:00",
+            "badge": "🚆 이동",
+            "title": "안목해변 카페거리로 이동",
+            "desc": "택시를 타고 바다뷰가 아름다운 안목해변으로 이동합니다.",
+            "transit": {
+              "mode": "택시",
+              "route": "초당순두부마을 → 안목해변",
+              "duration": "약 15분",
+              "tip": "해안 도로를 따라 달리는 경치가 좋습니다."
+            },
+            "tips": [
+              "이동 중 아이가 잠시 낮잠을 잘 수 있습니다."
+            ],
+            "areaName": "안목해변",
+            "basePoint": "안목해변 카페거리",
+            "places": [
+              {
+                "name": "강릉빵다방",
+                "localName": "강릉빵다방",
+                "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+                "branch": "",
+                "areaKo": "포남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7690066794,
+                "lng": 128.9181158812,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+                "groundedMapsTitle": "강릉빵다방",
+                "groundedMapsPlaceId": "tour:3443739",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "아이와 함께 즐기기 좋은 부드러운 빵이 유명한 베이커리 카페입니다.",
+                "tip": "대표 메뉴는 일찍 품절될 수 있습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "베이커리",
+                "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+              },
+              {
+                "name": "강릉커피빵 본점",
+                "localName": "강릉커피빵 본점",
+                "localArea": "강원특별자치도 강릉시 창해로350번길 29 (강문동)",
+                "branch": "",
+                "areaKo": "강문동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7965604459,
+                "lng": 128.9170605473,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%BB%A4%ED%94%BC%EB%B9%B5%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉커피빵 본점",
+                "groundedMapsPlaceId": "tour:2891837",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "기념품으로 좋은 고소한 커피빵을 맛볼 수 있는 카페입니다.",
+                "tip": "선물용 세트를 함께 구매하기 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "카페",
+                "mapQuery": "강릉커피빵 본점 강원특별자치도 강릉시 창해로350번길 29 (강문동)"
+              }
+            ]
+          },
+          {
+            "time": "15:00 ~ 17:00",
+            "badge": "☕ 카페",
+            "title": "안목해변 오션뷰 카페 투어",
+            "desc": "탁 트인 바다를 조망하며 여유로운 오후 커피 타임을 가집니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "안목해변 일대",
+              "duration": "약 2시간",
+              "tip": "유모차 진입이 편한 대형 카페를 추천합니다."
+            },
+            "tips": [
+              "루프탑 이용 시 안전에 유의하세요."
+            ],
+            "areaName": "안목해변",
+            "basePoint": "안목해변 카페거리",
+            "places": [
+              {
+                "name": "보사노바 커피로스터스 강릉점",
+                "localName": "보사노바 커피로스터스 강릉점",
+                "localArea": "강원특별자치도 강릉시 창해로14번길 28",
+                "branch": "",
+                "areaKo": "안목해변",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7720425409,
+                "lng": 128.9478380797,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EB%B3%B4%EC%82%AC%EB%85%B8%EB%B0%94%20%EC%BB%A4%ED%94%BC%EB%A1%9C%EC%8A%A4%ED%84%B0%EC%8A%A4%20%EA%B0%95%EB%A6%89%EC%A0%90",
+                "groundedMapsTitle": "보사노바 커피로스터스 강릉점",
+                "groundedMapsPlaceId": "tour:2922605",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "탁 트인 오션뷰를 감상하며 여유롭게 커피를 마실 수 있는 곳입니다.",
+                "tip": "루프탑에서 바다를 배경으로 사진을 남겨보세요.",
+                "distance": "도보 약 5분",
+                "cuisine": "커피·디저트",
+                "mapQuery": "보사노바 커피로스터스 강릉점 강원특별자치도 강릉시 창해로14번길 28"
+              },
+              {
+                "name": "강릉샌드 본점",
+                "localName": "강릉샌드 본점",
+                "localArea": "강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층",
+                "branch": "",
+                "areaKo": "성남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7527782876,
+                "lng": 128.8992326459,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉샌드 본점",
+                "groundedMapsPlaceId": "tour:3019876",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "달콤하고 부드러운 샌드 디저트를 즐길 수 있는 전문점입니다.",
+                "tip": "아이와 함께 먹기 좋은 간식으로 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "디저트",
+                "mapQuery": "강릉샌드 본점 강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층"
+              }
+            ]
+          },
+          {
+            "time": "17:30 ~ 19:00",
+            "badge": "🍽️ 식당",
+            "title": "강릉항 및 인근 해변 저녁 식사",
+            "desc": "싱싱한 해산물 또는 아이가 먹기 좋은 생선구이로 저녁을 해결합니다.",
+            "transit": {
+              "mode": "도보/택시",
+              "route": "안목해변 → 인근 식당",
+              "duration": "약 10분",
+              "tip": "바다를 보며 식사할 수 있는 곳이 많습니다."
+            },
+            "tips": [
+              "생선구이는 아이 반찬으로 훌륭합니다."
+            ],
+            "areaName": "안목해변",
+            "basePoint": "안목해변 카페거리",
+            "places": [
+              {
+                "name": "강릉풍년갈비",
+                "localName": "강릉풍년갈비",
+                "localArea": "강원특별자치도 강릉시 강릉대로587번길 10-5",
+                "branch": "",
+                "areaKo": "강릉대로",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7851181671,
+                "lng": 128.9193043119,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%ED%92%8D%EB%85%84%EA%B0%88%EB%B9%84",
+                "groundedMapsTitle": "강릉풍년갈비",
+                "groundedMapsPlaceId": "tour:2845698",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "아이와 함께 방문해 온 가족이 편안하게 식사하기 좋은 고깃집입니다.",
+                "tip": "자극적이지 않은 메뉴로 아이 동반 가족에게 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "갈비·한식",
+                "mapQuery": "강릉풍년갈비 강원특별자치도 강릉시 강릉대로587번길 10-5"
+              },
+              {
+                "name": "강릉불고기 본점",
+                "localName": "강릉불고기 본점",
+                "localArea": "강원특별자치도 강릉시 풍호길 270",
+                "branch": "",
+                "areaKo": "풍호길",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7491455559,
+                "lng": 128.9597848681,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B6%88%EA%B3%A0%EA%B8%B0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉불고기 본점",
+                "groundedMapsPlaceId": "tour:2930038",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "온 가족이 호불호 없이 즐길 수 있는 달콤 짭조름한 불고기 전문점입니다.",
+                "tip": "국물이 진하고 부드러워 아이 식사 메뉴로 제격입니다.",
+                "distance": "차량 약 15분",
+                "cuisine": "불고기",
+                "mapQuery": "강릉불고기 본점 강원특별자치도 강릉시 풍호길 270"
+              },
+              {
+                "name": "강릉샌드",
+                "localName": "강릉샌드",
+                "localArea": "강원특별자치도 강릉시 금성로12번길 6 103호",
+                "branch": "",
+                "areaKo": "금성로",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7550158597,
+                "lng": 128.8987572385,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C",
+                "groundedMapsTitle": "강릉샌드",
+                "groundedMapsPlaceId": "tour:2891818",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "식후 가볍게 즐기기 좋은 달콤한 디저트 카페입니다.",
+                "tip": "가볍게 테이크아웃하여 이동하기 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "디저트",
+                "mapQuery": "강릉샌드 강원특별자치도 강릉시 금성로12번길 6 103호"
+              }
+            ]
+          },
+          {
+            "time": "19:00 ~ 19:30",
+            "badge": "☕ 카페",
+            "title": "안목해변 야경 카페",
+            "desc": "밤바다를 배경으로 가벼운 음료를 마시며 하루를 마무리합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당 → 카페",
+              "duration": "약 5분",
+              "tip": "밤바다 야경이 아름다운 곳입니다."
+            },
+            "tips": [
+              "숙소로 돌아가기전 여유를 즐기세요."
+            ],
+            "areaName": "안목해변",
+            "basePoint": "안목해변 카페거리",
+            "places": [
+              {
+                "name": "강릉짬뽕순두부 동화가든 본점",
+                "localName": "강릉짬뽕순두부 동화가든 본점",
+                "localArea": "강원특별자치도 강릉시 초당순두부길77번길 15",
+                "branch": "",
+                "areaKo": "초당순두부길",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7911701185,
+                "lng": 128.9146684583,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A7%AC%EB%BD%95%EC%88%9C%EB%91%90%EB%B6%80%20%EB%8F%99%ED%99%94%EA%B0%80%EB%93%A0%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉짬뽕순두부 동화가든 본점",
+                "groundedMapsPlaceId": "tour:623223",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "안목해변 인근에서 편안하게 차 한잔의 여유를 즐길 수 있는 공간입니다.",
+                "tip": "저녁 시간대의 차분한 분위기를 즐기기 좋습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "카페",
+                "mapQuery": "강릉짬뽕순두부 동화가든 본점 강원특별자치도 강릉시 초당순두부길77번길 15"
+              },
+              {
+                "name": "강릉전복해물뚝배기",
+                "localName": "강릉전복해물뚝배기",
+                "localArea": "강원특별자치도 강릉시 창해로 361-2 (강문동) 1층",
+                "branch": "",
+                "areaKo": "강문동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7948437146,
+                "lng": 128.9171527104,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A0%84%EB%B3%B5%ED%95%B4%EB%AC%BC%EB%9A%9D%EB%B0%B0%EA%B8%B0",
+                "groundedMapsTitle": "강릉전복해물뚝배기",
+                "groundedMapsPlaceId": "tour:2774694",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "해변 인근에서 은은한 야경을 바라보며 휴식할 수 있는 곳입니다.",
+                "tip": "밤바다를 산책한 후 방문하기 좋습니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "카페",
+                "mapQuery": "강릉전복해물뚝배기 강원특별자치도 강릉시 창해로 361-2 (강문동) 1층"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "day": 3,
+        "dateLabel": "5/3(월)",
+        "themeTitle": "여유로운 오전 산책 및 부산 복귀",
+        "mapStops": [
+          {
+            "order": 1,
+            "name": "세인트존스 호텔",
+            "time": "09:00",
+            "lat": 37.7891,
+            "lng": 128.9142,
+            "note": "조식 및 체크아웃 준비"
+          },
+          {
+            "order": 2,
+            "name": "강문해변",
+            "time": "10:30",
+            "lat": 37.7912,
+            "lng": 128.9115,
+            "note": "해변 산책"
+          },
+          {
+            "order": 3,
+            "name": "강릉역",
+            "time": "13:00",
+            "lat": 37.7774,
+            "lng": 128.8921,
+            "note": "부산행 KTX 탑승"
+          }
+        ],
+        "events": [
+          {
+            "time": "08:30 ~ 09:30",
+            "badge": "🍽️ 식당",
+            "title": "호텔 조식 뷔페",
+            "desc": "여행 마지막 날 아침을 든든하게 채웁니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "객실 → 조식당",
+              "duration": "약 5분",
+              "tip": "체크아웃 전 짐을 미리 정리하세요."
+            },
+            "tips": [
+              "아이 식사 후 짐을 최종 점검합니다."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": []
+          },
+          {
+            "time": "09:30 ~ 10:00",
+            "badge": "☕ 카페",
+            "title": "호텔 로비 카페 테이크아웃",
+            "desc": "여행의 아쉬움을 달래며 모닝 커피를 마십니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "조식당 → 로비 카페",
+              "duration": "약 3분",
+              "tip": "체크아웃 전 잠시 들르기 좋습니다."
+            },
+            "tips": [
+              "이동 중 마실 음료를 챙기세요."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": [
+              {
+                "name": "보사노바 커피로스터스 강릉점",
+                "localName": "보사노바 커피로스터스 강릉점",
+                "localArea": "강원특별자치도 강릉시 창해로14번길 28",
+                "branch": "",
+                "areaKo": "창해로",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7720425409,
+                "lng": 128.9478380797,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EB%B3%B4%EC%82%AC%EB%85%B8%EB%B0%94%20%EC%BB%A4%ED%94%BC%EB%A1%9C%EC%8A%A4%ED%84%B0%EC%8A%A4%20%EA%B0%95%EB%A6%89%EC%A0%90",
+                "groundedMapsTitle": "보사노바 커피로스터스 강릉점",
+                "groundedMapsPlaceId": "tour:2922605",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "탁 트인 오션뷰와 함께 신선한 스페셜티 커피를 즐길 수 있습니다.",
+                "tip": "아침 산책 겸 들러 테이크아웃하기 좋습니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "커피",
+                "mapQuery": "보사노바 커피로스터스 강릉점 강원특별자치도 강릉시 창해로14번길 28"
+              },
+              {
+                "name": "강릉샌드 본점",
+                "localName": "강릉샌드 본점",
+                "localArea": "강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층",
+                "branch": "",
+                "areaKo": "성남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7527782876,
+                "lng": 128.8992326459,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉샌드 본점",
+                "groundedMapsPlaceId": "tour:3019876",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "고소하고 달콤한 풍미의 수제 샌드를 테이크아웃할 수 있습니다.",
+                "tip": "여행 기념 선물을 준비하기에도 좋습니다.",
+                "distance": "차량 약 15분",
+                "cuisine": "샌드",
+                "mapQuery": "강릉샌드 본점 강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층"
+              }
+            ]
+          },
+          {
+            "time": "10:00 ~ 10:30",
+            "badge": "🏨 숙소",
+            "title": "세인트존스 호텔 체크아웃",
+            "desc": "체크아웃을 진행하고 짐을 가볍게 정돈합니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "객실 → 로비",
+              "duration": "약 5분",
+              "tip": "분실물이 없는지 꼼꼼히 확인하세요."
+            },
+            "tips": [
+              "필요시 호텔 프런트에 짐을 잠시 보관할 수 있습니다."
+            ],
+            "areaName": "세인트존스 호텔",
+            "basePoint": "세인트존스 호텔 강릉",
+            "places": []
+          },
+          {
+            "time": "10:30 ~ 11:30",
+            "badge": "🪂 액티비티",
+            "title": "강문해변 산책",
+            "desc": "호텔 바로 앞 강문해변의 조형물과 바다를 배경으로 기념사진을 남깁니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "호텔 → 강문해변",
+              "duration": "약 5분",
+              "tip": "유모차 끌기 좋은 산책로가 조성되어 있습니다."
+            },
+            "tips": [
+              "예쁜 포토존에서 가족 사진을 남겨보세요."
+            ],
+            "areaName": "강문해변",
+            "basePoint": "강문해변",
+            "places": []
+          },
+          {
+            "time": "11:30 ~ 12:30",
+            "badge": "🍽️ 식당",
+            "title": "강릉역 인근 로컬 점심 식사",
+            "desc": "강릉역으로 이동하여 기차 탑승 전 여유롭게 점심 식사를 합니다.",
+            "transit": {
+              "mode": "택시",
+              "route": "강문해변 → 강릉역",
+              "duration": "약 15분",
+              "tip": "기차 시간에 늦지 않도록 미리 이동합니다."
+            },
+            "tips": [
+              "아이와 함께 먹기 편한 국밥류나 한식을 추천합니다."
+            ],
+            "areaName": "강릉역",
+            "basePoint": "강릉역",
+            "places": [
+              {
+                "name": "강릉한우마크나인",
+                "localName": "강릉한우마크나인",
+                "localArea": "강원특별자치도 강릉시 경강로2255번길 13",
+                "branch": "",
+                "areaKo": "경강로",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7659810392,
+                "lng": 128.9075766894,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%ED%95%9C%EC%9A%B0%EB%A7%88%ED%81%AC%EB%82%98%EC%9D%B8",
+                "groundedMapsTitle": "강릉한우마크나인",
+                "groundedMapsPlaceId": "tour:2995934",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "아이와 함께 든든하게 한우를 즐길 수 있는 식당입니다.",
+                "tip": "고기 질이 우수합니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "소고기",
+                "mapQuery": "강릉한우마크나인 강원특별자치도 강릉시 경강로2255번길 13"
+              },
+              {
+                "name": "강릉전복해물뚝배기",
+                "localName": "강릉전복해물뚝배기",
+                "localArea": "강원특별자치도 강릉시 창해로 361-2 (강문동) 1층",
+                "branch": "",
+                "areaKo": "강문동",
+                "tag": "식당",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7948437146,
+                "lng": 128.9171527104,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A0%84%EB%B3%B5%ED%95%B4%EB%AC%BC%EB%9A%9D%EB%B0%B0%EA%B8%B0",
+                "groundedMapsTitle": "강릉전복해물뚝배기",
+                "groundedMapsPlaceId": "tour:2774694",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "신선한 해물이 푸짐하게 들어간 뚝배기 요리 전문점입니다.",
+                "tip": "맑은 국물 메뉴를 선택할 수 있습니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "해물뚝배기",
+                "mapQuery": "강릉전복해물뚝배기 강원특별자치도 강릉시 창해로 361-2 (강문동) 1층"
+              },
+              {
+                "name": "강릉샌드 본점",
+                "localName": "강릉샌드 본점",
+                "localArea": "강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층",
+                "branch": "",
+                "areaKo": "성남동",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7527782876,
+                "lng": 128.8992326459,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C%20%EB%B3%B8%EC%A0%90",
+                "groundedMapsTitle": "강릉샌드 본점",
+                "groundedMapsPlaceId": "tour:3019876",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "달콤하고 부드러운 샌드 쿠키를 맛볼 수 있는 카페입니다.",
+                "tip": "커피와 함께 즐기기 좋습니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "디저트",
+                "mapQuery": "강릉샌드 본점 강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층"
+              }
+            ]
+          },
+          {
+            "time": "12:30 ~ 13:00",
+            "badge": "☕ 카페",
+            "title": "강릉역 대합실 인근 카페",
+            "desc": "탑승 전 잠시 숨을 고르며 음료를 마십니다.",
+            "transit": {
+              "mode": "도보",
+              "route": "식당 → 강릉역",
+              "duration": "약 5분",
+              "tip": "역 내 편의시설을 이용하기 편리합니다."
+            },
+            "tips": [
+              "기차 탑승 시간에 맞춰 이동하세요."
+            ],
+            "areaName": "강릉역",
+            "basePoint": "강릉역",
+            "places": [
+              {
+                "name": "보사노바 커피로스터스 강릉점",
+                "localName": "보사노바 커피로스터스 강릉점",
+                "localArea": "강원특별자치도 강릉시 창해로14번길 28",
+                "branch": "",
+                "areaKo": "창해로",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7720425409,
+                "lng": 128.9478380797,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EB%B3%B4%EC%82%AC%EB%85%B8%EB%B0%94%20%EC%BB%A4%ED%94%BC%EB%A1%9C%EC%8A%A4%ED%84%B0%EC%8A%A4%20%EA%B0%95%EB%A6%89%EC%A0%90",
+                "groundedMapsTitle": "보사노바 커피로스터스 강릉점",
+                "groundedMapsPlaceId": "tour:2922605",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "오션뷰를 감상하며 편안하게 커피를 마실 수 있는 카페입니다.",
+                "tip": "탁 트인 전망 자리가 인기입니다.",
+                "distance": "차량 약 10분",
+                "cuisine": "커피",
+                "mapQuery": "보사노바 커피로스터스 강릉점 강원특별자치도 강릉시 창해로14번길 28"
+              },
+              {
+                "name": "강릉샌드",
+                "localName": "강릉샌드",
+                "localArea": "강원특별자치도 강릉시 금성로12번길 6 103호",
+                "branch": "",
+                "areaKo": "금성로",
+                "tag": "카페",
+                "known": true,
+                "flags": [],
+                "chain": false,
+                "placesVerified": true,
+                "lat": 37.7550158597,
+                "lng": 128.8987572385,
+                "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C",
+                "groundedMapsTitle": "강릉샌드",
+                "groundedMapsPlaceId": "tour:2891818",
+                "dbSource": "tourapi",
+                "groundedVerified": true,
+                "desc": "여행 마무리로 기념품과 간식을 사기 좋은 장소입니다.",
+                "tip": "세트로 구매하기 편리합니다.",
+                "distance": "차량 약 5분",
+                "cuisine": "디저트",
+                "mapQuery": "강릉샌드 강원특별자치도 강릉시 금성로12번길 6 103호"
+              }
+            ]
+          },
+          {
+            "time": "13:00 ~ 17:00",
+            "badge": "🚆 이동",
+            "title": "강릉역 출발 부산역 복귀",
+            "desc": "KTX를 타고 부산역으로 안전하게 복귀합니다.",
+            "transit": {
+              "mode": "KTX",
+              "route": "강릉역 → 부산역",
+              "duration": "약 3시간 40분",
+              "tip": "돌아오는 기차 안에서 아이가 휴식을 취할 수 있게 합니다."
+            },
+            "tips": [
+              "여행의 피로가 쌓일 수 있으니 충분히 휴식하세요."
+            ],
+            "areaName": "부산역",
+            "basePoint": "강릉역",
+            "places": []
+          }
+        ]
+      }
+    ],
+    "hubPlacesData": [
+      {
+        "hubId": "input1",
+        "hubName": "세인트존스 호텔 강릉",
+        "basePoint": "세인트존스 호텔 강릉",
+        "kind": "stay",
+        "icon": "🏨",
+        "categories": {
+          "food": [
+            {
+              "name": "강릉 초당찰떡",
+              "localName": "강릉 초당찰떡",
+              "localArea": "강원특별자치도 강릉시 초당순두부길77번길 20",
+              "branch": "",
+              "areaKo": "강릉시 초당동",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7914089829,
+              "lng": 128.9148962066,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%20%EC%B4%88%EB%8B%B9%EC%B0%B0%EB%96%A1",
+              "groundedMapsTitle": "강릉 초당찰떡",
+              "groundedMapsPlaceId": "tour:2930172",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "아이와 함께 즐기기 좋은 쫄깃한 식감의 전통 찰떡 디저트 전문점입니다.",
+              "tip": "당일 소진될 수 있으니 이른 시간에 방문하세요.",
+              "distance": "차량 약 10분",
+              "cuisine": "떡·디저트",
+              "mapQuery": "강릉 초당찰떡 강원특별자치도 강릉시 초당순두부길77번길 20"
+            },
+            {
+              "name": "강릉샌드 본점",
+              "localName": "강릉샌드 본점",
+              "localArea": "강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층",
+              "branch": "",
+              "areaKo": "강릉시 성남동",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7527782876,
+              "lng": 128.8992326459,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C%20%EB%B3%B8%EC%A0%90",
+              "groundedMapsTitle": "강릉샌드 본점",
+              "groundedMapsPlaceId": "tour:3019876",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "달콤하고 고소한 풍미로 아이와 어른 모두 좋아하는 기념 디저트 맛집입니다.",
+              "tip": "선물용 패키지로 구입하기 좋습니다.",
+              "distance": "차량 약 15분",
+              "cuisine": "베이커리·디저트",
+              "mapQuery": "강릉샌드 본점 강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층"
+            }
+          ],
+          "cafe": [
+            {
+              "name": "보사노바 커피로스터스 강릉점",
+              "localName": "보사노바 커피로스터스 강릉점",
+              "localArea": "강원특별자치도 강릉시 창해로14번길 28",
+              "branch": "",
+              "areaKo": "강릉시 안현동",
+              "tag": "cafe",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7720425409,
+              "lng": 128.9478380797,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EB%B3%B4%EC%82%AC%EB%85%B8%EB%B0%94%20%EC%BB%A4%ED%94%BC%EB%A1%9C%EC%8A%A4%ED%84%B0%EC%8A%A4%20%EA%B0%95%EB%A6%89%EC%A0%90",
+              "groundedMapsTitle": "보사노바 커피로스터스 강릉점",
+              "groundedMapsPlaceId": "tour:2922605",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "탁 트인 바다 전망을 감상하며 여유로운 커피 타임을 즐길 수 있는 곳입니다.",
+              "tip": "루프탑에서 바라보는 오션뷰가 아름답습니다.",
+              "distance": "차량 약 5분",
+              "cuisine": "카페",
+              "mapQuery": "보사노바 커피로스터스 강릉점 강원특별자치도 강릉시 창해로14번길 28"
+            },
+            {
+              "name": "강릉빵다방",
+              "localName": "강릉빵다방",
+              "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+              "branch": "",
+              "areaKo": "강릉시 포남동",
+              "tag": "cafe",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7690066794,
+              "lng": 128.9181158812,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+              "groundedMapsTitle": "강릉빵다방",
+              "groundedMapsPlaceId": "tour:3443739",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "크림이 가득 찬 겉바속촉 빵으로 유명한 강릉의 대표 베이커리 카페입니다.",
+              "tip": "대표 메뉴인 인절미빵을 추천합니다.",
+              "distance": "차량 약 10분",
+              "cuisine": "베이커리",
+              "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+            }
+          ],
+          "bar": [],
+          "shopping": [],
+          "nature": [
+            {
+              "name": "강릉커피거리",
+              "localName": "강릉커피거리",
+              "localArea": "강원특별자치도 강릉시 창해로14번길 20-1",
+              "branch": "",
+              "areaKo": "강릉시 안현동",
+              "tag": "nature",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7725952414,
+              "lng": 128.9473214455,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%BB%A4%ED%94%BC%EA%B1%B0%EB%A6%AC",
+              "groundedMapsTitle": "강릉커피거리",
+              "groundedMapsPlaceId": "tour:2414791",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "안목해변을 따라 펼쳐진 아름다운 해안 길을 거닐며 산책하기 좋은 명소입니다.",
+              "tip": "바다를 보며 아이와 함께 가볍게 걷기 좋습니다.",
+              "distance": "차량 약 5분",
+              "mapQuery": "강릉커피거리 강원특별자치도 강릉시 창해로14번길 20-1"
+            },
+            {
+              "name": "하평해변(강릉)",
+              "localName": "하평해변(강릉)",
+              "localArea": "강원특별자치도 강릉시 사천면 진리해변길 155",
+              "branch": "",
+              "areaKo": "강릉시 사천면",
+              "tag": "nature",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.846,
+              "lng": 128.8701,
+              "groundedMapsUri": "https://map.naver.com/p/search/%ED%95%98%ED%8F%89%ED%95%B4%EB%B3%80(%EA%B0%95%EB%A6%89)",
+              "groundedMapsTitle": "하평해변(강릉)",
+              "groundedMapsPlaceId": "tour:585542",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "한적하고 깨끗한 모래사장과 시원한 파도소리를 만날 수 있는 자연 경관지입니다.",
+              "tip": "아이와 모래놀이를 즐기기 좋습니다.",
+              "distance": "차량 약 15분",
+              "mapQuery": "하평해변(강릉) 강원특별자치도 강릉시 사천면 진리해변길 155"
+            }
+          ],
+          "activity": [
+            {
+              "name": "[강릉 바우길 2구간] 대관령 옛길",
+              "localName": "[강릉 바우길 2구간] 대관령 옛길",
+              "localArea": "강원특별자치도 평창군 대관령면 경강로 5754",
+              "branch": "",
+              "areaKo": "평창군 대관령면",
+              "tag": "activity",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.6854571854,
+              "lng": 128.7583552296,
+              "groundedMapsUri": "https://map.naver.com/p/search/%5B%EA%B0%95%EB%A6%89%20%EB%B0%94%EC%9A%B0%EA%B8%B8%202%EA%B5%AC%EA%B0%84%5D%20%EB%8C%80%EA%B4%80%EB%A0%B9%20%EC%98%9B%EA%B8%B8",
+              "groundedMapsTitle": "[강릉 바우길 2구간] 대관령 옛길",
+              "groundedMapsPlaceId": "tour:1012063",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "울창한 숲과 자연의 숨결을 느끼며 온 가족이 함께 걷기 좋은 숲길 코스입니다.",
+              "tip": "편안한 운동화 착용을 권장합니다.",
+              "distance": "차량 약 25분",
+              "mapQuery": "[강릉 바우길 2구간] 대관령 옛길 강원특별자치도 평창군 대관령면 경강로 5754"
+            }
+          ],
+          "indoor": [
+            {
+              "name": "강릉생태체험박물관 자연아놀자",
+              "localName": "강릉생태체험박물관 자연아놀자",
+              "localArea": "강원특별자치도 강릉시 난설헌로 105",
+              "branch": "",
+              "areaKo": "강릉시 초당동",
+              "tag": "indoor",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7852420509,
+              "lng": 128.9038026453,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%9D%ED%83%9C%EC%B2%B4%ED%97%98%EB%B0%95%EB%AC%BC%EA%B4%80%20%EC%9E%90%EC%97%B0%EC%95%84%EB%86%80%EC%9E%90",
+              "groundedMapsTitle": "강릉생태체험박물관 자연아놀자",
+              "groundedMapsPlaceId": "tour:2990291",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "다양한 동물 교감 체험과 생태 관람을 통해 아이들의 호기심을 채워주는 실내 공간입니다.",
+              "tip": "아이와 함께 오감 만족 체험을 즐겨보세요.",
+              "distance": "차량 약 5분",
+              "mapQuery": "강릉생태체험박물관 자연아놀자 강원특별자치도 강릉시 난설헌로 105"
+            }
+          ]
+        }
+      },
+      {
+        "hubId": "input2",
+        "hubName": "경포해변",
+        "basePoint": "경포해변",
+        "kind": "visit",
+        "icon": "📍",
+        "categories": {
+          "food": [
+            {
+              "name": "강릉 초당찰떡",
+              "localName": "강릉 초당찰떡",
+              "localArea": "강원특별자치도 강릉시 초당순두부길77번길 20",
+              "branch": "",
+              "areaKo": "초당동",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7914089829,
+              "lng": 128.9148962066,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%20%EC%B4%88%EB%8B%B9%EC%B0%B0%EB%96%A1",
+              "groundedMapsTitle": "강릉 초당찰떡",
+              "groundedMapsPlaceId": "tour:2930172",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "아이와 함께 방문하기 좋은 쫀득한 초당찰떡 맛집",
+              "tip": "간식으로 포장하기 좋습니다.",
+              "distance": "차량 약 5분",
+              "cuisine": "떡·디저트",
+              "mapQuery": "강릉 초당찰떡 강원특별자치도 강릉시 초당순두부길77번길 20"
+            },
+            {
+              "name": "강릉샌드 본점",
+              "localName": "강릉샌드 본점",
+              "localArea": "강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층",
+              "branch": "",
+              "areaKo": "성남동",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7527782876,
+              "lng": 128.8992326459,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C%20%EB%B3%B8%EC%A0%90",
+              "groundedMapsTitle": "강릉샌드 본점",
+              "groundedMapsPlaceId": "tour:3019876",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "달콤하고 부드러운 디저트를 즐길 수 있는 곳",
+              "tip": "선물용으로 좋습니다.",
+              "distance": "차량 약 15분",
+              "cuisine": "베이커리·디저트",
+              "mapQuery": "강릉샌드 본점 강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층"
+            }
+          ],
+          "cafe": [
+            {
+              "name": "강릉짬뽕순두부 동화가든 본점",
+              "localName": "강릉짬뽕순두부 동화가든 본점",
+              "localArea": "강원특별자치도 강릉시 초당순두부길77번길 15",
+              "branch": "",
+              "areaKo": "초당동",
+              "tag": "cafe",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7911701185,
+              "lng": 128.9146684583,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A7%AC%EB%BD%95%EC%88%9C%EB%91%90%EB%B6%80%20%EB%8F%99%ED%99%94%EA%B0%80%EB%93%A0%20%EB%B3%B8%EC%A0%90",
+              "groundedMapsTitle": "강릉짬뽕순두부 동화가든 본점",
+              "groundedMapsPlaceId": "tour:623223",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "얼큰하고 고소한 짬뽕순두부로 유명한 대표 맛집",
+              "tip": "아이와 함께라면 순한 메뉴를 확인하세요.",
+              "distance": "차량 약 5분",
+              "cuisine": "순두부요리",
+              "mapQuery": "강릉짬뽕순두부 동화가든 본점 강원특별자치도 강릉시 초당순두부길77번길 15"
+            },
+            {
+              "name": "강릉빵다방",
+              "localName": "강릉빵다방",
+              "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+              "branch": "",
+              "areaKo": "포남동",
+              "tag": "cafe",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7690066794,
+              "lng": 128.9181158812,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+              "groundedMapsTitle": "강릉빵다방",
+              "groundedMapsPlaceId": "tour:3443739",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "부드러운 크림이 가득한 빵이 인기 있는 베이커리 카페",
+              "tip": "다양한 빵을 맛볼 수 있습니다.",
+              "distance": "차량 약 10분",
+              "cuisine": "베이커리",
+              "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+            }
+          ],
+          "bar": [],
+          "shopping": [],
+          "nature": [
+            {
+              "name": "강릉커피거리",
+              "localName": "강릉커피거리",
+              "localArea": "강원특별자치도 강릉시 창해로14번길 20-1",
+              "branch": "",
+              "areaKo": "안현동",
+              "tag": "nature",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7725952414,
+              "lng": 128.9473214455,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%BB%A4%ED%94%BC%EA%B1%B0%EB%A6%AC",
+              "groundedMapsTitle": "강릉커피거리",
+              "groundedMapsPlaceId": "tour:2414791",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "탁 트인 바다를 보며 산책하기 좋은 아름다운 거리",
+              "tip": "해변 산책로를 걷기 좋습니다.",
+              "distance": "차량 약 5분",
+              "mapQuery": "강릉커피거리 강원특별자치도 강릉시 창해로14번길 20-1"
+            },
+            {
+              "name": "하평해변(강릉)",
+              "localName": "하평해변(강릉)",
+              "localArea": "강원특별자치도 강릉시 사천면 진리해변길 155",
+              "branch": "",
+              "areaKo": "사천면",
+              "tag": "nature",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.846,
+              "lng": 128.8701,
+              "groundedMapsUri": "https://map.naver.com/p/search/%ED%95%98%ED%8F%89%ED%95%B4%EB%B3%80(%EA%B0%95%EB%A6%89)",
+              "groundedMapsTitle": "하평해변(강릉)",
+              "groundedMapsPlaceId": "tour:585542",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "한적하고 평화로운 분위기의 바다 명소",
+              "tip": "아이와 모래놀이 하기 좋습니다.",
+              "distance": "차량 약 15분",
+              "mapQuery": "하평해변(강릉) 강원특별자치도 강릉시 사천면 진리해변길 155"
+            }
+          ],
+          "activity": [
+            {
+              "name": "[강릉 바우길 2구간] 대관령 옛길",
+              "localName": "[강릉 바우길 2구간] 대관령 옛길",
+              "localArea": "강원특별자치도 평창군 대관령면 경강로 5754",
+              "branch": "",
+              "areaKo": "대관령면",
+              "tag": "activity",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.6854571854,
+              "lng": 128.7583552296,
+              "groundedMapsUri": "https://map.naver.com/p/search/%5B%EA%B0%95%EB%A6%89%20%EB%B0%94%EC%9A%B0%EA%B8%B8%202%EA%B5%AC%EA%B0%84%5D%20%EB%8C%80%EA%B4%80%EB%A0%B9%20%EC%98%9B%EA%B8%B8",
+              "groundedMapsTitle": "[강릉 바우길 2구간] 대관령 옛길",
+              "groundedMapsPlaceId": "tour:1012063",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "자연을 느끼며 걷기 좋은 숲길 체험 명소",
+              "tip": "편한 신발을 착용하세요.",
+              "distance": "차량 약 30분",
+              "mapQuery": "[강릉 바우길 2구간] 대관령 옛길 강원특별자치도 평창군 대관령면 경강로 5754"
+            }
+          ],
+          "indoor": [
+            {
+              "name": "강릉생태체험박물관 자연아놀자",
+              "localName": "강릉생태체험박물관 자연아놀자",
+              "localArea": "강원특별자치도 강릉시 난설헌로 105",
+              "branch": "",
+              "areaKo": "난설헌로",
+              "tag": "indoor",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7852420509,
+              "lng": 128.9038026453,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%9D%ED%83%9C%EC%B2%B4%ED%97%98%EB%B0%95%EB%AC%BC%EA%B4%80%20%EC%9E%90%EC%97%B0%EC%95%84%EB%86%80%EC%9E%90",
+              "groundedMapsTitle": "강릉생태체험박물관 자연아놀자",
+              "groundedMapsPlaceId": "tour:2990291",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "다양한 동물과 교감할 수 있는 실내 체험 박물관",
+              "tip": "아이들이 특히 좋아합니다.",
+              "distance": "차량 약 5분",
+              "mapQuery": "강릉생태체험박물관 자연아놀자 강원특별자치도 강릉시 난설헌로 105"
+            }
+          ]
+        }
+      },
+      {
+        "hubId": "input3",
+        "hubName": "아르떼뮤지엄 강릉",
+        "basePoint": "아르떼뮤지엄 강릉",
+        "kind": "visit",
+        "icon": "📍",
+        "categories": {
+          "food": [
+            {
+              "name": "강릉 초당찰떡",
+              "localName": "강릉 초당찰떡",
+              "localArea": "강원특별자치도 강릉시 초당순두부길77번길 20",
+              "branch": "",
+              "areaKo": "강릉시 초당순두부길",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7914089829,
+              "lng": 128.9148962066,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%20%EC%B4%88%EB%8B%B9%EC%B0%B0%EB%96%A1",
+              "groundedMapsTitle": "강릉 초당찰떡",
+              "groundedMapsPlaceId": "tour:2930172",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "달콤하고 쫄깃한 초당찰떡을 맛볼 수 있는 곳입니다.",
+              "tip": "아이와 함께 간식으로 즐기기 좋습니다.",
+              "distance": "차량 약 15분",
+              "cuisine": "향토음식",
+              "mapQuery": "강릉 초당찰떡 강원특별자치도 강릉시 초당순두부길77번길 20"
+            },
+            {
+              "name": "강릉샌드 본점",
+              "localName": "강릉샌드 본점",
+              "localArea": "강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층",
+              "branch": "",
+              "areaKo": "강릉시 성남동",
+              "tag": "food",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7527782876,
+              "lng": 128.8992326459,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%8C%EB%93%9C%20%EB%B3%B8%EC%A0%90",
+              "groundedMapsTitle": "강릉샌드 본점",
+              "groundedMapsPlaceId": "tour:3019876",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "고소하고 부드러운 풍미의 강릉샌드를 판매하는 디저트 맛집입니다.",
+              "tip": "기념품이나 간식용으로 포장하기 좋습니다.",
+              "distance": "차량 약 20분",
+              "cuisine": "베이커리·디저트",
+              "mapQuery": "강릉샌드 본점 강원특별자치도 강릉시 금성로23번길 17 (성남동) 1층, 2층"
+            }
+          ],
+          "cafe": [
+            {
+              "name": "강릉짬뽕순두부 동화가든 본점",
+              "localName": "강릉짬뽕순두부 동화가든 본점",
+              "localArea": "강원특별자치도 강릉시 초당순두부길77번길 15",
+              "branch": "",
+              "areaKo": "강릉시 초당순두부길",
+              "tag": "cafe",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7911701185,
+              "lng": 128.9146684583,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%A7%AC%EB%BD%95%EC%88%9C%EB%91%90%EB%B6%80%20%EB%8F%99%ED%99%94%EA%B0%80%EB%93%A0%20%EB%B3%B8%EC%A0%90",
+              "groundedMapsTitle": "강릉짬뽕순두부 동화가든 본점",
+              "groundedMapsPlaceId": "tour:623223",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "얼큰하고 진한 순두부 요리를 즐길 수 있는 유명 맛집입니다.",
+              "tip": "웨이팅이 있을 수 있어 방문 전 일정을 여유롭게 잡으세요.",
+              "distance": "차량 약 15분",
+              "cuisine": "카페·디저트",
+              "mapQuery": "강릉짬뽕순두부 동화가든 본점 강원특별자치도 강릉시 초당순두부길77번길 15"
+            },
+            {
+              "name": "강릉빵다방",
+              "localName": "강릉빵다방",
+              "localArea": "강원특별자치도 강릉시 남강초교1길 24 (포남동)",
+              "branch": "",
+              "areaKo": "강릉시 포남동",
+              "tag": "cafe",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7690066794,
+              "lng": 128.9181158812,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EB%B9%B5%EB%8B%A4%EB%B0%A9",
+              "groundedMapsTitle": "강릉빵다방",
+              "groundedMapsPlaceId": "tour:3443739",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "부드러운 크림이 가득 찬 빵으로 유명한 베이커리 카페입니다.",
+              "tip": "아이와 함께 달콤한 빵을 즐기기 좋습니다.",
+              "distance": "차량 약 20분",
+              "cuisine": "카페·디저트",
+              "mapQuery": "강릉빵다방 강원특별자치도 강릉시 남강초교1길 24 (포남동)"
+            }
+          ],
+          "bar": [],
+          "shopping": [],
+          "nature": [
+            {
+              "name": "하슬라강릉 이머시브아트쇼",
+              "localName": "하슬라강릉 이머시브아트쇼",
+              "localArea": "강원특별자치도 강릉시 초당동 474-4",
+              "branch": "",
+              "areaKo": "강릉시 초당동",
+              "tag": "nature",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.79163,
+              "lng": 128.908698,
+              "groundedMapsUri": "https://map.naver.com/p/search/%ED%95%98%EC%8A%AC%EB%9D%BC%EA%B0%95%EB%A6%89%20%EC%9D%B4%EB%A8%B8%EC%8B%9C%EB%B8%8C%EC%95%84%ED%8A%B8%EC%87%BC",
+              "groundedMapsTitle": "하슬라강릉 이머시브아트쇼",
+              "groundedMapsPlaceId": "tour:4064579",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "아이와 함께 신비로운 미디어아트와 자연을 감상할 수 있는 관광지입니다.",
+              "tip": "실내외를 오가며 다양한 볼거리를 즐기세요.",
+              "distance": "차량 약 15분",
+              "mapQuery": "하슬라강릉 이머시브아트쇼 강원특별자치도 강릉시 초당동 474-4"
+            },
+            {
+              "name": "강릉커피거리",
+              "localName": "강릉커피거리",
+              "localArea": "강원특별자치도 강릉시 창해로14번길 20-1",
+              "branch": "",
+              "areaKo": "강릉시 창해로",
+              "tag": "nature",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7725952414,
+              "lng": 128.9473214455,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%BB%A4%ED%94%BC%EA%B1%B0%EB%A6%AC",
+              "groundedMapsTitle": "강릉커피거리",
+              "groundedMapsPlaceId": "tour:2414791",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "아름다운 바다를 배경으로 산책하기 좋은 강릉의 대표 거리입니다.",
+              "tip": "탁 트인 바다를 보며 아이와 산책하기 좋습니다.",
+              "distance": "차량 약 15분",
+              "mapQuery": "강릉커피거리 강원특별자치도 강릉시 창해로14번길 20-1"
+            }
+          ],
+          "activity": [
+            {
+              "name": "[강릉 바우길 2구간] 대관령 옛길",
+              "localName": "[강릉 바우길 2구간] 대관령 옛길",
+              "localArea": "강원특별자치도 평창군 대관령면 경강로 5754",
+              "branch": "",
+              "areaKo": "평창군 대관령면",
+              "tag": "activity",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.6854571854,
+              "lng": 128.7583552296,
+              "groundedMapsUri": "https://map.naver.com/p/search/%5B%EA%B0%95%EB%A6%89%20%EB%B0%94%EC%9A%B0%EA%B8%B8%202%EA%B5%AC%EA%B0%84%5D%20%EB%8C%80%EA%B4%80%EB%A0%B9%20%EC%98%9B%EA%B8%B8",
+              "groundedMapsTitle": "[강릉 바우길 2구간] 대관령 옛길",
+              "groundedMapsPlaceId": "tour:1012063",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "아이와 함께 피톤치드를 마시며 걷기 좋은 숲길 트레킹 코스입니다.",
+              "tip": "편한 신발을 신고 가시는 것을 추천합니다.",
+              "distance": "차량 약 30분",
+              "mapQuery": "[강릉 바우길 2구간] 대관령 옛길 강원특별자치도 평창군 대관령면 경강로 5754"
+            }
+          ],
+          "indoor": [
+            {
+              "name": "강릉생태체험박물관 자연아놀자",
+              "localName": "강릉생태체험박물관 자연아놀자",
+              "localArea": "강원특별자치도 강릉시 난설헌로 105",
+              "branch": "",
+              "areaKo": "강릉시 난설헌로",
+              "tag": "indoor",
+              "known": true,
+              "flags": [],
+              "chain": false,
+              "placesVerified": true,
+              "lat": 37.7852420509,
+              "lng": 128.9038026453,
+              "groundedMapsUri": "https://map.naver.com/p/search/%EA%B0%95%EB%A6%89%EC%83%9D%ED%83%9C%EC%B2%B4%ED%97%98%EB%B0%95%EB%AC%BC%EA%B4%80%20%EC%9E%90%EC%97%B0%EC%95%84%EB%86%80%EC%9E%90",
+              "groundedMapsTitle": "강릉생태체험박물관 자연아놀자",
+              "groundedMapsPlaceId": "tour:2990291",
+              "dbSource": "tourapi",
+              "groundedVerified": true,
+              "desc": "다양한 동물 교감 체험을 할 수 있는 실내 박물관입니다.",
+              "tip": "아이들이 직접 보고 만지며 즐길 수 있습니다.",
+              "distance": "차량 약 10분",
+              "mapQuery": "강릉생태체험박물관 자연아놀자 강원특별자치도 강릉시 난설헌로 105"
+            }
+          ]
+        }
+      }
+    ],
+    "customPlaceCategories": [],
+    "reservations": {
+      "flights": [],
+      "hotels": [
+        {
+          "name": "세인트존스 호텔 강릉",
+          "dates": "2027-05-01 ~ 2027-05-03",
+          "meals": "조식 포함, 석식 미포함",
+          "tip": "유모차 이동이 편리한 로비와 넓은 객실 컨디션을 자랑합니다."
+        }
+      ],
+      "transportSummary": [
+        "부산역에서 KTX를 타고 강릉역으로 이동 후 대중교통 이용",
+        "강릉 시내에서는 저상버스 및 택시를 병행하여 유모차 이동",
+        "이동 구간마다 대중교통 배차 간격을 미리 확인하세요"
+      ],
+      "budgetSummary": [
+        "현지 맛집 및 카페 투어용 카드 결제",
+        "유아 동반 택시 이용을 위한 교통카드 잔액 충전",
+        "예상 경비는 식비 및 교통비 위주로 넉넉히 준비"
+      ]
+    },
+    "phrases": [],
+    "checklistData": [
+      {
+        "category": "필수 서류 · 결제",
+        "items": [
+          "신분증",
+          "결제 카드",
+          "영유아 건강보험증 (사진 대체 가능)"
+        ]
+      },
+      {
+        "category": "아이 동반 필수품",
+        "items": [
+          "아기띠 및 휴대용 유모차",
+          "기저귀 및 물티슈 넉넉히",
+          "비상 상비약 (해열제, 소화제)",
+          "아이 간식 및 빨대컵"
+        ]
+      }
+    ]
+  },
+  "wishlist": [],
+  "checkedItems": [],
+  "memoTags": [
+    {
+      "id": "tag_meal",
+      "emoji": "icon:meal",
+      "label": "식사"
+    },
+    {
+      "id": "tag_cafe",
+      "emoji": "icon:cafe",
+      "label": "카페"
+    },
+    {
+      "id": "tag_bar",
+      "emoji": "icon:drink",
+      "label": "바"
+    },
+    {
+      "id": "tag_snack",
+      "emoji": "icon:snack",
+      "label": "간식"
+    },
+    {
+      "id": "tag_shop",
+      "emoji": "icon:shop",
+      "label": "쇼핑"
+    },
+    {
+      "id": "tag_gift",
+      "emoji": "icon:gift",
+      "label": "기념품"
+    }
+  ],
+  "memos": [],
+  "bookings": [
+    {
+      "id": "bk_hotel_1798296737864_0",
+      "category": "hotel",
+      "title": "세인트존스 호텔 강릉",
+      "datetime": "2027-05-01 ~ 2027-05-03",
+      "bookingCode": "",
+      "url": "",
+      "detail": "조식 포함 · 석식 미포함",
+      "aiTip": "유모차 대여 서비스 및 아이 동반 편의시설을 사전 문의하세요."
+    }
+  ],
+  "settlement": {
+    "localCurrency": "KRW",
+    "exchangeRate": 1,
+    "usdRate": 1380,
+    "members": [
+      {
+        "id": "sample_domestic_gangneung_m1",
+        "name": "아빠",
+        "kakaoLink": "",
+        "bankAccount": ""
+      },
+      {
+        "id": "sample_domestic_gangneung_m2",
+        "name": "엄마",
+        "kakaoLink": "",
+        "bankAccount": ""
+      }
+    ],
+    "expenses": [],
+    "rateFetchedDate": "2027-01-01"
+  }
+}

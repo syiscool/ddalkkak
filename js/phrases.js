@@ -197,6 +197,7 @@
 
     async function translateKoreanToLocal(fromVoice = false) {
       if (translatorListening) stopTranslatorVoiceInput(true);
+      if (blockSampleOnlyFeature('AI 실시간 번역')) return;
       const inputEl = document.getElementById('translator-ko-input');
       const koText = (inputEl?.value || '').trim();
       if (!koText) { showToast('번역할 한국어 문장을 입력하거나 말로 입력해 주세요.', true); inputEl?.focus(); return; }

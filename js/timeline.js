@@ -706,6 +706,7 @@ statusUI.close();        document.getElementById('wizard-modal').inert=false;wor
 
 async function loadMoreCategoryPlaces(hubIdx,catKey=null){return withTrialWork(()=>loadMoreCategoryPlacesUnlocked(hubIdx,catKey))}
 async function loadMoreCategoryPlacesUnlocked(hubIdx,catKey=null){
+ if(blockSampleOnlyFeature('AI 주변 장소 추가 추천'))return;
  if(!mayEditGuide())return;
  if(working)return;
  const rec=getCurrentTripRecord(),key=await guideActionKey('edit',rec?.id);

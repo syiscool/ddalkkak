@@ -1102,7 +1102,7 @@ function domesticTicketInvalid(p){
       if (paceWrap) paceWrap.classList.toggle('hidden', !checked);
     }
 
-    function fillSampleWizard() {choosePlan('stay',2);choosePlan('air',1);
+    function fillSampleWizard() {if(typeof isAdminUser==='function'&&!isAdminUser()){showToast('예시 자동 채우기는 관리자 전용 기능이에요.',true);return;}choosePlan('stay',2);choosePlan('air',1);
       const isDom = currentWizardMode === 'domestic';
       document.getElementById('wiz-destination').value = isDom ? '강릉' : '베트남 나트랑';
       document.getElementById('wiz-origin').value = isDom ? '부산 망미역' : '인천공항';

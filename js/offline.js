@@ -314,7 +314,7 @@ function buildOfflineGuideHtml(rec) {
 async function exportOfflineGuideHtml(id = null) {
   if (working || liveSharing) return;
   const targetId = id ?? currentTripId;
-  const rec = getSavedTrips().find(t => t.id === targetId);
+  const rec = isSampleTripId(targetId) ? samplePreviewRecord : getSavedTrips().find(t => t.id === targetId);
   if (!rec) return showToast('저장할 가이드북을 찾을 수 없어요.', true);
 
   const action = await wizardQuestion(
@@ -348,6 +348,7 @@ async function exportOfflineGuideHtml(id = null) {
 
 
     function openSavedTrip(id) {
+      samplePreviewRecord = null;
       const rec = getSavedTrips().find(t => t.id === id);
       if (!rec) return;
       currentTripId = rec.id;
@@ -428,4 +429,5 @@ function tripStep(){
  syncAirWrapPlacement();
  paintDomesticTickets();
  paintRental();
+ if(typeof syncWizardSampleControls==='function')syncWizardSampleControls();
 }

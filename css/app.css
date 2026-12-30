@@ -869,14 +869,31 @@
       white-space:nowrap;
     }
     .home-intro-dot { width:7px; height:7px; border-radius:9999px; flex:none; }
+    .home-intro-side { display:flex; flex-direction:column; align-items:flex-end; gap:10px; flex:none; }
     .home-create-actions { display:flex; flex-wrap:wrap; gap:9px; align-items:center; flex:none; }
+    .home-sample-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px; }
+    .home-sample-label { font-size:12px; font-weight:700; color:var(--ux-muted); margin-right:2px; white-space:nowrap; }
+    body button.home-sample-btn { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:34px; padding:5px 11px; border-radius:9999px; border:1px solid var(--ux-accent-edge); background:rgb(var(--theme-terracottaLight) / .7); color:rgb(var(--theme-terracotta)); font-size:12.5px; font-weight:700; line-height:1.3; cursor:pointer; transition:background .15s,border-color .15s,color .15s; white-space:nowrap; }
+    body button.home-sample-btn:hover { background:rgb(var(--theme-terracotta)); border-color:rgb(var(--theme-terracotta)); color:#fff; }
+    .sample-preview-banner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 14px; margin:0 0 14px; padding:12px 15px; border-radius:14px; background:rgb(var(--theme-terracottaLight)); border:1px solid var(--ux-accent-edge); color:rgb(var(--theme-navy)); }
+    .sample-preview-text { flex:1 1 280px; min-width:0; font-size:13px; line-height:1.55; }
+    .sample-preview-text strong { display:block; font-size:14px; color:rgb(var(--theme-terracotta)); margin-bottom:2px; }
+    .sample-preview-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; flex:none; }
+    .sample-preview-actions .ux-button { min-height:38px; padding:6px 12px; font-size:13px; }
+    #guide-view[data-sample-preview="true"] :is(button[onclick^="openTripEditor("],button[onclick^="openTripHistory("],button[onclick^="openGuidebookShare("],button[onclick^="shareCurrentTripWithFamily("],button[onclick^="duplicateTrip("],#live-leave-btn,.cloud82) { display:none!important; }
     @media(max-width:700px) {
       .home-intro { padding:20px 18px; gap:16px; border-radius:14px; }
       .home-intro h1.font-serif { font-size:23px; }
       .home-intro-pills { gap:6px; margin-top:10px; }
       .home-intro-pill { font-size:12px; padding:4px 9px; }
+      .home-intro-side { width:100%; align-items:stretch; gap:9px; }
       .home-create-actions { width:100%; }
       .home-create-actions .ux-button { flex:1 1 0; padding-inline:10px; }
+      .home-sample-actions { width:100%; justify-content:flex-start; }
+      body button.home-sample-btn { flex:1 1 0; min-height:38px; font-size:12.5px; padding:6px 8px; }
+      .sample-preview-banner { padding:11px 12px; }
+      .sample-preview-actions { width:100%; }
+      .sample-preview-actions .ux-button { flex:1 1 0; }
     }
     .home-library { margin-top:32px; }
     .home-library-heading { display:flex; justify-content:space-between; align-items:center; gap:15px; margin-bottom:14px; flex-wrap:wrap; }

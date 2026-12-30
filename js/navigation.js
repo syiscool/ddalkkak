@@ -27,8 +27,12 @@ setupTripToolbars();
       titleEditId=null;
       liveStop();
       document.getElementById('home-view').classList.add('hidden');
-      document.getElementById('guide-view').dataset.shareRole=guideShareRole(currentTripId);
-      document.getElementById('guide-view').classList.remove('hidden');
+      const guideViewEl = document.getElementById('guide-view');
+      const isSample = isSamplePreviewActive();
+      guideViewEl.dataset.shareRole = isSample ? 'owner' : guideShareRole(currentTripId);
+      if (isSample) guideViewEl.dataset.samplePreview = 'true';
+      else delete guideViewEl.dataset.samplePreview;
+      guideViewEl.classList.remove('hidden');
       currentDayIndex = 0;
       currentFoodHub = 'ALL';
       selectedPlaceCategories = [];
@@ -51,22 +55,34 @@ setupTripToolbars();
       const rec = getCurrentTripRecord();
       const wishCount = (rec?.wishlist || []).length;
 
+      const sampleBannerHtml = isSample ? `
+        <div class="sample-preview-banner" role="region" aria-label="예시 체험 안내">
+          <div class="sample-preview-text">
+            <strong>✨ AI 초안 그대로의 체험 예시입니다 (API 미사용 · 자동 저장 안 됨)</strong>
+            일정 수정, 찜, 메모, 정산 등을 자유롭게 눌러 보실 수 있어요. 체험 중 AI 추가 추천·번역·공유 기능은 비활성화됩니다.
+          </div>
+          <div class="sample-preview-actions">
+            <button type="button" onclick="copySampleToMyTrips()" class="ux-button ux-primary">내 여행으로 복사</button>
+            <button type="button" onclick="openWizard('${rec?.mode==='domestic'?'domestic':'international'}')" class="ux-button">새 여행 만들기</button>
+          </div>
+        </div>` : '';
       document.getElementById('guide-header-card').innerHTML = `
         <button class="guide-back text-action" type="button" onclick="showHomeView()">← 내 가이드북</button>
+        ${sampleBannerHtml}
         <div class="guide-heading">
           <div class="guide-heading-main">
-            <div class="guide-kicker">${rec?.mode==='domestic'?'국내 여행':'국외 여행'}</div>
+            <div class="guide-kicker">${rec?.mode==='domestic'?'국내 여행':'국외 여행'}${isSample?' · 체험 예시':''}</div>
             <h1 class="guide-title-line font-serif font-extrabold">
               <span id="edit-header-flag">${escapeHtml(meta.countryFlag||'🧭')}</span>
               <button type="button" id="edit-header-title" class="guide-title-text" title="제목을 눌러 수정" aria-label="가이드북 제목 수정" onclick="beginGuideTitleEdit()">${escapeHtml(meta.title||'맞춤 여행 가이드북')}</button>
               <input type="text" id="edit-header-title-input" class="guide-title-input" aria-label="가이드북 제목" maxlength="160" hidden onkeydown="guideTitleKey(event)" onblur="finishGuideTitleEdit(true)">
             </h1>
-            ${tag82(currentTripId)}
+            ${isSample?'':tag82(currentTripId)}
             <div id="edit-header-meta" class="guide-meta">${escapeHtml([meta.dateRange,meta.travelers].filter(Boolean).join(' · '))}</div>
           </div>
           <div class="guide-heading-side">
             <div class="guide-sync-row">
-              <div id="live-sync-status" role="status">내 기기에 저장된 여행</div><div id="guide-access-status" role="status" class="text-xs text-sage"></div>
+              <div id="live-sync-status" role="status">${isSample?'체험 모드 · 저장되지 않음':'내 기기에 저장된 여행'}</div><div id="guide-access-status" role="status" class="text-xs text-sage"></div>
               <button type="button" onclick="liveRetry()" id="live-retry-btn" class="hidden text-action">다시 연결하기</button>
             </div>
             <div class="guide-actions">
@@ -75,7 +91,7 @@ setupTripToolbars();
               <button type="button" onclick="openGuidebookShare(currentTripId)" class="ux-button ux-primary">가이드북 공유 ↗</button>
               <button type="button" onclick="duplicateTrip(currentTripId,true)" class="ux-button">사본 만들기</button>
               <button type="button" onclick="openTripHistory()" class="text-action">이전 버전 복구</button>
-              <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${guideShareRole(rec?.id)==='owner'&&liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} text-action ux-danger">실시간 공유 해제</button>
+              <button type="button" id="live-leave-btn" onclick="liveLeave()" class="${!isSample&&guideShareRole(rec?.id)==='owner'&&liveRead(LIVE_ROOMS)[rec?.id]?'':'hidden'} text-action ux-danger">실시간 공유 해제</button>
             </div>
           </div>
         </div>
@@ -84,7 +100,7 @@ setupTripToolbars();
       paintGuideAccess();
       syncPhrasesTabForTripMode();
       switchGuideTab('timeline');
-      liveStart(currentTripId);
+      if (!isSample) liveStart(currentTripId);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -238,13 +254,14 @@ async function addManualPlace(group,a,b){
    $('map-status').textContent=has?(map?(map.title?'링크에 포함된 이름을 확인해 주세요.':'짧은 공유 링크에서는 이름·영업시간을 읽을 수 없어요. 직접 입력하거나 스크린샷을 이용하세요.'):'올바른 '+(dom?'네이버':'구글')+' 지도 링크를 붙여넣으세요.'):'지도 링크 없이 이름만으로 등록할 수 있어요.';
    const validNumbers=['rating','reviews','naver'].every(k=>!$(k)||$(k).validity.valid&&(!$(k).value||Number.isSafeInteger(Number($(k).value))||k==='rating'));
    save.disabled=reading||!validName||!!has&&!map||!validNumbers;
-   $('shot-label').hidden=customCategoryKey($('category').value);
+   $('shot-label').hidden=isSamplePreviewActive()||customCategoryKey($('category').value);
    return !save.disabled;
   }
   $('map').oninput=()=>{const map=manualMapData($('map').value,dom);if(map?.title&&(!$('name').value||$('name').value===autoName)){$('name').value=map.title;autoName=map.title}validate()};
   form.addEventListener('input',validate);
   $('category').onchange=validate;
   async function readManualShotFile(file){
+   if(blockSampleOnlyFeature('지도 스크린샷 AI 읽기'))return;
    if(!file||reading||customCategoryKey($('category').value))return;
    if(file.type&&!file.type.startsWith('image/')){$('shot-status').textContent='이미지 파일(PNG, JPG, WebP 등)만 인식할 수 있어요.';return}
    reading=true;validate();$('shot-status').textContent='스크린샷을 읽고 있어요… (무료 API)';
